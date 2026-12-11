@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f766e">
+<title>Ich-kann-Liste · KA 1 · Mathe BK1</title>
+<style>
+:root{--ink:#1f2933;--line:#3a3a3a;--sec:#ccfbf1;--head:#e9ecef;--ok:#16a34a;--mid:#e0a100;--no:#c62828;--accent:#0f766e;--blue:#2563eb;--bg:#eef3f2;--cross:#0d2a6b;--muted:#64748b;--gold:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+/* Kopfzeile */
+header{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;padding:calc(.4rem + env(safe-area-inset-top,0px)) .7rem .4rem;display:flex;align-items:center;gap:.5rem;box-shadow:0 2px 10px rgba(15,118,110,.3)}
+header .tt{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .tt small{display:block;font-weight:500;opacity:.85;font-size:.72rem;line-height:1.1}
+#xpPill{display:flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.18);border-radius:999px;padding:.25rem .6rem .25rem .3rem;cursor:pointer;border:none;color:#fff;flex:none}
+#xpPill .lvl{background:var(--gold);color:#3b2300;border-radius:999px;font-weight:800;font-size:.8rem;min-width:26px;height:26px;display:grid;place-items:center}
+#xpPill .xp{font-weight:700;font-size:.85rem}
+#helpBtn{border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;width:34px;height:34px;font-weight:800;cursor:pointer;flex:none}
+#xpBar{height:5px;background:#99f6e4;position:sticky;top:calc(50px + env(safe-area-inset-top,0px));z-index:39}
+#xpBar>div{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#facc15);transition:width .6s}
+.wrap{max-width:1020px;margin:0 auto;padding:10px}
+.sheet{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:14px}
+h1{font-size:1.25rem;text-align:center;text-decoration:underline;text-underline-offset:4px;margin:6px 0 12px}
+.hints{display:grid;gap:8px;margin:10px 0}
+.hint{border-radius:10px;padding:9px 13px;font-size:.93rem;border-left:6px solid}
+.hint.how{background:#f0fdfa;border-color:var(--accent)}
+.hint.save{background:#fff7ed;border-color:#f97316}
+.hint ul{margin:4px 0 0;padding-left:20px}
+/* Dashboard */
+.dash{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:720px){.dash{grid-template-columns:1fr}}
+.card{background:#f8fafc;border:1px solid #dde4ec;border-radius:12px;padding:10px 13px}
+.hero{background:linear-gradient(135deg,#0f766e,#4338ca);color:#fff;border:none}
+.hero .muted{color:#ccfbf1}
+.ptitle{font-weight:800;margin-bottom:6px}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#e5e7eb}
+.bar>div{height:100%;transition:width .5s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bdg{border:1.5px solid #d1d5db;border-radius:99px;padding:2px 9px;font-size:.8rem;background:#fff;color:#9ca3af}
+.bdg.got{border-color:#f59e0b;background:#fffbeb;color:#92400e;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:.92rem;text-decoration:none;color:var(--ink);display:inline-block;min-height:40px}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.o{background:#ea580c;border-color:#ea580c;color:#fff}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#facc15);border:none;color:#3b2300;font-weight:800}
+.btn.sm{padding:4px 10px;font-size:.84rem;border-radius:8px;min-height:34px}
+.btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+/* Tabelle */
+table.ik{border-collapse:collapse;width:100%;table-layout:fixed}
+table.ik th,table.ik td{border:1.5px solid var(--line);padding:6px 8px;vertical-align:middle}
+table.ik thead th{background:var(--head);font-size:.82rem;text-align:center}
+table.ik thead th.inh{font-size:1.1rem}
+col.c2{width:22%}col.c3{width:9%}
+tr.sec td{background:var(--sec);font-weight:800;font-style:italic;font-size:1.02rem}
+td.st{font-size:.96rem}
+td.st .acts{margin-top:5px;display:flex;flex-wrap:wrap;gap:5px}
+td.st .matm{display:none;font-size:.8rem;color:#334155;margin-top:3px}
+td.matc{font-size:.8rem;color:#334155}
+.tp{display:inline-block;margin-top:4px;font-size:.75rem;border-radius:99px;padding:0 7px;background:#f0fdfa;color:#115e59;border:1px solid #99f6e4}
+.tp.full{background:#dcfce7;color:#166534;border-color:#86efac;font-weight:700}
+td.x{text-align:center;cursor:pointer;height:58px;user-select:none;-webkit-user-select:none}
+td.x:hover{background:#f1f5f9}
+td.x .mk{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:2rem;color:var(--cross);line-height:1;display:inline-block}
+td.x.on .mk{animation:pop .45s}
+td.x.s.on{background:#e8f5e9}td.x.u.on{background:#fff8e1}td.x.n.on{background:#ffebee}
+.thumb{font-size:1.5rem;display:block;line-height:1.1}
+table.ik.narrow td.st .matm{display:block}
+table.ik.narrow col.c3{width:17%}
+table.ik.narrow thead th{font-size:.68rem;padding:4px 2px;line-height:1.15;hyphens:auto;-webkit-hyphens:auto}
+table.ik.narrow thead th.inh{font-size:.95rem}
+table.ik.narrow td{padding:5px}
+table.ik.narrow .thumb{font-size:1.25rem}
+.ansrow.pt{flex-wrap:nowrap;gap:.2rem}
+.ansrow.pt .nin{width:4.3rem;padding:.45rem .35rem}
+.ansrow.pt .pm{min-width:28px;height:32px}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:none}}
+b.op{color:#0d47a1}
+/* Mathe-Satz */
+.m{font-family:"Cambria Math","Times New Roman",Georgia,serif;white-space:nowrap;font-size:1.06em}
+.m i,i.v{font-style:italic}.m sup{font-size:.72em;line-height:0;vertical-align:.62em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .15em;line-height:1.2}.fr>span:last-child{padding:0 .15em;line-height:1.2}
+.sq{white-space:nowrap}.sq>span{border-top:1.3px solid currentColor;padding:0 .12em;margin-left:.05em}
+svg.plot{width:100%;height:auto;display:block;border-radius:10px;border:1px solid #e2e8f0;background:#fff}
+.plotbox{max-width:420px;margin:.5rem auto}
+/* Modale */
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:10px;animation:fade .25s}
+.modal{background:#fff;border-radius:18px;max-width:460px;width:100%;padding:14px 15px;max-height:92vh;overflow:auto;animation:pop .35s;-webkit-overflow-scrolling:touch}
+.modal.wide{max-width:720px}
+.modal.c{text-align:center}
+.modal h3{margin:.1rem 0 .4rem;font-size:1.2rem}
+.modal .bigic{font-size:3.6rem;line-height:1.1}
+.sheethead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;position:sticky;top:-14px;background:#fff;padding:4px 0 6px;z-index:2;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.opts{display:grid;gap:7px;margin:8px 0}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opt{border:2px solid #cbd5e1;background:#fff;border-radius:11px;padding:9px 11px;text-align:left;cursor:pointer;font-size:1rem;min-height:44px}
+.opt.right{border-color:var(--ok);background:#dcfce7}.opt.wrong{border-color:var(--no);background:#fee2e2}
+.opt svg{width:100%;height:auto;display:block}
+.fb{font-weight:700;margin:6px 0;min-height:1.2em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--no)}
+.merke{background:#f0fdf4;border-left:5px solid var(--ok);border-radius:10px;padding:8px 11px;margin:8px 0}
+.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 11px;margin:8px 0}
+.warnbox{background:#fff7ed;border-left:5px solid #f97316;border-radius:10px;padding:8px 11px;margin:8px 0}
+.calc{font-family:"Cambria Math","Times New Roman",Georgia,serif;background:#fff;border:1px dashed #94a3b8;border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.75;overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:.9rem;margin:4px 0}
+table.t th,table.t td{border:1px solid #e2e8f0;padding:5px 6px;text-align:left;vertical-align:middle}
+table.t th{background:#f1f5f9}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:300;background:linear-gradient(135deg,#f59e0b,#facc15);color:#3b2300;font-weight:900;font-size:1.2rem;padding:.4rem 1.1rem;border-radius:99px;box-shadow:0 6px 20px rgba(245,158,11,.5);animation:fl 1.8s forwards;pointer-events:none;white-space:nowrap}
+.toast.streak{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;top:26%}
+@keyframes fl{0%{opacity:0;top:22%}15%{opacity:1;top:18%}80%{opacity:1}100%{opacity:0;top:12%}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:250}
+/* Übungen */
+.task{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:10px 11px;margin:0 0 12px;transition:border-color .3s}
+.task.solved{border-color:#86efac;background:linear-gradient(#fff,#f7fef9)}
+.task .th{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px}
+.task .xpb{flex:none;font-size:.72rem;font-weight:800;background:#fef3c7;color:#92400e;border-radius:99px;padding:.1rem .5rem}
+.task.solved .xpb{background:#dcfce7;color:#166534}
+.task .q{margin:.2rem 0 .4rem}
+.ansrow{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.35rem 0}
+.ansrow .lab{font-weight:700;white-space:nowrap}
+.nin{width:6.3rem;font-size:1.05rem;padding:.45rem .5rem;border:2px solid #cbd5e1;border-radius:10px;text-align:right;background:#fff;color:var(--ink)}
+.tin{flex:1;min-width:150px;font-size:1.06rem;padding:.5rem .6rem;border:2px solid #cbd5e1;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
+.nin:focus,.tin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #99f6e4}
+.nin.ok,.tin.ok{border-color:var(--ok);background:#f0fdf4}.nin.bad,.tin.bad{border-color:var(--no);background:#fef2f2}
+.pm{border:1.5px solid #cbd5e1;background:#f1f5f9;border-radius:8px;min-width:34px;height:34px;cursor:pointer;font-weight:800}
+.prev{min-height:1.5em;font-size:1rem;color:#334155;margin:.1rem 0 .2rem .2rem;overflow-x:auto}
+.keys{display:flex;flex-wrap:wrap;gap:4px;margin:.25rem 0}
+.keys button{min-width:38px;height:36px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;cursor:pointer;font-family:"Cambria Math","Times New Roman",serif;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:.3rem 0}
+.chip{border:2px solid #cbd5e1;background:#fff;border-radius:99px;padding:.3rem .75rem;font-size:.88rem;cursor:pointer;font-weight:600}
+.chip.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.right{background:var(--ok);border-color:var(--ok);color:#fff}.chip.wrong{background:var(--no);border-color:var(--no);color:#fff}
+.tfrow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.35rem 0;border-bottom:1px solid #e2e8f0}
+.tfrow .it{flex:1 1 200px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.match>div{display:grid;gap:.45rem;align-content:start}
+.mcard{border:2px solid #cbd5e1;background:#fff;border-radius:11px;padding:.45rem .5rem;cursor:pointer;font-size:.88rem;min-height:46px;text-align:left}
+.mcard.sel{border-color:var(--accent);background:#ccfbf1}.mcard.paired{opacity:.6;border-style:dashed}.mcard.right{border-color:var(--ok);background:#dcfce7;opacity:1;border-style:solid}
+.pairtag{display:inline-block;min-width:1.4em;height:1.4em;border-radius:50%;color:#fff;font-size:.75rem;font-weight:800;text-align:center;line-height:1.4em;margin-right:.3rem}
+.tbtns{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.45rem}
+.hintbox,.solbox{display:none;margin-top:.5rem;border-radius:11px;padding:.5rem .7rem;font-size:.95rem}
+.hintbox{background:#fffbeb;border:1px solid #fde68a}.solbox{background:#f1f5f9;border:1px dashed #94a3b8}
+.hintbox.show,.solbox.show{display:block;animation:fade .4s}
+/* pq / abc */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+@media(max-width:600px){.qs{grid-template-columns:1fr}}
+.qs>div{border-radius:10px;padding:6px 9px;line-height:1.9;overflow-x:auto;font-size:.95rem}
+.qs .pq{background:#eff6ff;border:2px solid #93c5fd}.qs .abc{background:#f0fdf4;border:2px solid #86efac}
+.qs .qh{font-weight:800;font-family:system-ui,sans-serif}
+.qs .pq .qh{color:#1d4ed8}.qs .abc .qh{color:#15803d}
+body.way-pq .qs{grid-template-columns:1fr}body.way-pq .qs .abc{display:none}
+body.way-abc .qs{grid-template-columns:1fr}body.way-abc .qs .pq{display:none}
+.wayc{font-size:.82rem;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.wayc button{border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:1px 9px;cursor:pointer;font-size:.8rem}
+.wayc button.on{background:#334155;color:#fff;border-color:#334155}
+.warn{color:#c2410c;font-weight:700}
+.slider{display:flex;align-items:center;gap:.5rem;margin:.3rem 0}
+.slider label{flex:none;font-weight:700;min-width:1.8rem;font-style:italic}
+.slider input{flex:1;accent-color:var(--accent);height:28px}
+.slider output{flex:none;min-width:3rem;text-align:right;font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:520px){.three{grid-template-columns:1fr}}
+.three>div{border-radius:10px;padding:6px 8px;font-size:.9rem;text-align:center}
+.three .plotbox{margin:4px 0}
+.lvbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:.45rem;margin:.5rem 0}
+.bg2{background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:.45rem .3rem;text-align:center;font-size:.72rem;line-height:1.2}
+.bg2 .bi{font-size:1.7rem;display:block;filter:grayscale(1);opacity:.35}
+.bg2.got{border-color:#fbbf24;background:#fffbeb}.bg2.got .bi{filter:none;opacity:1}
+.shareprev{width:100%;max-width:280px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.2);margin:.5rem auto;display:block}
+.nameIn{width:100%;font-size:1rem;padding:.5rem .7rem;border:2px solid #cbd5e1;border-radius:10px;margin:.3rem 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:.4rem 0}
+.steps>li{counter-increment:s;position:relative;padding:.4rem .5rem .4rem 2.5rem;margin:.3rem 0;background:#f8fafc;border-radius:10px;text-align:left}
+.steps>li::before{content:counter(s);position:absolute;left:.5rem;top:.4rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;text-align:center;line-height:1.6rem}
+.foot{text-align:center;color:#64748b;font-size:.8rem;margin:14px 0 4px}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="tt"><small>Mathe BK1 · Klassenarbeit Nr. 1</small>Ich-kann-Liste</div>
+  <button id="helpBtn" aria-label="Hilfe">?</button>
+  <button id="xpPill" aria-label="Belohnungen"><span class="lvl" id="lvlNum">1</span><span class="xp" id="xpNum">0 XP</span><span id="streakNum"></span></button>
+</header>
+<div id="xpBar"><div></div></div>
+<div class="wrap"><div class="sheet" id="sheet"></div></div>
+<canvas id="confetti"></canvas>
+<script>
+"use strict";
+/* =====================================================================
+   Kern: Hilfsfunktionen, Termparser, Formelsatz
+   ===================================================================== */
+const KA_DATUM = "";               // z. B. "20.01.2027" – erscheint dann in der Überschrift
+const STORE = "ichkann_BK1_KA1_v1";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return "–";
+  const f = Math.pow(10, d);
+  let s = (Math.round(x * f) / f).toFixed(d);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  if (s === "-0") s = "0";
+  return s.replace(".", ",").replace("-", "−");
+}
+const F = v => fmt(v, 2);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const near = (a, b, t = 1e-9) => Math.abs(a - b) <= t;
+
+/* ---------------- Termparser ---------------- */
+function tokenize(src) {
+  let s = String(src);
+  s = s.replace(/[−–]/g, "-").replace(/[·×∙⋅]/g, "*").replace(/:/g, "/").replace(/²/g, "^2").replace(/³/g, "^3").replace(/√/g, "sqrt").replace(/\[/g, "(").replace(/\]/g, ")");
+  s = s.replace(/^\s*[a-zA-Z]{1,2}\s*\(\s*x\s*\)\s*=/, "").replace(/^\s*y\s*=/, "");
+  const T = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.,]/.test(c)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      const raw = s.slice(i, j).replace(",", ".");
+      if ((raw.match(/\./g) || []).length > 1 || raw === ".") throw Error("Zahl „" + s.slice(i, j) + "“ ist ungültig");
+      T.push({ k: "n", v: parseFloat(raw) }); i = j; continue;
+    }
+    if (/[a-zA-Z]/.test(c)) {
+      if (s.startsWith("sqrt", i)) { T.push({ k: "f", n: "sqrt" }); i += 4; continue; }
+      T.push({ k: "v", n: c }); i++; continue;
+    }
+    if ("+-*/^()".includes(c)) { T.push({ k: c }); i++; continue; }
+    throw Error("Unbekanntes Zeichen „" + c + "“");
+  }
+  let open = 0; for (const t of T) { if (t.k === "(") open++; if (t.k === ")") open--; if (open < 0) throw Error("Zu viele „)“"); }
+  while (open-- > 0) T.push({ k: ")" });
+  return T;
+}
+function parse(str) {
+  const T = tokenize(str); let p = 0;
+  if (!T.length) throw Error("Noch leer");
+  const peek = () => T[p], eat = k => (T[p] && T[p].k === k) ? (p++, true) : false;
+  const startsAtom = tk => tk && (tk.k === "n" || tk.k === "v" || tk.k === "f" || tk.k === "(");
+  function expr() { let a = term(); while (peek() && (peek().k === "+" || peek().k === "-")) { const op = T[p++].k; a = { t: "b", op, a, b: term() }; } return a; }
+  function term() {
+    let a = unary();
+    for (;;) {
+      const tk = peek();
+      if (tk && (tk.k === "*" || tk.k === "/")) { p++; a = { t: "b", op: tk.k, a, b: unary() }; }
+      else if (startsAtom(tk)) a = { t: "b", op: "*", a, b: power(), imp: true };
+      else break;
+    }
+    return a;
+  }
+  function unary() { if (eat("-")) return { t: "neg", a: unary() }; if (eat("+")) return unary(); return power(); }
+  function power() { const b = atom(); if (eat("^")) return { t: "b", op: "^", a: b, b: unary() }; return b; }
+  function atom() {
+    const tk = T[p++];
+    if (!tk) throw Error("Term ist unvollständig");
+    if (tk.k === "n") return { t: "n", v: tk.v };
+    if (tk.k === "v") return { t: "v", n: tk.n };
+    if (tk.k === "f") { if (!peek()) throw Error("√ braucht ein Argument"); const a = (peek().k === "(") ? atom() : power(); return { t: "f", n: tk.n, a }; }
+    if (tk.k === "(") { if (peek() && peek().k === ")") throw Error("Leere Klammer"); const e = expr(); if (!eat(")")) throw Error("Klammer „)“ fehlt"); return { t: "p", a: e }; }
+    throw Error("„" + tk.k + "“ steht an falscher Stelle");
+  }
+  const r = expr();
+  if (p < T.length) throw Error("„" + T[p].k + "“ steht an falscher Stelle");
+  return r;
+}
+function varsOf(n, set = new Set()) { if (!n) return set; if (n.t === "v") set.add(n.n); ["a", "b"].forEach(k => n[k] && typeof n[k] === "object" && varsOf(n[k], set)); return set; }
+function compileAST(n) {
+  switch (n.t) {
+    case "n": { const v = n.v; return () => v; }
+    case "v": { const k = n.n; return E => E[k]; }
+    case "p": return compileAST(n.a);
+    case "neg": { const f = compileAST(n.a); return E => -f(E); }
+    case "f": { const f = compileAST(n.a); return E => Math.sqrt(f(E)); }
+    case "b": {
+      const a = compileAST(n.a), b = compileAST(n.b);
+      switch (n.op) {
+        case "+": return E => a(E) + b(E);
+        case "-": return E => a(E) - b(E);
+        case "*": return E => a(E) * b(E);
+        case "/": return E => a(E) / b(E);
+        case "^": return E => Math.pow(a(E), b(E));
+      }
+    }
+  }
+  throw Error("?");
+}
+function evalNum(str) { const ast = parse(str); if (varsOf(ast).size) throw Error("Bitte nur eine Zahl eingeben"); return compileAST(ast)({}); }
+function fmtN(v) { return Math.abs(v - Math.round(v)) < 1e-12 ? String(Math.round(v)) : fmt(v, 6); }
+const strip = n => n.t === "p" ? n.a : n;
+function startsWithDigit(n) { while (n) { if (n.t === "n") return true; if (n.t === "b" && n.op !== "/") n = n.a; else return false; } return false; }
+function P(n) {
+  switch (n.t) {
+    case "n": return fmtN(n.v);
+    case "v": return "<i>" + n.n + "</i>";
+    case "p": return "(" + P(n.a) + ")";
+    case "neg": { const a = n.a; const inner = (a.t === "b" && (a.op === "+" || a.op === "-")) ? "(" + P(a) + ")" : P(a); return "−" + inner; }
+    case "f": return '<span class="sq">√<span>' + P(strip(n.a)) + "</span></span>";
+    case "b": {
+      const A = n.a, B = n.b, wrapNeg = x => x.t === "neg" ? "(" + P(x) + ")" : P(x);
+      if (n.op === "+") return P(A) + " + " + wrapNeg(B);
+      if (n.op === "-") return P(A) + " − " + wrapNeg(B);
+      if (n.op === "/") {
+        if (A.t === "neg") return "−" + '<span class="fr"><span>' + P(strip(A.a)) + "</span><span>" + P(strip(B)) + "</span></span>";
+        return '<span class="fr"><span>' + P(strip(A)) + "</span><span>" + P(strip(B)) + "</span></span>";
+      }
+      if (n.op === "*") {
+        const left = (A.t === "b" && (A.op === "+" || A.op === "-")) ? "(" + P(A) + ")" : P(A);
+        const right = (B.t === "b" && (B.op === "+" || B.op === "-")) ? "(" + P(B) + ")" : wrapNeg(B);
+        let sep;
+        if (startsWithDigit(B) || B.t === "neg") sep = "·";
+        else if (!n.imp && A.t !== "n" && !(A.t === "b" && A.op === "/")) sep = "·";
+        else sep = "";
+        return left + sep + right;
+      }
+      if (n.op === "^") {
+        const base = (A.t === "n" || A.t === "v" || A.t === "p") ? P(A) : "(" + P(A) + ")";
+        return base + "<sup>" + P(strip(B)) + "</sup>";
+      }
+    }
+  }
+  return "?";
+}
+function pp(str) { try { return '<span class="m">' + P(parse(str)) + "</span>"; } catch (e) { return '<span class="m">' + str + "</span>"; } }
+function T(s) { return String(s).replace(/\{\{(.+?)\}\}/g, (_, e) => pp(e)); }
+const M = s => `<span class="m">${s}</span>`;
+const X = "<i>x</i>";
+const fr = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sq = s => `<span class="sq">√<span>${s}</span></span>`;
+const P2 = v => v < 0 ? "(" + F(v) + ")" : F(v);
+const ap = v => Math.abs(v * 100 - Math.round(v * 100)) > 1e-7 ? "≈" : "=";
+
+/* ---------- Terme als Zeichenketten bauen ---------- */
+function ns(v) { return String(+(+v).toFixed(6)); }
+function nsF(v) {
+  if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-9) for (const q of [3, 6, 7, 9, 12]) { const p = v * q; if (Math.abs(p - Math.round(p)) < 1e-9) return Math.round(p) + "/" + q; }
+  return ns(v);
+}
+function sumStr(terms) {
+  let s = "";
+  for (const [k, t] of terms) {
+    if (Math.abs(k) < 1e-12) continue;
+    const neg = k < 0, A = Math.abs(k);
+    const body = t ? (near(A, 1) ? t : nsF(A) + t) : nsF(A);
+    s += (s ? (neg ? "-" : "+") : (neg ? "-" : "")) + body;
+  }
+  return s || "0";
+}
+const lin = (m, b) => sumStr([[m, "x"], [b, ""]]);
+const poly = (a, b, c) => sumStr([[a, "x^2"], [b, "x"], [c, ""]]);
+function vert(a, d, c) {
+  const core = d === 0 ? "x^2" : `(x${d > 0 ? "-" : "+"}${nsF(Math.abs(d))})^2`;
+  let s = a === 1 ? core : a === -1 ? "-" + core : nsF(a) + core;
+  if (c) s += (c > 0 ? "+" : "-") + nsF(Math.abs(c));
+  return s;
+}
+const vf = (a, d, c) => x => a * (x - d) * (x - d) + c;
+const fx = (n = "f") => M(`<i>${n}</i>(<i>x</i>)`);
+function roots(a, b, c) { const D = b * b - 4 * a * c; if (D < -1e-9) return []; if (Math.abs(D) < 1e-9) return [-b / (2 * a)]; const s = Math.sqrt(D); return [(-b + s) / (2 * a), (-b - s) / (2 * a)].sort((u, v) => u - v); }
+
+/* ---------------- Schaubilder (SVG) ---------------- */
+let clipN = 0;
+const COL = { blue: "#2563eb", orange: "#ea580c", green: "#16a34a", purple: "#7c3aed", red: "#dc2626", pink: "#db2777", grey: "#94a3b8", teal: "#0d9488", ink: "#1e293b" };
+function plotEl(spec) {
+  const W = spec.W || 360, H = spec.H || 300, [x0, x1, y0, y1] = spec.view;
+  const sx = x => (x - x0) / (x1 - x0) * W, sy = y => H - (y - y0) / (y1 - y0) * H;
+  const id = "cp" + (++clipN), lab = spec.lab || ((x1 - x0) > 13 ? 2 : 1), fs = spec.fs || 12;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="plot" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}"><rect width="${W}" height="${H}"/></clipPath></defs>`;
+  for (let x = Math.ceil(x0); x <= x1; x++) s += `<line x1="${sx(x)}" x2="${sx(x)}" y1="0" y2="${H}" stroke="#e2e8f0"/>`;
+  for (let y = Math.ceil(y0); y <= y1; y++) s += `<line y1="${sy(y)}" y2="${sy(y)}" x1="0" x2="${W}" stroke="#e2e8f0"/>`;
+  const X0 = sx(Math.min(Math.max(0, x0), x1)), Y0 = sy(Math.min(Math.max(0, y0), y1));
+  s += `<line x1="0" x2="${W - 3}" y1="${Y0}" y2="${Y0}" stroke="#334155" stroke-width="1.5"/><path d="M${W},${Y0} l-9,-4 v8 z" fill="#334155"/>`;
+  s += `<line x1="${X0}" x2="${X0}" y1="${H}" y2="3" stroke="#334155" stroke-width="1.5"/><path d="M${X0},0 l-4,9 h8 z" fill="#334155"/>`;
+  const halo = 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
+  for (let x = Math.ceil(x0 / lab) * lab; x <= x1; x += lab) if (x && sx(x) > 8 && sx(x) < W - 12) s += `<text x="${sx(x)}" y="${Math.min(H - 3, Y0 + fs + 2)}" font-size="${fs}" text-anchor="middle" fill="#475569" ${halo}>${fmt(x)}</text>`;
+  for (let y = Math.ceil(y0 / lab) * lab; y <= y1; y += lab) if (y && sy(y) > 10 && sy(y) < H - 6) s += `<text x="${X0 - 4 < 16 ? X0 + 5 : X0 - 4}" y="${sy(y) + 4}" font-size="${fs}" text-anchor="${X0 - 4 < 16 ? "start" : "end"}" fill="#475569" ${halo}>${fmt(y)}</text>`;
+  s += `<text x="${W - 6}" y="${Y0 - 6}" font-size="${fs + 2}" font-style="italic" text-anchor="end" fill="#334155">x</text><text x="${X0 + 7}" y="${fs + 3}" font-size="${fs + 2}" font-style="italic" fill="#334155">y</text>`;
+  s += `<g clip-path="url(#${id})">`;
+  const span = y1 - y0;
+  (spec.curves || []).forEach(c => {
+    let d = "", pen = false;
+    const n = 320;
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n, y = c.f(x);
+      if (!isFinite(y) || y > y1 + span || y < y0 - span) { pen = false; continue; }
+      d += (pen ? "L" : "M") + sx(x).toFixed(1) + "," + sy(y).toFixed(1); pen = true;
+    }
+    s += `<path d="${d}" fill="none" stroke="${c.color || COL.blue}" stroke-width="${c.w || 3}" ${c.dash ? `stroke-dasharray="${c.dash}"` : ""} stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
+  (spec.segs || []).forEach(g => { s += `<line x1="${sx(g[0])}" y1="${sy(g[1])}" x2="${sx(g[2])}" y2="${sy(g[3])}" stroke="${g[4] || COL.green}" stroke-width="2.5" ${g[5] ? `stroke-dasharray="${g[5]}"` : ""}/>`; });
+  s += `</g>`;
+  (spec.dots || []).forEach(p => {
+    if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) return;
+    s += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.r || 5.5}" fill="${p.c || COL.red}" stroke="#fff" stroke-width="2"/>`;
+    if (p.l) s += `<text x="${Math.max(4, Math.min(W - 4, sx(p.x) + (p.dx ?? 8)))}" y="${Math.max(12, Math.min(H - 4, sy(p.y) + (p.dy ?? -8)))}" font-size="${fs + 1}" font-weight="700" fill="${p.c || COL.red}" text-anchor="${p.anchor || "start"}" ${halo}>${p.l}</text>`;
+  });
+  (spec.labels || []).forEach(t => { s += `<text x="${sx(t[0])}" y="${sy(t[1])}" font-size="${fs + 1}" font-weight="700" fill="${t[3] || COL.blue}" text-anchor="${t[4] || "start"}" ${halo}>${t[2]}</text>`; });
+  return s + "</svg>";
+}
+const plotBox = spec => `<div class="plotbox">${plotEl(spec)}</div>`;
+
+/* ---------------- pq- und abc-Formel als Musterlösung ---------------- */
+function quadEnd(L, h, D, abc, a, b) {
+  const X12 = `${X}<sub>1,2</sub>`;
+  if (D < -1e-9) { L.push(`<b>D = ${F(D)} &lt; 0</b> ⟹ Wurzel aus einer negativen Zahl geht nicht ⟹ <b>keine Lösung</b>`); return; }
+  if (Math.abs(D) < 1e-9) { L.push(abc ? `${X12} = ${fr(F(-b) + " ± 0", F(2 * a))} ⟹ <b>${X12} ${ap(h)} ${F(h)}</b> <span class="muted">(doppelte Lösung)</span>` : `${X12} = ${F(h)} ± 0 ⟹ <b>${X12} ${ap(h)} ${F(h)}</b> <span class="muted">(doppelte Lösung)</span>`); return; }
+  const s = Math.sqrt(D), x1 = abc ? (-b + s) / (2 * a) : h + s, x2 = abc ? (-b - s) / (2 * a) : h - s;
+  if (abc) L.push(`${X12} ${ap(s)} ${fr(F(-b) + " ± " + F(s), F(2 * a))}`);
+  else L.push(`${X12} ${ap(s)} ${F(h)} ± ${F(s)}`);
+  L.push(`<b>${X}<sub>1</sub> ${ap(x1)} ${F(x1)}</b>, &nbsp;<b>${X}<sub>2</sub> ${ap(x2)} ${F(x2)}</b>`);
+}
+function quadSol(a, b, c) {
+  const pq = [], ab = [];
+  pq.push(`0 = ${pp(poly(a, b, c))}`);
+  let p = b, q = c;
+  if (!near(a, 1)) { pq.push(`<span class="warn">⚠ Vor ${X}² muss eine 1 stehen!</span> &nbsp;| : ${P2(a)}`); p = b / a; q = c / a; pq.push(`0 = ${pp(poly(1, p, q))}`); }
+  pq.push(`<i>p</i> ${ap(p)} ${F(p)}, &nbsp;<i>q</i> ${ap(q)} ${F(q)}`);
+  pq.push(`${X}<sub>1,2</sub> = −${fr("<i>p</i>", "2")} ± ${sq("(" + fr("<i>p</i>", "2") + ")² − <i>q</i>")}`);
+  pq.push(`${X}<sub>1,2</sub> ${ap(p)} −${fr(P2(p), "2")} ± ${sq("(" + fr(P2(p), "2") + ")² − " + P2(q))}`);
+  const hh = -p / 2, D = (p / 2) ** 2 - q;
+  pq.push(`${X}<sub>1,2</sub> ${ap(hh) === "≈" || ap((p / 2) ** 2) === "≈" ? "≈" : "="} ${F(hh)} ± ${sq(F((p / 2) ** 2) + " − " + P2(q))}`);
+  pq.push(`${X}<sub>1,2</sub> ${ap(D) === "≈" || ap(hh) === "≈" ? "≈" : "="} ${F(hh)} ± ${sq(F(D))}`);
+  quadEnd(pq, hh, D, false);
+  const Dabc = b * b - 4 * a * c;
+  ab.push(`0 = ${pp(poly(a, b, c))}`);
+  ab.push(`<i>a</i> = ${F(a)}, &nbsp;<i>b</i> = ${F(b)}, &nbsp;<i>c</i> = ${F(c)}`);
+  ab.push(`${X}<sub>1,2</sub> = ${fr("−<i>b</i> ± " + sq("<i>b</i>² − 4<i>ac</i>"), "2<i>a</i>")}`);
+  ab.push(`${X}<sub>1,2</sub> = ${fr("−" + P2(b) + " ± " + sq(P2(b) + "² − 4·" + P2(a) + "·" + P2(c)), "2·" + P2(a))}`);
+  ab.push(`${X}<sub>1,2</sub> ${ap(Dabc)} ${fr(F(-b) + " ± " + sq(F(Dabc)), F(2 * a))}`);
+  quadEnd(ab, -b / (2 * a), Dabc, true, a, b);
+  return `<div class="wayc">Lösungsweg zeigen: <button data-way="both">beide</button><button data-way="pq">nur pq</button><button data-way="abc">nur abc</button></div>
+    <div class="qs"><div class="pq"><div class="qh">pq-Formel</div>${pq.join("<br>")}</div><div class="abc"><div class="qh">abc-Formel</div>${ab.join("<br>")}</div></div>`;
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Aufgaben-Bausteine (Renderer)
+   ===================================================================== */
+function tolFor(a, tol) { return tol !== undefined ? tol : 0.011; }
+function readNum(inp) { const v = inp.value.trim(); if (!v) return { err: "Bitte alle Felder ausfüllen." }; try { const x = evalNum(v); if (!isFinite(x)) return { err: "Keine gültige Zahl." }; return { x }; } catch (e) { return { err: "„" + v + "“: " + e.message }; } }
+function numIn() {
+  const w = h("span"); w.style.display = "inline-flex"; w.style.gap = "3px"; w.style.alignItems = "center";
+  const inp = h("input", "nin"); inp.type = "text"; inp.setAttribute("inputmode", "decimal"); inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocorrect", "off");
+  const pm = h("button", "pm", "±"); pm.type = "button"; pm.title = "Vorzeichen wechseln";
+  pm.onclick = () => { const v = inp.value.trim(); inp.value = v.startsWith("-") || v.startsWith("−") ? v.slice(1) : "-" + v; inp.classList.remove("ok", "bad"); inp.focus(); };
+  inp.addEventListener("input", () => inp.classList.remove("ok", "bad"));
+  w.appendChild(inp); w.appendChild(pm);
+  return { w, inp };
+}
+function mark(inp, ok) { inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok); }
+function chipGroup(host, opts, onSel, cls = "chips") {
+  const g = h("div", cls); let sel = null;
+  const bs = opts.map((o, i) => { const b = h("button", "chip", o); b.type = "button"; b.onclick = () => { sel = i; bs.forEach((x, k) => { x.classList.toggle("sel", k === i); x.classList.remove("right", "wrong"); }); onSel && onSel(i); }; g.appendChild(b); return b; });
+  host.appendChild(g);
+  return { get: () => sel, bs, g };
+}
+function sameFn(u, r) {
+  const xs = [-3.13, -2.21, -1.37, -0.41, 0.66, 1.58, 2.47, 3.39];
+  for (const x of xs) { const a = u(x), b = r(x); if (!isFinite(a) || Math.abs(a - b) > 1e-6 * Math.max(1, Math.abs(b))) return false; }
+  return true;
+}
+const RENDER = {
+  /* Zahlenfelder, optional als Punkt S( x | y ) und mit Auswahl */
+  num(ex, A) {
+    const ins = [];
+    if (ex.point) {
+      const r = h("div", "ansrow pt"); r.appendChild(h("span", "lab", ex.point + "("));
+      ex.fields.forEach((f, i) => { const N = numIn(); r.appendChild(N.w); ins.push([f, N.inp]); if (i === 0) r.appendChild(h("span", "lab", "|")); });
+      r.appendChild(h("span", "lab", ")")); A.body.appendChild(r);
+    } else ex.fields.forEach(f => { const r = h("div", "ansrow"); r.innerHTML = `<span class="lab">${T(f.l)}</span>`; const N = numIn(); r.appendChild(N.w); if (f.u) r.appendChild(h("span", "", T(f.u))); A.body.appendChild(r); ins.push([f, N.inp]); });
+    let ch = null;
+    if (ex.choice) { A.body.appendChild(h("div", "", "<b>" + T(ex.choice.q) + "</b>")); ch = chipGroup(A.body, ex.choice.o); }
+    return () => {
+      let all = true;
+      for (const [f, inp] of ins) {
+        const r = readNum(inp); if (r.err) return r.err;
+        const ok = [f.a].concat(f.alt || []).some(a => Math.abs(r.x - a) <= tolFor(a, f.tol));
+        mark(inp, ok); if (!ok) all = false;
+      }
+      if (ch) { const s = ch.get(); if (s === null) return "Wähle noch die passende Antwort unten aus."; const ok = s === ex.choice.a; ch.bs[s].classList.add(ok ? "right" : "wrong"); if (!ok) all = false; }
+      return { ok: all, msg: all ? ex.okmsg : ex.badmsg };
+    };
+  },
+  /* Lösungsmenge: erst Anzahl wählen, dann Werte eintragen (Reihenfolge egal) */
+  nset(ex, A) {
+    const labs = ex.countLabels || ["zwei Lösungen", "eine Lösung", "keine Lösung"], counts = [2, 1, 0];
+    A.body.appendChild(h("div", "muted", ex.countQ || "Wie viele Lösungen gibt es?"));
+    const rows = h("div");
+    let n = null, ins = [];
+    const ch = chipGroup(A.body, labs, i => {
+      n = counts[i]; rows.innerHTML = ""; ins = [];
+      for (let k = 0; k < n; k++) {
+        const r = h("div", ex.point ? "ansrow pt" : "ansrow"); const row = [];
+        if (ex.point) {
+          r.appendChild(h("span", "lab", (n === 1 ? ex.point1 || "B" : (ex.pointN || "S") + "<sub>" + (k + 1) + "</sub>") + "("));
+          for (let c = 0; c < 2; c++) { const N = numIn(); r.appendChild(N.w); row.push(N.inp); if (c === 0) r.appendChild(h("span", "lab", "|")); }
+          r.appendChild(h("span", "lab", ")"));
+        } else {
+          r.appendChild(h("span", "lab", n === 1 ? `${X}<sub>1,2</sub> =` : `${X}<sub>${k + 1}</sub> =`));
+          const N = numIn(); r.appendChild(N.w); row.push(N.inp);
+        }
+        rows.appendChild(r); ins.push(row);
+      }
+      if (n === 0) rows.appendChild(h("div", "muted", "Dann musst du nichts eintragen. Tippe auf „Prüfen“."));
+      A.fb.innerHTML = ""; A.fb.className = "fb";
+    });
+    A.body.appendChild(rows);
+    return () => {
+      if (n === null) return "Wähle zuerst, wie viele Lösungen es gibt.";
+      const want = ex.sets.length;
+      if (n !== want) { ch.bs[ch.get()].classList.add("wrong"); return { ok: false, msg: ex.countMsg || "Die Anzahl stimmt noch nicht. Tipp: Schau auf die Diskriminante (den Ausdruck unter der Wurzel)." }; }
+      if (n === 0) { ch.bs[ch.get()].classList.add("right"); return { ok: true }; }
+      const vals = [];
+      for (const row of ins) { const v = []; for (const inp of row) { const r = readNum(inp); if (r.err) return r.err; v.push(r.x); } vals.push(v); }
+      const used = new Set(); let all = true;
+      vals.forEach((v, i) => {
+        const j = ex.sets.findIndex((s, k) => !used.has(k) && s.every((a, c) => Math.abs(v[c] - a) <= tolFor(a, ex.tol)));
+        const ok = j >= 0; if (ok) used.add(j); else all = false;
+        ins[i].forEach(inp => mark(inp, ok));
+      });
+      return { ok: all };
+    };
+  },
+  /* Term eingeben, Vergleich über Funktionswerte */
+  term(ex, A) {
+    const r = h("div", "ansrow"); r.innerHTML = `<span class="lab">${T(ex.lab || fx() + " =")}</span>`;
+    const inp = h("input", "tin"); inp.type = "text"; inp.placeholder = ex.ph || "z. B. 2(x-1)^2+3"; ["autocomplete", "autocorrect", "autocapitalize", "spellcheck"].forEach(k => inp.setAttribute(k, "off"));
+    r.appendChild(inp); A.body.appendChild(r);
+    const keys = h("div", "keys");
+    [["x", X], ["^2", "□²"], ["(", "("], [")", ")"], ["+", "+"], ["-", "−"], ["*", "·"], [",", ","], ["⌫", "⌫"]].forEach(([k, l]) => {
+      const b = h("button", "", l); b.type = "button";
+      b.addEventListener("pointerdown", e => e.preventDefault());
+      b.onclick = () => {
+        const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+        if (k === "⌫") { if (s !== en) inp.setRangeText("", s, en, "end"); else if (s > 0) inp.setRangeText("", s - 1, s, "end"); }
+        else inp.setRangeText(k, s, en, "end");
+        inp.dispatchEvent(new Event("input")); inp.focus();
+      };
+      keys.appendChild(b);
+    });
+    A.body.appendChild(keys);
+    const prev = h("div", "prev", '<span class="muted">Vorschau erscheint hier</span>'); A.body.appendChild(prev);
+    inp.addEventListener("input", () => {
+      inp.classList.remove("ok", "bad");
+      if (!inp.value.trim()) { prev.innerHTML = '<span class="muted">Vorschau erscheint hier</span>'; return; }
+      try { prev.innerHTML = fx() + " = " + '<span class="m">' + P(parse(inp.value)) + "</span>"; } catch (e) { prev.innerHTML = '<span class="muted">⚠ ' + e.message + "</span>"; }
+    });
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); A.check(); } });
+    return () => {
+      const v = inp.value.trim(); if (!v) return "Bitte gib einen Term ein.";
+      let ast; try { ast = parse(v); } catch (e) { return "Eingabe nicht lesbar: " + e.message; }
+      for (const x of varsOf(ast)) if (x !== "x") return `Die Variable „${x}“ kommt hier nicht vor. Nutze nur ${X}.`;
+      const g = compileAST(ast), u = x => g({ x });
+      const ok = sameFn(u, ex.ref); mark(inp, ok);
+      if (ok) return { ok: true };
+      for (const [f, msg] of ex.miss || []) if (sameFn(u, f)) return { ok: false, msg };
+      return { ok: false };
+    };
+  },
+  mc(ex, A) {
+    const box = h("div", "opts" + (ex.cols === 2 ? " g2" : ""));
+    const order = ex.keep ? ex.o.map((_, i) => i) : shuffle(ex.o.map((_, i) => i));
+    order.forEach(i => {
+      const b = h("button", "opt", T(ex.o[i])); b.type = "button";
+      b.onclick = () => {
+        if (A.st.done) return;
+        if (i === ex.a) { b.classList.add("right"); A.finish(true, ex.why ? T(ex.why) : ""); }
+        else { b.classList.add("wrong"); A.finish(false, ex.wrong && ex.wrong[i] ? T(ex.wrong[i]) : "Noch nicht. Versuch eine andere Antwort!"); }
+      };
+      box.appendChild(b);
+    });
+    A.body.appendChild(box);
+    return null;
+  },
+  /* Schaubild auswählen */
+  mcg(ex, A) {
+    const box = h("div", "opts g2");
+    const order = shuffle(ex.g.map((_, i) => i));
+    order.forEach((i, k) => {
+      const b = h("button", "opt", plotEl(Object.assign({ W: 240, H: 200, fs: 11 }, ex.g[i])) + `<div style="text-align:center;font-weight:800">${String.fromCharCode(65 + k)}</div>`); b.type = "button";
+      b.onclick = () => { if (A.st.done) return; if (i === ex.a) { b.classList.add("right"); A.finish(true, ex.why ? T(ex.why) : ""); } else { b.classList.add("wrong"); A.finish(false, ex.wrongmsg || "Noch nicht. Schau dir Scheitel, Öffnung und Nullstellen genau an."); } };
+      box.appendChild(b);
+    });
+    A.body.appendChild(box);
+    return null;
+  },
+  /* richtig / falsch */
+  tf(ex, A) {
+    const items = ex.items.map(([t, v]) => { const r = h("div", "tfrow"); r.appendChild(h("div", "it", T(t))); const g = chipGroup(r, ["richtig", "falsch"], null, "chips"); A.body.appendChild(r); return { g, v }; });
+    return () => {
+      if (items.some(it => it.g.get() === null)) return "Entscheide bei jeder Aussage: richtig oder falsch.";
+      let all = true;
+      items.forEach(it => { const ok = (it.g.get() === 0) === it.v; it.g.bs[it.g.get()].classList.add(ok ? "right" : "wrong"); if (!ok) all = false; });
+      return { ok: all, msg: all ? "" : "Die rot markierten Aussagen stimmen noch nicht." };
+    };
+  },
+  /* Paare zuordnen */
+  match(ex, A) {
+    const colors = ["#2563eb", "#ea580c", "#16a34a", "#7c3aed", "#db2777", "#0d9488"];
+    const grid = h("div", "match"), L = h("div"), R = h("div"); grid.appendChild(L); grid.appendChild(R);
+    const pairOf = {}; let selL = null;
+    const lefts = ex.pairs.map(([l], i) => { const b = h("button", "mcard", T(l)); b.type = "button"; L.appendChild(b); return b; });
+    const rights = []; shuffle(ex.pairs.map((_, i) => i)).forEach(i => { const b = h("button", "mcard", T(ex.pairs[i][1])); b.type = "button"; R.appendChild(b); rights[i] = b; });
+    const paint = () => {
+      lefts.forEach((b, i) => { const t = b.querySelector(".pairtag"); t && t.remove(); b.classList.toggle("sel", selL === i); b.classList.toggle("paired", pairOf[i] !== undefined); if (pairOf[i] !== undefined) b.insertAdjacentHTML("afterbegin", `<span class="pairtag" style="background:${colors[i % 6]}">${i + 1}</span>`); });
+      rights.forEach((b, j) => { const t = b.querySelector(".pairtag"); t && t.remove(); const li = Object.keys(pairOf).find(k => pairOf[k] === j); b.classList.toggle("paired", li !== undefined); if (li !== undefined) b.insertAdjacentHTML("afterbegin", `<span class="pairtag" style="background:${colors[li % 6]}">${+li + 1}</span>`); });
+    };
+    lefts.forEach((b, i) => b.onclick = () => { if (A.st.done) return; selL = selL === i ? null : i; delete pairOf[i]; paint(); });
+    rights.forEach((b, j) => b.onclick = () => { if (A.st.done) return; if (selL === null) return; for (const k in pairOf) if (pairOf[k] === j) delete pairOf[k]; pairOf[selL] = j; selL = null; paint(); });
+    A.body.appendChild(h("div", "muted", "Tippe links eine Karte an und dann rechts die passende."));
+    A.body.appendChild(grid);
+    return () => {
+      if (Object.keys(pairOf).length < ex.pairs.length) return "Ordne erst alle Karten zu.";
+      let all = true;
+      lefts.forEach((b, i) => { const ok = pairOf[i] === i; if (ok) { b.classList.add("right"); rights[i].classList.add("right"); } else { all = false; delete pairOf[i]; } });
+      paint(); return { ok: all, msg: all ? "" : "Die nicht grünen Paare wurden gelöst. Ordne sie neu zu." };
+    };
+  }
+};
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Aufgaben-Generatoren (jede Übung erzeugt immer neue Zahlen)
+   ===================================================================== */
+const CNT3 = ["zwei Lösungen", "eine (doppelte) Lösung", "keine Lösung"];
+const PTS3 = ["2 gemeinsame Punkte", "1 gemeinsamer Punkt", "kein gemeinsamer Punkt"];
+const LAGE = ["schneiden sich (nicht senkrecht)", "schneiden sich senkrecht", "parallel", "identisch"];
+
+/* ---------- Geraden ---------- */
+function yForm(m, b) { // Gerade in anderer Darstellung, z. B. 2y = 6x - 8 oder y - 3x = -4
+  const f = pick(["k", "y"]);
+  if (f === "k") { const k = pick([2, 3, -2]); return `${M(k === -2 ? "−2<i>y</i>" : k + "<i>y</i>")} = ${pp(lin(k * m, k * b))}`; }
+  return `${pp(sumStr([[1, "y"], [-m, "x"]]))} = ${pp(nsF(b))}`;
+}
+function genL1a() {
+  const t = pick(["s", "o", "p", "i", "s", "o"]);
+  let m1, b1 = ri(-5, 5), m2, b2;
+  if (t === "o") { m1 = pick([2, -2, 4, -4, 0.5, -0.5, 0.25, -0.25, 1, -1, 3, -3]); m2 = -1 / m1; b2 = ri(-5, 5); }
+  else {
+    m1 = pick([2, -2, 3, -3, 0.5, -0.5, 4, 1, -1, 1.5, 0.75]);
+    if (t === "p") { m2 = m1; do b2 = ri(-6, 6); while (b2 === b1); }
+    else if (t === "i") { m2 = m1; b2 = b1; }
+    else { do m2 = pick([2, -2, 3, -3, 0.5, -0.5, 4, 1, -1, 1.5, -1.5, 0]); while (m2 === m1 || near(m1 * m2, -1)); b2 = ri(-5, 5); }
+  }
+  const other = false;
+  const gD = `<i>y</i> = ${pp(lin(m2, b2))}`;
+  const ans = { s: 0, o: 1, p: 2, i: 3 }[t];
+  const why = { s: `Die Steigungen sind verschieden und ${M("<i>m<sub>f</sub></i> · <i>m<sub>g</sub></i>")} = ${F(m1 * m2)} ≠ −1.`, o: `${M("<i>m<sub>f</sub></i> · <i>m<sub>g</sub></i>")} = ${pp(nsF(m1))} · ${pp(nsF(m2).startsWith("-") ? "(" + nsF(m2) + ")" : nsF(m2))} = −1 ⟹ senkrecht.`, p: "Gleiche Steigung, aber verschiedene y-Achsenabschnitte ⟹ parallel.", i: "Steigung und y-Achsenabschnitt sind gleich ⟹ identisch." }[t];
+  return {
+    kind: "mc", keep: true, o: LAGE, a: ans,
+    q: `Wie liegen die Geraden <i>f</i>: <i>y</i> = ${pp(lin(m1, b1))} und <i>g</i>: ${gD} zueinander?`,
+    hint: "Vergleiche die Steigungen <i>m</i> und die <i>y</i>-Achsenabschnitte <i>b</i>. Teste bei verschiedenen Steigungen, ob <i>m<sub>f</sub></i> · <i>m<sub>g</sub></i> = −1 ist.",
+    sol: `${other ? `<i>g</i> umgeformt: <i>y</i> = ${pp(lin(m2, b2))}<br>` : ""}${M("<i>m<sub>f</sub></i>")} = ${pp(nsF(m1))}, ${M("<i>b<sub>f</sub></i>")} = ${F(b1)} &nbsp; und &nbsp; ${M("<i>m<sub>g</sub></i>")} = ${pp(nsF(m2))}, ${M("<i>b<sub>g</sub></i>")} = ${F(b2)}<br>${why}<br><b>${LAGE[ans]}</b>` + plotBox({ view: [-6, 6, -6, 6], curves: [{ f: x => m1 * x + b1, color: COL.blue }, { f: x => m2 * x + b2, color: COL.orange, dash: t === "i" ? "8 7" : "" }] })
+  };
+}
+function genL1b() {
+  const pool = [-3, -2, -1, -0.5, 0.5, 1, 2, 3, 4];
+  const x0 = ri(-4, 4), y0 = ri(-4, 6), m1 = pick(pool); let m2; do m2 = pick(pool); while (m2 === m1);
+  const b1 = y0 - m1 * x0, b2 = y0 - m2 * x0;
+  return {
+    kind: "num", point: "S", fields: [{ a: x0 }, { a: y0 }],
+    q: `Berechne den Schnittpunkt S der Geraden ${fx()} = ${pp(lin(m1, b1))} und ${fx("g")} = ${pp(lin(m2, b2))}.`,
+    hint: `Gleichsetzen: ${fx()} = ${fx("g")}, nach ${X} auflösen und dann ${X} in <i>f</i> einsetzen.`,
+    sol: `<div class="calc">${fx()} = ${fx("g")}<br>${pp(lin(m1, b1))} = ${pp(lin(m2, b2))} &nbsp;| ${m2 >= 0 ? "−" : "+"} ${pp(lin(Math.abs(m2), 0))}${Math.abs(b1) > 0 ? ` &nbsp;| ${b1 >= 0 ? "−" : "+"} ${F(Math.abs(b1))}` : ""}<br>${pp(lin(m1 - m2, 0))} = ${F(b2 - b1)} &nbsp;| : ${P2(m1 - m2)}<br>${X} = ${F(x0)}<br>${M("<i>f</i>(" + F(x0) + ")")} = ${F(m1)}·${P2(x0)}${b1 ? ` ${b1 > 0 ? "+" : "−"} ${F(Math.abs(b1))}` : ""} =${F(y0)} &nbsp;⟹ <b>S(${F(x0)} | ${F(y0)})</b></div>` + plotBox({ view: [-7, 7, -7, 8], curves: [{ f: x => m1 * x + b1 }, { f: x => m2 * x + b2, color: COL.orange }], dots: [{ x: x0, y: y0, l: "S" }] })
+  };
+}
+function genL1c() {
+  const mode = pick(["par", "senk", "senk"]);
+  const mg = pick(mode === "par" ? [2, -2, 3, -3, 0.5, -0.5, 1.5, 4, -1] : [2, -2, 4, -4, 0.5, -0.5, 0.25, -0.25, 5, -1, 1]);
+  const bg = ri(-6, 6), px = ri(-4, 4), py = ri(-5, 6);
+  const mh = mode === "par" ? mg : -1 / mg, bh = py - mh * px;
+  return {
+    kind: "num", fields: [{ l: "<i>m</i> =", a: mh }, { l: "<i>b</i> =", a: bh }],
+    q: `Gegeben ist ${fx("g")} = ${pp(lin(mg, bg))}. Die Gerade <i>h</i> verläuft <b>${mode === "par" ? "parallel" : "senkrecht"}</b> zu <i>g</i> und durch den Punkt P(${F(px)} | ${F(py)}). Bestimme ${fx("h")} = <i>m</i>${X} + <i>b</i>. <span class="muted">(Dezimalzahlen auf 2 Stellen)</span>`,
+    hint: mode === "par" ? "Parallel ⟹ gleiche Steigung. Dann Punktprobe: P in <i>y</i> = <i>mx</i> + <i>b</i> einsetzen." : `Senkrecht ⟹ negativer Kehrwert: ${M("<i>m<sub>h</sub></i>")} = −${fr("1", "<i>m<sub>g</sub></i>")}. Dann Punktprobe mit P.`,
+    sol: `<div class="calc">${mode === "par" ? `parallel ⟹ <i>m</i> = ${pp(nsF(mh))}` : `senkrecht ⟹ <i>m</i> = −${fr("1", P2(mg))} = ${pp(nsF(mh))}`}<br>Punktprobe mit P(${F(px)} | ${F(py)}): ${F(py)} = ${pp(nsF(mh))}·${P2(px)} + <i>b</i><br>${F(py)} = ${F(mh * px)} + <i>b</i> &nbsp;| ${mh * px >= 0 ? "−" : "+"} ${F(Math.abs(mh * px))}<br><i>b</i> = ${F(bh)} &nbsp;⟹ <b>${fx("h")} = ${pp(lin(mh, bh))}</b></div>` + plotBox({ view: [-7, 7, -7, 8], curves: [{ f: x => mg * x + bg, color: COL.orange }, { f: x => mh * x + bh }], dots: [{ x: px, y: py, l: "P", c: COL.purple }] })
+  };
+}
+
+/* ---------- Transformationen der Normalparabel ---------- */
+const APOOL = [1, -1, 2, -2, 3, -3, 0.5, -0.5, 0.25, 4, -0.25];
+function descr(a, d, c, short) {
+  // Reihenfolge: zuerst spiegeln/strecken, danach verschieben
+  const k = Math.abs(a), form = [], sh = [];
+  if (a < 0) form.push("an der <i>x</i>-Achse gespiegelt");
+  if (k !== 1) form.push(`mit dem Faktor ${F(k)} in <i>y</i>-Richtung gestreckt (${k > 1 ? "schmaler" : "breiter"})`);
+  if (d) sh.push(`um ${F(Math.abs(d))} nach ${d > 0 ? "rechts" : "links"}`);
+  if (c) sh.push(`um ${F(Math.abs(c))} nach ${c > 0 ? "oben" : "unten"}`);
+  if (!form.length && !sh.length) return short ? "keine Veränderung (Normalparabel)" : "Es ist die Normalparabel selbst.";
+  let j;
+  if (form.length && sh.length) j = "zuerst " + form.join(" und ") + ", danach " + sh.join(" und ") + " verschoben";
+  else if (form.length) j = form.join(" und ");
+  else j = sh.join(" und ") + " verschoben";
+  return short ? j.charAt(0).toUpperCase() + j.slice(1) : "Die Normalparabel wird " + j + ".";
+}
+function randVert(minParts = 2) {
+  for (;;) {
+    const a = pick(APOOL), d = ri(-4, 4), c = ri(-5, 5);
+    if ((a !== 1) + (d !== 0) + (c !== 0) >= minParts) return [a, d, c];
+  }
+}
+function vertMiss(a, d, c) {
+  const m = [];
+  if (d) m.push([vf(a, -d, c), "Achtung, Vorzeichen in der Klammer: Verschiebung nach <b>rechts</b> ⟹ (<i>x</i> <b>−</b> …)², nach <b>links</b> ⟹ (<i>x</i> <b>+</b> …)²."]);
+  if (c) m.push([vf(a, d, -c), "Prüfe die Verschiebung in <i>y</i>-Richtung: nach oben ⟹ + <i>c</i>, nach unten ⟹ − <i>c</i>."]);
+  m.push([vf(-a, d, c), "Prüfe die Öffnung: Gespiegelt (nach unten geöffnet) heißt Minus vor der Klammer."]);
+  if (Math.abs(a) !== 1) m.push([vf(1 / a, d, c), "Prüfe den Streckfaktor <i>a</i>."]);
+  if (c && d && c !== d) m.push([vf(a, c, d),"Du hast die Verschiebungen in <i>x</i>- und <i>y</i>-Richtung vertauscht."]);
+  return m;
+}
+const tableAdc = `<table class="t"><tr><th>Teil</th><th>Wirkung</th></tr><tr><td><i>a</i></td><td>|<i>a</i>| &gt; 1 schmaler · |<i>a</i>| &lt; 1 breiter · <i>a</i> &lt; 0 an der <i>x</i>-Achse gespiegelt</td></tr><tr><td>(<i>x</i> − <i>d</i>)²</td><td>Verschiebung in <i>x</i>-Richtung (Vorzeichen umgekehrt!)</td></tr><tr><td>+ <i>c</i></td><td>Verschiebung in <i>y</i>-Richtung</td></tr></table>`;
+function genT1a() {
+  const [a, d, c] = randVert(2);
+  const cand = [[a, -d, c], [a, d, -c], [-a, d, c], [a, c, d], [-a, -d, c], [a, -d, -c]];
+  const key = v => v.join("|"), seen = new Set([key([a, d, c])]), opts = [descr(a, d, c, true)];
+  for (const v of shuffle(cand)) { if (opts.length >= 4) break; if (seen.has(key(v)) || (v[1] === 0 && v[2] === 0 && v[0] === 1)) continue; const s = descr(...v, true); if (opts.includes(s)) continue; seen.add(key(v)); opts.push(s); }
+  return {
+    kind: "mc", o: opts, a: 0,
+    q: `Wie entsteht das Schaubild von ${fx()} = ${pp(vert(a, d, c))} aus der Normalparabel?`,
+    hint: `Lies ${M("<i>a</i>, <i>d</i>, <i>c</i>")} aus ${M("<i>f</i>(<i>x</i>) = <i>a</i>·(<i>x</i> − <i>d</i>)² + <i>c</i>")} ab. Denk an das umgekehrte Vorzeichen in der Klammer!`,
+    sol: `<i>a</i> = ${F(a)}, <i>d</i> = ${F(d)}, <i>c</i> = ${F(c)}<br>${descr(a, d, c)}<br>Scheitel S(${F(d)} | ${F(c)})` + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: x => x * x, color: COL.grey, dash: "6 5", w: 2 }, { f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] })
+  };
+}
+function genT1b() {
+  const [a, d, c] = randVert(2);
+  const rev = Math.random() < 0.25 && c !== 0;
+  const term = rev ? nsF(c) + (a > 0 ? "+" : "") + vert(a, d, 0) : vert(a, d, c);
+  return {
+    kind: "num", point: "S", fields: [{ a: d }, { a: c }],
+    q: `Gib den Scheitelpunkt der Parabel mit ${fx()} = ${pp(term)} an.`,
+    hint: `Bei ${M("<i>a</i>·(<i>x</i> − <i>d</i>)² + <i>c</i>")} ist der Scheitel S(<i>d</i> | <i>c</i>). (<i>x</i> + 2)² bedeutet <i>d</i> = −2!`,
+    sol: `${rev ? `Umgestellt: ${fx()} = ${pp(vert(a, d, c))}<br>` : ""}<i>d</i> = ${F(d)}, <i>c</i> = ${F(c)} ⟹ <b>S(${F(d)} | ${F(c)})</b>` + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] })
+  };
+}
+function genT1c() {
+  const [a, d, c] = randVert(2), k = Math.abs(a), st = [];
+  st.push(Math.random() < .5 ? ["Die Parabel ist nach unten geöffnet.", a < 0] : ["Die Parabel ist nach oben geöffnet.", a > 0]);
+  if (k === 1) st.push(Math.random() < .5 ? ["Die Parabel ist genauso breit wie die Normalparabel.", true] : ["Die Parabel ist schmaler als die Normalparabel.", false]);
+  else st.push(Math.random() < .5 ? ["Die Parabel ist schmaler als die Normalparabel.", k > 1] : ["Die Parabel ist breiter als die Normalparabel.", k < 1]);
+  if (d) { const dir = pick(["rechts", "links"]); st.push([`Die Parabel ist um ${F(Math.abs(d))} nach ${dir} verschoben.`, (dir === "rechts") === (d > 0)]); }
+  else st.push(["Die Parabel ist nicht in <i>x</i>-Richtung verschoben.", true]);
+  if (c) { const dir = pick(["oben", "unten"]); st.push([`Die Parabel ist um ${F(Math.abs(c))} nach ${dir} verschoben.`, (dir === "oben") === (c > 0)]); }
+  const sv = pick(d ? [[d, c, true], [-d, c, false]] : [[d, c, true], [c, d, c === d]]);
+  st.push([`Der Scheitelpunkt ist S(${F(sv[0])} | ${F(sv[1])}).`, sv[2]]);
+  const items = shuffle(st).slice(0, 4);
+  return {
+    kind: "tf", items,
+    q: `Gegeben ist ${fx()} = ${pp(vert(a, d, c))}. Richtig oder falsch?`,
+    hint: tableAdc,
+    sol: `${descr(a, d, c)} Scheitel S(${F(d)} | ${F(c)}).<br>` + items.map(([t, v]) => `${v ? "✔ richtig" : "✘ falsch"}: ${t}`).join("<br>") + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: x => x * x, color: COL.grey, dash: "6 5", w: 2 }, { f: vf(a, d, c) }] })
+  };
+}
+function genT2a() {
+  const [a, d, c] = randVert(2);
+  return {
+    kind: "term", ref: vf(a, d, c), miss: vertMiss(a, d, c),
+    q: `${descr(a, d, c)} Gib die Gleichung der neuen Parabel an.`,
+    hint: `Baukasten: ${M("<i>f</i>(<i>x</i>) = <i>a</i>·(<i>x</i> − <i>d</i>)² + <i>c</i>")}. Faktor/Spiegelung ⟹ <i>a</i>, rechts/links ⟹ <i>d</i> (rechts: minus!), oben/unten ⟹ <i>c</i>.`,
+    sol: `<b>${fx()} = ${pp(vert(a, d, c))}</b><br><span class="muted">Eingabe: <code>${vert(a, d, c).replace(/\^2/g, "^2")}</code></span>` + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: x => x * x, color: COL.grey, dash: "6 5", w: 2 }, { f: vf(a, d, c) }] })
+  };
+}
+function genT2b() {
+  const a = pick([1, -1, 1, -1, 2, -0.5]), d = ri(-4, 4), c = ri(-4, 5);
+  const what = a === 1 ? "nach oben geöffnete Normalparabel" : a === -1 ? "nach unten geöffnete Normalparabel" : a === 2 ? "nach oben geöffnete, mit dem Faktor 2 in <i>y</i>-Richtung gestreckte Normalparabel" : "nach unten geöffnete, mit dem Faktor 0,5 in <i>y</i>-Richtung gestreckte Normalparabel";
+  return {
+    kind: "term", ref: vf(a, d, c), miss: vertMiss(a, d, c),
+    q: `Eine ${what} hat den Scheitelpunkt S(${F(d)} | ${F(c)}). Gib ihre Gleichung an.`,
+    hint: `Scheitel S(<i>d</i> | <i>c</i>) ⟹ ${M("<i>a</i>·(<i>x</i> − <i>d</i>)² + <i>c</i>")}. Nach unten geöffnet ⟹ <i>a</i> negativ.`,
+    sol: `<i>a</i> = ${F(a)}, <i>d</i> = ${F(d)}, <i>c</i> = ${F(c)} ⟹ <b>${fx()} = ${pp(vert(a, d, c))}</b>` + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] })
+  };
+}
+function genT2c() {
+  let a, d, c; do [a, d, c] = randVert(2); while (d === 0 || c === 0);
+  const cand = shuffle([[a, -d, c], [a, d, -c], [-a, d, c], [a, c, d], [a, -d, -c]]);
+  const opts = [vert(a, d, c)];
+  for (const v of cand) { if (opts.length >= 4) break; const s = vert(...v); if (!opts.includes(s)) opts.push(s); }
+  return {
+    kind: "mc", o: opts.map(s => `${fx()} = ${pp(s)}`), a: 0,
+    q: `${descr(a, d, c)} Welche Gleichung gehört zur neuen Parabel?`,
+    hint: `Nach rechts ⟹ (<i>x</i> − …)², nach links ⟹ (<i>x</i> + …)². Nach oben ⟹ + …, nach unten ⟹ − ….`,
+    sol: `<b>${fx()} = ${pp(vert(a, d, c))}</b>, Scheitel S(${F(d)} | ${F(c)})`
+  };
+}
+function graphVert() { // für Schaubild-Aufgaben: gut ablesbar
+  for (;;) { const a = pick([1, -1, 1, -1, 2, -2, 0.5, -0.5]), d = ri(-3, 3), c = ri(-3, 3); if (Math.abs(c + a) <= 4.5 && (d || c)) return [a, d, c]; }
+}
+const VIEW5 = [-5.5, 5.5, -5.5, 5.5];
+function stepTri(a, d, c) { return { segs: [[d, c, d + 1, c, COL.green, "4 3"], [d + 1, c, d + 1, c + a, COL.green, "4 3"]], labels: [[d + 0.35, c + (a > 0 ? -0.45 : 0.25), "1", COL.green, "middle"], [d + 1.15, c + a / 2, F(a), COL.green]] }; }
+function genT3a() {
+  const [a, d, c] = graphVert();
+  return {
+    kind: "term", ref: vf(a, d, c), miss: vertMiss(a, d, c), plot: { view: VIEW5, curves: [{ f: vf(a, d, c) }] },
+    q: `Das Schaubild entsteht aus der Normalparabel. Bestimme den Funktionsterm.`,
+    hint: `1. Scheitel S(<i>d</i> | <i>c</i>) ablesen. 2. Vom Scheitel 1 nach rechts gehen: Um wie viel geht es hoch (+) oder runter (−)? Das ist <i>a</i>.`,
+    sol: `Scheitel S(${F(d)} | ${F(c)}). Vom Scheitel 1 nach rechts: ${a > 0 ? F(a) + " nach oben" : F(-a) + " nach unten"} ⟹ <i>a</i> = ${F(a)}<br><b>${fx()} = ${pp(vert(a, d, c))}</b>` + plotBox(Object.assign({ view: VIEW5, curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] }, stepTri(a, d, c)))
+  };
+}
+function genT3b() {
+  const [a, d, c] = graphVert();
+  const cand = shuffle([[a, -d, c], [a, d, -c], [-a, d, c], [a, c, d], [a === 1 || a === -1 ? 2 * a : a / Math.abs(a), d, c]]);
+  const opts = [vert(a, d, c)];
+  for (const v of cand) { if (opts.length >= 4) break; const s = vert(...v); if (!opts.includes(s)) opts.push(s); }
+  return {
+    kind: "mc", o: opts.map(s => `${fx()} = ${pp(s)}`), a: 0, plot: { view: VIEW5, curves: [{ f: vf(a, d, c) }] },
+    q: `Welcher Funktionsterm gehört zum Schaubild?`,
+    hint: "Lies zuerst den Scheitel ab, dann prüfe Öffnung und Form (1 nach rechts: wie viel hoch/runter?).",
+    sol: `Scheitel S(${F(d)} | ${F(c)}), <i>a</i> = ${F(a)} ⟹ <b>${fx()} = ${pp(vert(a, d, c))}</b>` + plotBox(Object.assign({ view: VIEW5, curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] }, stepTri(a, d, c)))
+  };
+}
+function genT3c() {
+  const [a, d, c] = graphVert();
+  const cand = shuffle([[a, -d, c], [a, d, -c], [-a, d, c], [a, c, d], [a, -d, -c]].filter(v => !(v[0] === a && v[1] === d && v[2] === c)));
+  const g = [[a, d, c]];
+  for (const v of cand) { if (g.length >= 4) break; if (!g.some(w => w.join() === v.join())) g.push(v); }
+  return {
+    kind: "mcg", a: 0, g: g.map(v => ({ view: VIEW5, curves: [{ f: vf(...v), color: COL.purple }] })),
+    q: `Welches Schaubild gehört zu ${fx()} = ${pp(vert(a, d, c))}?`,
+    hint: `Bestimme den Scheitel S(<i>d</i> | <i>c</i>) und prüfe dann die Öffnung (Vorzeichen von <i>a</i>).`,
+    why: `Scheitel S(${F(d)} | ${F(c)}), ${a > 0 ? "nach oben" : "nach unten"} geöffnet${Math.abs(a) !== 1 ? ", " + (Math.abs(a) > 1 ? "schmaler" : "breiter") + " als die Normalparabel" : ""}.`,
+    sol: `Scheitel S(${F(d)} | ${F(c)}), ${a > 0 ? "nach oben" : "nach unten"} geöffnet.` + plotBox({ view: VIEW5, curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] })
+  };
+}
+
+/* ---------- Nullstellen ---------- */
+const nsSets = rs => rs.map(r => [r]);
+function genN1a() {
+  const none = Math.random() < 0.2, irr = !none && Math.random() < 0.2;
+  const a = pick([1, -1, 2, -2, 0.5, -0.5, 3, -3, 4]);
+  let r2, c;
+  if (none) { r2 = pick([1, 4, 9, 2, 0.25]); c = a * r2; } else { r2 = irr ? pick([2, 3, 5, 6, 7, 10]) : pick([1, 4, 9, 16, 25, 0.25, 2.25, 6.25]); c = -a * r2; }
+  const rev = Math.random() < 0.3;
+  const term = rev ? sumStr([[c, ""], [a, "x^2"]]) : poly(a, 0, c);
+  const r = Math.sqrt(r2);
+  const sol = `<div class="calc">${fx()} = 0<br>0 = ${pp(term)} &nbsp;| ${c >= 0 ? "−" : "+"} ${F(Math.abs(c))}<br>${F(-c)} = ${pp(poly(a, 0, 0))}${a !== 1 ? ` &nbsp;| : ${P2(a)}` : ""}<br>${F(-c / a)} = ${X}²${none ? `<br><b>${X}² kann nicht negativ sein ⟹ keine Lösung, keine Nullstelle.</b>` : ` &nbsp;| ${sq(" ")}<br><b>${X}<sub>1,2</sub> = ± ${irr ? sq(F(r2)) + " ≈ ± " + F(r) : F(r)}</b> &nbsp;⟹ N<sub>1</sub>(${F(r)} | 0), N<sub>2</sub>(${F(-r)} | 0)<br><span class="muted">Wichtig: Wurzelziehen liefert immer zwei Lösungen (+ und −)!</span>`}</div>`;
+  return {
+    kind: "nset", sets: none ? [] : nsSets([r, -r]), countLabels: CNT3,
+    q: `Berechne die Nullstellen von ${fx()} = ${pp(term)} mit <b>Wurzelziehen</b>.${irr ? ' <span class="muted">(auf 2 Dezimalen)</span>' : ""}`,
+    hint: `${fx()} = 0 setzen, nach ${X}² auflösen, dann die Wurzel ziehen. Denk an ± !`,
+    sol
+  };
+}
+function genN1b() {
+  const r = Math.random(); let p, q;
+  if (r < 0.15) { p = pick([-6, -4, -2, 0, 2, 4, 6]); q = (p / 2) ** 2 + ri(1, 6); }
+  else if (r < 0.3) { let t; do t = ri(-5, 5); while (!t); p = -2 * t; q = t * t; }
+  else if (r < 0.4) { let t; do t = ri(-6, 6); while (!t); p = -t; q = 0; }
+  else { let a, b; do { a = ri(-6, 6); b = ri(-6, 6); } while (a === b || !a || !b); p = -(a + b); q = a * b; }
+  return {
+    kind: "nset", sets: nsSets(roots(1, p, q)), countLabels: CNT3,
+    q: `Berechne die Nullstellen von ${fx()} = ${pp(poly(1, p, q))}. <span class="muted">(pq- oder abc-Formel)</span>`,
+    hint: `Ansatz ${fx()} = 0. pq-Formel: <i>p</i> = ${F(p)}, <i>q</i> = ${F(q)}. Oder abc-Formel mit <i>a</i> = 1, <i>b</i> = ${F(p)}, <i>c</i> = ${F(q)}.`,
+    sol: quadSol(1, p, q)
+  };
+}
+function genN1c() {
+  const r = Math.random(); let a, b, c, note = "";
+  if (r < 0.55) {
+    a = pick([2, -1, -2, 0.5, 3, -3, -0.5, 4]);
+    let x1, x2; do { x1 = ri(-4, 4); x2 = ri(-4, 4); } while (x1 === x2 || x1 === -x2);
+    if (Math.abs(a) === 2 && Math.random() < 0.4) x1 += 0.5;
+    b = -a * (x1 + x2); c = a * x1 * x2;
+  } else if (r < 0.88) {
+    a = pick([1, 1, 2, -1, 0.5]); const hh = ri(-3, 3), k = pick([2, 3, 5, 6, 7, 8, 10, 11]);
+    b = -2 * a * hh; c = a * (hh * hh - k); note = ' <span class="muted">(auf 2 Dezimalen)</span>';
+  } else { a = pick([2, -1, 3, -2]); const hh = ri(-3, 3), k = ri(1, 4); b = -2 * a * hh; c = a * (hh * hh + k); }
+  return {
+    kind: "nset", sets: nsSets(roots(a, b, c)), countLabels: CNT3,
+    q: `Berechne die Nullstellen von ${fx()} = ${pp(poly(a, b, c))}.${note}`,
+    hint: near(a, 1) ? `pq-Formel mit <i>p</i> = ${F(b)}, <i>q</i> = ${F(c)} oder abc-Formel.` : `⚠ Vor ${X}² steht ${F(a)}. Für die pq-Formel musst du erst durch ${P2(a)} teilen. Die abc-Formel geht direkt mit <i>a</i> = ${F(a)}, <i>b</i> = ${F(b)}, <i>c</i> = ${F(c)}.`,
+    sol: quadSol(a, b, c)
+  };
+}
+function zeroParab() { // Parabel mit ablesbaren Nullstellen für Schaubilder
+  const t = pick(["2", "2", "1", "0"]); const a = pick([1, -1, 0.5, -0.5]);
+  if (t === "2") { let x1, x2; const maxd = Math.abs(a) === 1 ? 4 : 6; do { x1 = ri(-4, 4); x2 = ri(-4, 4); } while (x1 >= x2 || x2 - x1 > maxd); return { a, f: x => a * (x - x1) * (x - x2), z: [x1, x2] }; }
+  if (t === "1") { const hh = ri(-3, 3); return { a, f: x => a * (x - hh) ** 2, z: [hh] }; }
+  const hh = ri(-3, 3), k = ri(1, 3) * Math.sign(a); return { a, hh, k, f: x => a * (x - hh) ** 2 + k, z: [] };
+}
+function genN2a() {
+  const P = zeroParab();
+  return {
+    kind: "nset", sets: nsSets(P.z), countLabels: ["zwei Nullstellen", "eine (doppelte) Nullstelle", "keine Nullstelle"], countQ: "Wie viele Nullstellen hat die Parabel?",
+    plot: { view: VIEW5, curves: [{ f: P.f }] },
+    q: "Lies die Nullstellen der Parabel am Schaubild ab.",
+    hint: "Nullstellen sind die <i>x</i>-Werte, an denen die Parabel die <i>x</i>-Achse schneidet oder berührt.",
+    sol: (P.z.length === 2 ? `Die Parabel schneidet die <i>x</i>-Achse zweimal: N<sub>1</sub>(${F(P.z[0])} | 0), N<sub>2</sub>(${F(P.z[1])} | 0).` : P.z.length === 1 ? `Der Scheitel liegt auf der <i>x</i>-Achse: <b>Berührstelle</b> (doppelte Nullstelle) N(${F(P.z[0])} | 0).` : "Die Parabel trifft die <i>x</i>-Achse nicht: <b>keine Nullstelle</b>.") +
+      plotBox({ view: VIEW5, curves: [{ f: P.f }], dots: P.z.map(z => ({ x: z, y: 0, l: "N", dy: 18 })) })
+  };
+}
+function genN2b() {
+  const a = pick([1, -1, 2, -2, 0.5, -0.5]), d = ri(-4, 4), c = pick([ri(-5, -1), ri(1, 5), ri(-5, -1), ri(1, 5), 0]);
+  const n = c === 0 ? 1 : (a > 0) === (c < 0) ? 2 : 0;
+  const ans = n === 2 ? 0 : n === 1 ? 1 : 2;
+  return {
+    kind: "mc", keep: true, o: ["zwei Nullstellen", "eine (doppelte) Nullstelle", "keine Nullstelle"], a: ans,
+    q: `Wie viele Nullstellen hat ${fx()} = ${pp(vert(a, d, c))}? Überlege <b>ohne Rechnung</b> mit Scheitel und Öffnung.`,
+    hint: "Wo liegt der Scheitel (oberhalb, auf oder unterhalb der <i>x</i>-Achse)? Ist die Parabel nach oben oder nach unten geöffnet?",
+    why: `Scheitel S(${F(d)} | ${F(c)}) liegt ${c > 0 ? "oberhalb" : c < 0 ? "unterhalb" : "auf"} der <i>x</i>-Achse, die Parabel ist nach ${a > 0 ? "oben" : "unten"} geöffnet.`,
+    sol: `Scheitel S(${F(d)} | ${F(c)}) liegt ${c > 0 ? "oberhalb" : c < 0 ? "unterhalb" : "auf"} der <i>x</i>-Achse, Öffnung nach ${a > 0 ? "oben" : "unten"} ⟹ <b>${["zwei Nullstellen", "eine (doppelte) Nullstelle (Berührstelle)", "keine Nullstelle"][ans]}</b>` + plotBox({ view: [-7, 7, -7, 7], curves: [{ f: vf(a, d, c) }], dots: [{ x: d, y: c, l: "S", c: COL.purple }] })
+  };
+}
+function genN2c() {
+  const P = zeroParab(), up = P.a > 0;
+  const txt = P.z.length === 2 ? `${X}<sub>1</sub> = ${F(P.z[0])} und ${X}<sub>2</sub> = ${F(P.z[1])}` : P.z.length === 1 ? `${X}<sub>1,2</sub> = ${F(P.z[0])} (doppelte Lösung)` : "keine Lösung (D &lt; 0)";
+  const alt = [];
+  const fs = [x => -P.f(x)];
+  if (P.z.length === 2) { const [p, q] = P.z; fs.push(x => P.a * (x + p) * (x + q), x => P.a * (x - (p + q) / 2) ** 2, x => P.a * (x - p) * (x - q - 1)); }
+  else if (P.z.length === 1) { const t = P.z[0]; fs.push(x => P.a * ((x - t) ** 2 - 1), x => P.a * ((x - t) ** 2 + 1), x => P.a * (x + t + (t === 0 ? 2 : 0)) ** 2); }
+  else fs.push(x => P.a * (x - P.hh) ** 2 - P.k, x => P.a * (x - P.hh) ** 2, x => P.a * ((x + P.hh) ** 2 - 2 * Math.abs(P.k)));
+  const uniq = [P.f]; for (const f of fs) { if (uniq.length >= 4) break; if (!uniq.some(g => sameFn(g, f))) uniq.push(f); }
+  while (uniq.length < 4) uniq.push(x => P.a * ((x - uniq.length) ** 2 - 1));
+  return {
+    kind: "mcg", a: 0, g: uniq.map(f => ({ view: VIEW5, curves: [{ f, color: COL.purple }] })),
+    q: `Die Nullstellenberechnung einer nach <b>${up ? "oben" : "unten"}</b> geöffneten Parabel liefert: ${txt}. Welches Schaubild passt?`,
+    hint: "Zwei Lösungen ⟹ zwei Schnittstellen. Doppelte Lösung ⟹ Berührstelle (Scheitel auf der <i>x</i>-Achse). Keine Lösung ⟹ kein gemeinsamer Punkt mit der <i>x</i>-Achse.",
+    why: P.z.length === 2 ? "Zwei Lösungen ⟹ die Parabel schneidet die <i>x</i>-Achse an genau diesen beiden Stellen." : P.z.length === 1 ? "Doppelte Lösung ⟹ die Parabel berührt die <i>x</i>-Achse (Scheitel auf der <i>x</i>-Achse)." : "Keine Lösung ⟹ kein gemeinsamer Punkt mit der <i>x</i>-Achse.",
+    sol: plotBox({ view: VIEW5, curves: [{ f: P.f }], dots: P.z.map(z => ({ x: z, y: 0, l: "N", dy: 18 })) })
+  };
+}
+
+/* ---------- Parabel und Gerade ---------- */
+function lageBuild(typ, scheitel) {
+  let a, p, q, hh, kk;
+  if (scheitel) { a = pick([1, -1]); hh = pick([-2, -1, 1, 2]); kk = ri(-3, 3); p = -2 * a * hh; q = a * hh * hh + kk; }
+  else { a = pick([1, 1, 1, -1, 0.5]); p = ri(-4, 4); q = ri(-4, 4); }
+  let m, n, xs;
+  for (let tries = 0; tries < 50; tries++) {
+  if (typ === 2) { let x1, x2; do { x1 = ri(-3, 3); x2 = ri(-3, 3); } while (x1 >= x2); m = p + a * (x1 + x2); n = q - a * x1 * x2; xs = [x1, x2]; }
+  else if (typ === 1) { const t = ri(-3, 2); m = p + 2 * a * t; n = q - a * t * t; xs = [t]; }
+  else { const t = ri(-2, 2), k = ri(1, 3); m = p + 2 * a * t; n = q - a * (t * t + k); xs = []; }
+  if (m || n) break; }
+  return { a, p, q, m, n, xs, hh, kk, scheitel, fStr: scheitel ? vert(a, hh, kk) : poly(a, p, q) };
+}
+function lageSol(L) {
+  const { a, p, q, m, n, xs } = L, A = a, B = p - m, C = q - n;
+  let s = `<div class="calc"><b>① Gleichsetzen:</b> ${fx()} = ${fx("g")}<br>${pp(L.fStr)} = ${pp(lin(m, n))}`;
+  if (L.scheitel) s += `<br>Klammer auflösen (binomische Formel): ${pp(poly(a, p, q))} = ${pp(lin(m, n))}`;
+  const ops = (m ? ` &nbsp;| ${m > 0 ? "−" : "+"} ${pp(lin(Math.abs(m), 0))}` : "") + (n ? ` &nbsp;| ${n > 0 ? "−" : "+"} ${F(Math.abs(n))}` : "");
+  s += `<br><b>② Nullform:</b> alles auf eine Seite${ops}<br>0 = ${pp(poly(A, B, C))}</div><b>③ Lösen:</b>` + quadSol(A, B, C);
+  s += `<div class="calc"><b>④ Einsetzen</b> in <i>g</i> (einfacher als in <i>f</i>):<br>` + (xs.length ? xs.map((x, i) => `${M("<i>g</i>(" + F(x) + ")")} = ${F(m)}·${P2(x)}${n ? ` ${n > 0 ? "+" : "−"} ${F(Math.abs(n))}` : ""} =${F(m * x + n)} ⟹ <b>${xs.length === 1 ? "B" : "S<sub>" + (i + 1) + "</sub>"}(${F(x)} | ${F(m * x + n)})</b>`).join("<br>") : "Es gibt keine Lösung, also auch keinen Punkt zum Einsetzen.") + `<br>⟹ <b>${["Passante: kein gemeinsamer Punkt", "Tangente: 1 Berührpunkt", "Sekante: 2 Schnittpunkte"][xs.length]}</b></div>`;
+  const fF = x => a * x * x + p * x + q;
+  s += plotBox({ view: [-6, 6, -7, 8], curves: [{ f: fF }, { f: x => m * x + n, color: COL.orange }], dots: xs.map((x, i) => ({ x, y: m * x + n, l: xs.length === 1 ? "B" : "S" + (i + 1) })) });
+  return s;
+}
+function genL2a() {
+  const L = lageBuild(pick([2, 2, 1, 0]), false);
+  return {
+    kind: "nset", point: true, pointN: "S", point1: "B", sets: L.xs.map(x => [x, L.m * x + L.n]), countLabels: PTS3, countQ: "Wie viele gemeinsame Punkte gibt es?", countMsg: "Die Anzahl stimmt noch nicht. Rechne mit der pq- oder abc-Formel nach und schau auf die Diskriminante.",
+    q: `Berechne die gemeinsamen Punkte der Parabel <i>K</i>: ${fx()} = ${pp(L.fStr)} und der Geraden <i>g</i>: ${fx("g")} = ${pp(lin(L.m, L.n))}.`,
+    hint: `① ${fx()} = ${fx("g")} gleichsetzen &nbsp;② alles auf eine Seite (0 = …) &nbsp;③ pq- oder abc-Formel &nbsp;④ ${X}-Werte in <i>g</i> einsetzen.`,
+    sol: lageSol(L)
+  };
+}
+function genL2b() {
+  const typ = pick([2, 1, 0]), L = lageBuild(typ, false), A = L.a, B = L.p - L.m, C = L.q - L.n;
+  const Dpq = (B / A / 2) ** 2 - C / A, Dabc = B * B - 4 * A * C;
+  return {
+    kind: "mc", keep: true, o: ["Sekante (2 Schnittpunkte)", "Tangente (1 Berührpunkt)", "Passante (kein gemeinsamer Punkt)"], a: 2 - typ,
+    q: `Wie liegt die Gerade <i>g</i>: ${fx("g")} = ${pp(lin(L.m, L.n))} zur Parabel <i>K</i>: ${fx()} = ${pp(L.fStr)}? <span class="muted">Die Diskriminante reicht!</span>`,
+    hint: `Gleichsetzen und auf Nullform bringen. Dann nur die Diskriminante berechnen: <i>D</i> = (<i>p</i>/2)² − <i>q</i> oder <i>D</i> = <i>b</i>² − 4<i>ac</i>.`,
+    why: `Nullform: 0 = ${pp(poly(A, B, C))}. ${near(A, 1) ? "" : "pq nach Teilen durch " + P2(A) + ": "}D = ${F(Dpq)} (pq) bzw. D = ${F(Dabc)} (abc) ⟹ D ${Dabc > 1e-9 ? "&gt;" : Dabc < -1e-9 ? "&lt;" : "="} 0.`,
+    sol: `Nullform: 0 = ${pp(poly(A, B, C))}<br>${near(A, 1) ? "" : `für pq erst | : ${P2(A)}: 0 = ${pp(poly(1, B / A, C / A))}<br>`}pq: <i>D</i> = (${fr(P2(B / A), "2")})² − ${P2(C / A)} ${ap(Dpq)} ${F(Dpq)} &nbsp;·&nbsp; abc: <i>D</i> = ${P2(B)}² − 4·${P2(A)}·${P2(C)} = ${F(Dabc)}<br><b>D ${Dabc > 1e-9 ? "&gt; 0 ⟹ zwei Lösungen ⟹ Sekante" : Dabc < -1e-9 ? "&lt; 0 ⟹ keine Lösung ⟹ Passante" : "= 0 ⟹ eine doppelte Lösung ⟹ Tangente"}</b>` +
+      plotBox({ view: [-6, 6, -7, 8], curves: [{ f: x => L.a * x * x + L.p * x + L.q }, { f: x => L.m * x + L.n, color: COL.orange }] })
+  };
+}
+function genL2c() {
+  const L = lageBuild(pick([2, 2, 1, 0]), true);
+  return {
+    kind: "nset", point: true, pointN: "S", point1: "B", sets: L.xs.map(x => [x, L.m * x + L.n]), countLabels: PTS3, countQ: "Wie viele gemeinsame Punkte gibt es?",
+    q: `Die Parabel ist in Scheitelform gegeben: <i>K</i>: ${fx()} = ${pp(L.fStr)}, Gerade <i>g</i>: ${fx("g")} = ${pp(lin(L.m, L.n))}. Berechne die gemeinsamen Punkte.`,
+    hint: `Nach dem Gleichsetzen erst die Klammer mit der binomischen Formel auflösen: (<i>x</i> ${L.hh > 0 ? "−" : "+"} ${Math.abs(L.hh)})² = <i>x</i>² ${L.hh > 0 ? "−" : "+"} ${2 * Math.abs(L.hh)}<i>x</i> + ${L.hh * L.hh}.`,
+    sol: lageSol(L)
+  };
+}
+
+/* ---------- Diskriminante ---------- */
+function genDa() {
+  const t = pick([2, 1, 0]); let p, q;
+  if (t === 2) { let a, b; do { a = ri(-6, 6); b = ri(-6, 6); } while (a === b); p = -(a + b); q = a * b; if (Math.random() < .4) q -= ri(1, 3); }
+  else if (t === 1) { const r = ri(-5, 5); p = -2 * r; q = r * r; }
+  else { p = pick([-6, -4, -2, 0, 2, 4, 6, -3, 3]); q = Math.ceil((p / 2) ** 2) + ri(1, 5); }
+  const Dpq = (p / 2) ** 2 - q, Dabc = p * p - 4 * q, n = Dabc > 1e-9 ? 0 : Dabc < -1e-9 ? 2 : 1;
+  return {
+    kind: "num", fields: [{ l: "<i>D</i> =", a: Dpq, alt: [Dabc] }], choice: { q: "Wie viele Lösungen hat die Gleichung?", o: CNT3, a: n },
+    q: `Berechne die Diskriminante von 0 = ${pp(poly(1, p, q))} und gib an, wie viele Lösungen es gibt. <span class="muted">(pq- oder abc-Version, beides zählt)</span>`,
+    hint: `pq: <i>D</i> = (<i>p</i>/2)² − <i>q</i> mit <i>p</i> = ${F(p)}, <i>q</i> = ${F(q)}. &nbsp;abc: <i>D</i> = <i>b</i>² − 4<i>ac</i>.`,
+    sol: `pq: <i>D</i> = (${fr(P2(p), "2")})² − ${P2(q)} = ${F((p / 2) ** 2)} − ${P2(q)} = <b>${F(Dpq)}</b><br>abc: <i>D</i> = ${P2(p)}² − 4·1·${P2(q)} = <b>${F(Dabc)}</b><br>⟹ D ${n === 0 ? "&gt; 0 ⟹ <b>zwei Lösungen</b>" : n === 2 ? "&lt; 0 ⟹ <b>keine Lösung</b>" : "= 0 ⟹ <b>eine doppelte Lösung</b>"}`
+  };
+}
+function genDb() {
+  const pairs = shuffle([
+    ["<i>D</i> &gt; 0", "zwei Lösungen · 2 Schnittpunkte · Sekante"],
+    ["<i>D</i> = 0", "eine doppelte Lösung · Berührpunkt · Tangente"],
+    ["<i>D</i> &lt; 0", "keine Lösung · kein gemeinsamer Punkt · Passante"],
+    ["<i>D</i> = (<i>p</i>/2)² − <i>q</i>", "Diskriminante bei der pq-Formel"],
+    ["<i>D</i> = <i>b</i>² − 4<i>ac</i>", "Diskriminante bei der abc-Formel"],
+    ["Diskriminante", "der Ausdruck unter der Wurzel"]
+  ]).slice(0, 5);
+  return {
+    kind: "match", pairs,
+    q: "Ordne richtig zu.",
+    hint: "Unter der Wurzel darf keine negative Zahl stehen. Wurzel aus 0 ist 0 ⟹ ± 0 ergibt nur eine Lösung.",
+    sol: pairs.map(([l, r]) => `${l} ⟶ ${r}`).join("<br>")
+  };
+}
+function genDc() {
+  const t = pick([2, 1, 0]), a = pick([-1, 2, -2, 3, 0.5, -1]); let b, c;
+  if (t === 2) { let x1, x2; do { x1 = ri(-4, 4); x2 = ri(-4, 4); } while (x1 === x2); b = -a * (x1 + x2); c = a * x1 * x2; }
+  else if (t === 1) { const r = ri(-3, 3); b = -2 * a * r; c = a * r * r; }
+  else { const r = ri(-3, 3), k = ri(1, 4); b = -2 * a * r; c = a * (r * r + k); }
+  const Dabc = b * b - 4 * a * c, Dpq = (b / a / 2) ** 2 - c / a, n = Dabc > 1e-9 ? 0 : Dabc < -1e-9 ? 2 : 1;
+  return {
+    kind: "num", fields: [{ l: "<i>D</i> =", a: Dabc, alt: [Dpq] }], choice: { q: "Wie viele gemeinsame Punkte hat das Schaubild von <i>f</i> mit der <i>x</i>-Achse?", o: ["zwei Schnittpunkte", "einen Berührpunkt", "keinen"], a: n },
+    q: `Untersuche das Schaubild von ${fx()} = ${pp(poly(a, b, c))} auf die <b>Anzahl</b> gemeinsamer Punkte mit der <i>x</i>-Achse. Die Diskriminante reicht!`,
+    hint: near(a, -1) ? "⚠ Vor <i>x</i>² steht ein Minus. Für die pq-Formel erst mit (−1) multiplizieren. Bei der abc-Formel direkt <i>D</i> = <i>b</i>² − 4<i>ac</i>." : `⚠ Für die pq-Formel erst durch ${P2(a)} teilen. Bei der abc-Formel direkt <i>D</i> = <i>b</i>² − 4<i>ac</i>.`,
+    sol: `abc: <i>a</i> = ${F(a)}, <i>b</i> = ${F(b)}, <i>c</i> = ${F(c)}: <i>D</i> = ${P2(b)}² − 4·${P2(a)}·${P2(c)} = <b>${F(Dabc)}</b><br>pq: 0 = ${pp(poly(1, b / a, c / a))}, <i>D</i> = (${fr(P2(b / a), "2")})² − ${P2(c / a)} ${ap(Dpq)} <b>${F(Dpq)}</b><br>⟹ D ${n === 0 ? "&gt; 0 ⟹ <b>zwei Schnittpunkte</b>" : n === 2 ? "&lt; 0 ⟹ <b>keine gemeinsamen Punkte</b>" : "= 0 ⟹ <b>ein Berührpunkt</b>"}` +
+      plotBox({ view: [-6, 6, -7, 7], curves: [{ f: x => a * x * x + b * x + c }] })
+  };
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Inhalt der Ich-kann-Liste
+   ===================================================================== */
+const EX_L1 = `<div class="merke"><b>1. Steigungen vergleichen</b> (Form <i>y</i> = <i>mx</i> + <i>b</i>)
+  <div class="scroll"><table class="t"><tr><th>Steigungen</th><th>Lage</th><th>Gleichsetzen ergibt …</th></tr>
+  <tr><td><i>m<sub>f</sub></i> ≠ <i>m<sub>g</sub></i></td><td><b>schneiden sich</b> in einem Punkt</td><td>genau eine Lösung</td></tr>
+  <tr><td><i>m<sub>f</sub></i> · <i>m<sub>g</sub></i> = −1</td><td>Sonderfall: schneiden sich <b>senkrecht</b> (orthogonal)</td><td>genau eine Lösung</td></tr>
+  <tr><td><i>m<sub>f</sub></i> = <i>m<sub>g</sub></i>, <i>b</i> verschieden</td><td><b>parallel</b>, kein gemeinsamer Punkt</td><td>falsche Aussage, z. B. −1 = −4</td></tr>
+  <tr><td><i>m</i> und <i>b</i> gleich</td><td><b>identisch</b>, unendlich viele gemeinsame Punkte</td><td>wahre Aussage, z. B. 1 = 1</td></tr></table></div></div>
+  <div class="box"><b>2. Schnittpunkt berechnen</b> &nbsp;Beispiel: {{f(x)}} = {{3x-4}} und {{g(x)}} = {{-2x+11}}
+  <div class="calc"><i>f</i>(<i>x</i>) = <i>g</i>(<i>x</i>)<br>3<i>x</i> − 4 = −2<i>x</i> + 11 &nbsp;| + 2<i>x</i><br>5<i>x</i> − 4 = 11 &nbsp;| + 4<br>5<i>x</i> = 15 &nbsp;| : 5<br><i>x</i> = 3<br><i>f</i>(3) = 3·3 − 4 = 5 &nbsp;⟹ <b>S(3 | 5)</b></div>${plotBox({ view: [-2, 7, -5, 9], curves: [{ f: x => 3 * x - 4 }, { f: x => -2 * x + 11, color: COL.orange }], dots: [{ x: 3, y: 5, l: "S(3 | 5)" }] })}</div>
+  <div class="box"><b>3. Gerade durch einen Punkt</b> (parallel oder senkrecht zu <i>g</i>)
+  <ol class="steps"><li><b>Steigung</b>: parallel ⟹ <i>m<sub>h</sub></i> = <i>m<sub>g</sub></i> &nbsp;·&nbsp; senkrecht ⟹ <i>m<sub>h</sub></i> = −${fr("1", "<i>m<sub>g</sub></i>")} (negativer Kehrwert)</li><li><b>Punktprobe</b>: P in <i>y</i> = <i>mx</i> + <i>b</i> einsetzen und nach <i>b</i> auflösen.</li></ol>
+  Beispiel: parallel zu {{g(x)}} = {{3x-10}} durch P(−6 | 10): 10 = 3·(−6) + <i>b</i> ⟹ <i>b</i> = 28 ⟹ {{h(x)}} = {{3x+28}}</div>`;
+
+const EX_T1 = `<div class="merke"><b>Alles beginnt mit der Normalparabel</b> {{f(x)}} = {{x^2}}. Die Scheitelform zeigt alle Veränderungen:
+  <div style="text-align:center;font-size:1.25rem;margin:.4rem 0">${M("<i>f</i>(<i>x</i>) = <span style='color:#7c3aed'><i>a</i></span>·(<i>x</i> − <span style='color:#2563eb'><i>d</i></span>)² + <span style='color:#ea580c'><i>c</i></span>")} &nbsp; Scheitel <b>S(<i>d</i> | <i>c</i>)</b></div>
+  <div class="scroll"><table class="t"><tr><th>Teil</th><th>Wirkung</th><th>Beispiel</th></tr>
+  <tr><td style="color:#7c3aed"><b><i>a</i></b></td><td><i>a</i> &gt; 1: <b>schmaler</b> (gestreckt)<br>0 &lt; <i>a</i> &lt; 1: <b>breiter</b><br><i>a</i> &lt; 0: an der <i>x</i>-Achse <b>gespiegelt</b> (nach unten geöffnet)</td><td>{{2x^2}}, {{0.5x^2}}, {{-x^2}}</td></tr>
+  <tr><td style="color:#2563eb"><b><i>d</i></b></td><td>Verschiebung in <i>x</i>-Richtung. <b>Vorzeichen umgekehrt!</b><br>Minus in der Klammer ⟹ nach <b>rechts</b>, Plus ⟹ nach <b>links</b></td><td>{{(x-3)^2}}: 3 nach rechts<br>{{(x+2)^2}}: 2 nach links</td></tr>
+  <tr><td style="color:#ea580c"><b><i>c</i></b></td><td>Verschiebung in <i>y</i>-Richtung: + nach oben, − nach unten</td><td>{{x^2+2}}: 2 nach oben</td></tr></table></div></div>
+  <div class="box"><b>Beispiel:</b> {{f(x)}} = {{-2(x+1)^2+3}}: an der <i>x</i>-Achse gespiegelt, mit Faktor 2 gestreckt (schmaler), 1 nach links, 3 nach oben, Scheitel S(−1 | 3).<br><b>Tipp:</b> {{1-x^2}} ist dasselbe wie {{-x^2+1}}: gespiegelt und 1 nach oben.</div>
+  <div class="box" id="explorer"><b>🧪 Probier es aus!</b> Verändere <i>a</i>, <i>d</i> und <i>c</i>. Grau gestrichelt: die Normalparabel.
+  <div class="plotbox" data-exp></div><div style="text-align:center;font-size:1.15rem" data-expf></div><div class="muted" style="text-align:center" data-expd></div>
+  <div class="slider"><label>a</label><input type="range" min="-3" max="3" step="0.25" value="2" data-p="a"><output></output></div>
+  <div class="slider"><label>d</label><input type="range" min="-4" max="4" step="0.5" value="1" data-p="d"><output></output></div>
+  <div class="slider"><label>c</label><input type="range" min="-4" max="4" step="0.5" value="-2" data-p="c"><output></output></div></div>`;
+function initExplorer(m) {
+  const box = $("#explorer", m); if (!box) return;
+  const v = { a: 2, d: 1, c: -2 };
+  const draw = () => {
+    if (v.a === 0) v.a = 0.25;
+    $$("input", box).forEach(i => i.nextElementSibling.textContent = fmt(v[i.dataset.p]));
+    $("[data-exp]", box).innerHTML = plotEl({ view: [-6, 6, -6, 6], curves: [{ f: x => x * x, color: COL.grey, dash: "6 5", w: 2 }, { f: vf(v.a, v.d, v.c) }], dots: [{ x: v.d, y: v.c, l: `S(${F(v.d)} | ${F(v.c)})`, c: COL.purple }] });
+    $("[data-expf]", box).innerHTML = fx() + " = " + pp(vert(v.a, v.d, v.c));
+    $("[data-expd]", box).innerHTML = descr(v.a, v.d, v.c);
+  };
+  $$("input", box).forEach(i => i.oninput = () => { v[i.dataset.p] = +i.value; draw(); });
+  draw();
+}
+const EX_T2 = `<div class="merke"><b>Baukasten</b>: Du startest immer bei der Normalparabel {{x^2}} und setzt die Teile ein:
+  <ol class="steps"><li>Gespiegelt und/oder gestreckt ⟹ Faktor <i>a</i> vor die Klammer (gespiegelt: Minus!)</li><li>Verschiebung nach rechts um <i>d</i> ⟹ (<i>x</i> <b>−</b> <i>d</i>)², nach links ⟹ (<i>x</i> <b>+</b> <i>d</i>)²</li><li>Verschiebung nach oben/unten ⟹ + <i>c</i> bzw. − <i>c</i> ans Ende</li></ol>
+  ${M("<i>f</i>(<i>x</i>) = <i>a</i>·(<i>x</i> − <i>d</i>)² + <i>c</i>")}, Scheitel S(<i>d</i> | <i>c</i>)</div>
+  <div class="box"><b>Beispiele (Buch S. 55 Nr. 3)</b> – Die Normalparabel wird …
+  <div class="scroll"><table class="t"><tr><td>um 2 nach rechts verschoben</td><td>{{f(x)}} = {{(x-2)^2}}</td></tr>
+  <tr><td>mit Faktor 4 gestreckt, danach um 3 nach links verschoben</td><td>{{f(x)}} = {{4(x+3)^2}}</td></tr>
+  <tr><td>an der <i>x</i>-Achse gespiegelt, danach mit Faktor 1,5 gestreckt</td><td>{{f(x)}} = {{-1.5x^2}}</td></tr>
+  <tr><td>um 6 nach unten und um 3 nach rechts verschoben</td><td>{{f(x)}} = {{(x-3)^2-6}}</td></tr></table></div></div>
+  <div class="warnbox"><b>Eingabe in der App:</b> Schreibe <code>-2(x+3)^2+1</code> oder nutze die Tasten unter dem Eingabefeld. Die Vorschau zeigt dir, wie dein Term aussieht.</div>`;
+const EX_T3 = `<div class="merke"><b>So bestimmst du den Term aus dem Schaubild</b>
+  <ol class="steps"><li><b>Scheitel</b> ablesen: S(<i>d</i> | <i>c</i>)</li><li><b>Öffnung</b>: nach oben ⟹ <i>a</i> &gt; 0, nach unten ⟹ <i>a</i> &lt; 0</li><li><b>Form</b>: Vom Scheitel <b>1 nach rechts</b> gehen. Um wie viel geht es hoch oder runter? Das ist <i>a</i> (Normalparabel: 1).</li><li>In {{a(x-d)^2+c}} einsetzen.</li></ol></div>
+  <div class="box"><b>Beispiel</b>: Scheitel S(1 | −3), vom Scheitel 1 nach rechts ⟹ 2 nach oben ⟹ <i>a</i> = 2 ⟹ {{f(x)}} = {{2(x-1)^2-3}}
+  ${plotBox(Object.assign({ view: VIEW5, curves: [{ f: vf(2, 1, -3) }], dots: [{ x: 1, y: -3, l: "S(1 | −3)", c: COL.purple }] }, stepTri(2, 1, -3)))}
+  <span class="muted">Bei <i>a</i> = 0,5 kannst du auch 2 nach rechts gehen: dann geht es 0,5·4 = 2 nach oben.</span></div>`;
+const EX_N1 = `<div class="merke"><b>Ansatz:</b> Nullstellen sind die Lösungen von <b>${fx()} = 0</b>. Dafür hast du drei Werkzeuge:
+  <div class="three" style="margin-top:6px"><div style="background:#fef9c3"><b>Wurzelziehen</b><br>nur wenn kein „normales“ ${X} vorkommt</div><div style="background:#dbeafe"><b>pq-Formel</b><br>${X}<sub>1,2</sub> = −${fr("<i>p</i>", "2")} ± ${sq("(" + fr("<i>p</i>", "2") + ")² − <i>q</i>")}</div><div style="background:#dcfce7"><b>abc-Formel</b><br>${X}<sub>1,2</sub> = ${fr("−<i>b</i> ± " + sq("<i>b</i>² − 4<i>ac</i>"), "2<i>a</i>")}</div></div>
+  Du darfst selbst wählen, ob du die pq- oder die abc-Formel nimmst.</div>
+  <div class="box"><b>Wurzelziehen</b>: {{f(x)}} = {{-2x^2+8}}<div class="calc">0 = −2<i>x</i>² + 8 &nbsp;| − 8<br>−8 = −2<i>x</i>² &nbsp;| : (−2)<br>4 = <i>x</i>² &nbsp;| √<br><b><i>x</i><sub>1,2</sub> = ± 2</b> &nbsp;⟹ N<sub>1</sub>(2 | 0), N<sub>2</sub>(−2 | 0)</div><span class="warn">Wichtig: immer zwei Lösungen (+ und −)! Steht rechts eine negative Zahl (<i>x</i>² = −4), gibt es keine Lösung.</span></div>
+  <div class="box"><b>pq oder abc?</b> Beispiel {{g(x)}} = {{x^2-3x+2}}${quadSol(1, -3, 2)}</div>
+  <div class="box"><b>Achtung bei einer Zahl vor ${X}²</b>: {{h(x)}} = {{3x^2-10x+3}}. Für die pq-Formel musst du erst durch 3 teilen ⚠. Die abc-Formel geht direkt.${quadSol(3, -10, 3)}</div>`;
+const EX_N2 = `<div class="merke"><b>Nullstellen</b> sind die <i>x</i>-Werte, an denen das Schaubild die <i>x</i>-Achse <b>schneidet</b> oder <b>berührt</b>. Als Punkt: N(<i>x</i> | 0).</div>
+  <div class="three"><div style="background:#f0fdf4"><b>2 Lösungen</b><br>2 Schnittstellen${plotBox({ view: [-4, 4, -3, 4], W: 200, H: 170, fs: 10, curves: [{ f: x => x * x - 2 }] })}</div><div style="background:#fff7ed"><b>1 doppelte Lösung</b><br>Berührstelle (Scheitel auf der <i>x</i>-Achse)${plotBox({ view: [-4, 4, -3, 4], W: 200, H: 170, fs: 10, curves: [{ f: x => (x - 1) ** 2 }], dots: [{ x: 1, y: 0 }] })}</div><div style="background:#fef2f2"><b>keine Lösung</b><br>keine Nullstelle${plotBox({ view: [-4, 4, -3, 4], W: 200, H: 170, fs: 10, curves: [{ f: x => x * x + 1 }] })}</div></div>
+  <div class="box"><b>Ohne Rechnung entscheiden</b> (Scheitelform {{a(x-d)^2+c}}): Nach oben geöffnet und Scheitel <b>unterhalb</b> der <i>x</i>-Achse ⟹ 2 Nullstellen. Scheitel <b>auf</b> der <i>x</i>-Achse ⟹ 1 (Berührstelle). Nach oben geöffnet und Scheitel <b>oberhalb</b> ⟹ keine. (Nach unten geöffnet: genau umgekehrt.)</div>
+  <div class="box"><b>Aus dem Unterricht</b>: {{f(x)}} = {{x^2-12x+36}} ⟹ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub> = 6. Kommt dieselbe Nullstelle zweimal vor, ist sie eine <b>Berührstelle</b>.</div>`;
+const EX_L2 = `<div class="merke"><b>Gemeinsame Punkte findest du immer durch Gleichsetzen!</b>
+  <ol class="steps"><li><b>Gleichsetzen</b>: ${fx()} = ${fx("g")}</li><li><b>Nullform</b>: alles auf eine Seite, sodass 0 = … dasteht (bei Scheitelform vorher Klammer auflösen)</li><li><b>Lösen</b> mit pq- oder abc-Formel</li><li><b>Einsetzen</b>: <i>x</i>-Werte in <i>g</i> (oder <i>f</i>) einsetzen ⟹ Punkte</li></ol></div>
+  <div class="three"><div style="background:#f0fdf4"><b>2 Lösungen</b><br><i>D</i> &gt; 0<br><b>Sekante</b><br>2 Schnittpunkte</div><div style="background:#fff7ed"><b>1 doppelte Lösung</b><br><i>D</i> = 0<br><b>Tangente</b><br>1 Berührpunkt</div><div style="background:#fef2f2"><b>keine Lösung</b><br><i>D</i> &lt; 0<br><b>Passante</b><br>kein gemeinsamer Punkt</div></div>
+  <div class="box"><b>Beispiel aus dem Unterricht</b>: {{f(x)}} = {{(x+1)^2-2}} und {{g(x)}} = {{x+1}}${lageSol({ a: 1, p: 2, q: -1, m: 1, n: 1, xs: [-2, 1], scheitel: true, fStr: "(x+1)^2-2" })}</div>`;
+const EX_D = `<div class="merke"><b>Die Diskriminante <i>D</i></b> ist der Ausdruck <b>unter der Wurzel</b>:<br>pq-Formel: <b><i>D</i> = (${fr("<i>p</i>", "2")})² − <i>q</i></b> &nbsp;·&nbsp; abc-Formel: <b><i>D</i> = <i>b</i>² − 4<i>ac</i></b><br>Das Vorzeichen von <i>D</i> verrät, wie viele Lösungen es gibt, <b>ohne</b> dass du fertig rechnen musst.</div>
+  <div class="scroll"><table class="t"><tr><th></th><th><i>D</i> &gt; 0</th><th><i>D</i> = 0</th><th><i>D</i> &lt; 0</th></tr>
+  <tr><td>Gleichung</td><td>zwei Lösungen</td><td>eine doppelte Lösung</td><td>keine Lösung</td></tr>
+  <tr><td>Parabel und <i>x</i>-Achse</td><td>2 Nullstellen (Schnittstellen)</td><td>1 Berührstelle</td><td>keine Nullstelle</td></tr>
+  <tr><td>Parabel und Gerade</td><td><b>Sekante</b>: 2 Schnittpunkte</td><td><b>Tangente</b>: 1 Berührpunkt</td><td><b>Passante</b>: kein Punkt</td></tr></table></div>
+  <div class="box"><b>Beispiel aus dem Unterricht</b>: Untersuche {{f(x)}} = {{-x^2-4x+5}} auf die Anzahl gemeinsamer Punkte mit der <i>x</i>-Achse.
+  <div class="calc">0 = −<i>x</i>² − 4<i>x</i> + 5 &nbsp;| · (−1) &nbsp;<span class="warn">⚠ vor <i>x</i>² muss für pq eine 1 stehen</span><br>0 = <i>x</i>² + 4<i>x</i> − 5 &nbsp;⟹ <i>p</i> = 4, <i>q</i> = −5<br><i>D</i> = (${fr("4", "2")})² − (−5) = 4 + 5 = <b>9 &gt; 0</b> ⟹ 2 gemeinsame Punkte mit der <i>x</i>-Achse<br><span class="muted">abc direkt: <i>D</i> = (−4)² − 4·(−1)·5 = 16 + 20 = 36 &gt; 0 ✔</span></div></div>`;
+
+const MAT_OS = "Siehe Ich-kann-Liste in OneNote";
+const LIST = [
+  { sec: "Lineare Funktionen: Geraden" },
+  { id: "L1", short: "Lage von Geraden", t: "… die gegenseitige Lage von zwei Geraden <b class=op>rechnerisch bestimmen</b> (schneiden, senkrecht, parallel, identisch; Schnittpunkt berechnen).", mat: MAT_OS, badge: ["📏", "Geraden-Guru"], ex: EX_L1,
+    tasks: [["Lage erkennen", genL1a], ["Schnittpunkt berechnen", genL1b], ["Parallele oder Senkrechte durch P", genL1c]],
+    checks: [
+      { q: "Wie liegen <i>f</i>: <i>y</i> = 3<i>x</i> − 1 und <i>g</i>: <i>y</i> = 3<i>x</i> − 4 zueinander?", o: ["parallel", "identisch", "sie schneiden sich in S(0 | −1)", "sie schneiden sich senkrecht"], a: 0, why: "Gleiche Steigung 3, verschiedene <i>y</i>-Achsenabschnitte." },
+      { q: "Welchen Schnittpunkt haben {{f(x)}} = {{2x-5}} und {{g(x)}} = {{4x-11}}?", o: ["S(3 | 1)", "S(1 | 3)", "S(−3 | −11)", "S(8 | 11)"], a: 0, why: "2<i>x</i> − 5 = 4<i>x</i> − 11 ⟹ 6 = 2<i>x</i> ⟹ <i>x</i> = 3, <i>f</i>(3) = 1." },
+      { q: "Die Gerade <i>h</i> steht senkrecht auf <i>g</i> mit <i>m<sub>g</sub></i> = 4. Welche Steigung hat <i>h</i>?", o: ["−0,25", "−4", "0,25", "4"], a: 0, why: "Negativer Kehrwert: <i>m<sub>h</sub></i> = −1/4 = −0,25." }
+    ] },
+  { sec: "Parabeln: Transformationen der Normalparabel" },
+  { id: "T1", short: "Transformation beschreiben", t: "… anhand des Funktionsterms <b class=op>beschreiben</b>, welche Transformationen an der Normalparabel durchgeführt wurden.", mat: MAT_OS, badge: ["🔀", "Verschiebe-Profi"], ex: EX_T1, init: initExplorer,
+    tasks: [["Wie entsteht die Parabel?", genT1a], ["Scheitelpunkt ablesen", genT1b], ["Richtig oder falsch?", genT1c]],
+    checks: [
+      { q: "Wie entsteht {{f(x)}} = {{(x+4)^2}} aus der Normalparabel?", o: ["Verschiebung um 4 nach links", "Verschiebung um 4 nach rechts", "Verschiebung um 4 nach oben", "Streckung mit dem Faktor 4"], a: 0, why: "Plus in der Klammer ⟹ nach links." },
+      { q: "Welchen Scheitelpunkt hat {{f(x)}} = {{0.5(x-3)^2-2}}?", o: ["S(3 | −2)", "S(−3 | −2)", "S(3 | 2)", "S(0,5 | −2)"], a: 0 },
+      { q: "{{f(x)}} = {{-3x^2}}. Im Vergleich zur Normalparabel ist die Parabel …", o: ["an der <i>x</i>-Achse gespiegelt und schmaler", "an der <i>x</i>-Achse gespiegelt und breiter", "um 3 nach unten verschoben", "nach oben geöffnet und schmaler"], a: 0 }
+    ] },
+  { id: "T2", short: "Gleichung aus Transformationen", t: "… eine Parabelgleichung <b class=op>angeben</b>, wenn die Transformationen bekannt sind.", mat: MAT_OS, badge: ["🧱", "Gleichungs-Baumeister"], ex: EX_T2,
+    tasks: [["Gleichung aus der Beschreibung", genT2a], ["Gleichung aus Scheitel und Öffnung", genT2b], ["Welche Gleichung passt?", genT2c]],
+    checks: [
+      { q: "Die Normalparabel wird um 3 nach links und um 2 nach unten verschoben. Wie lautet die Gleichung?", o: ["{{f(x)}} = {{(x+3)^2-2}}", "{{f(x)}} = {{(x-3)^2-2}}", "{{f(x)}} = {{(x+3)^2+2}}", "{{f(x)}} = {{(x-2)^2+3}}"], a: 0 },
+      { q: "Die Normalparabel wird an der <i>x</i>-Achse gespiegelt und mit dem Faktor 2 in <i>y</i>-Richtung gestreckt.", o: ["{{f(x)}} = {{-2x^2}}", "{{f(x)}} = {{2x^2}}", "{{f(x)}} = {{-x^2+2}}", "{{f(x)}} = {{-0.5x^2}}"], a: 0 },
+      { q: "Eine nach unten geöffnete Normalparabel hat den Scheitel S(1 | 4).", o: ["{{f(x)}} = {{-(x-1)^2+4}}", "{{f(x)}} = {{-(x+1)^2+4}}", "{{f(x)}} = {{(x-1)^2+4}}", "{{f(x)}} = {{-(x-4)^2+1}}"], a: 0 }
+    ] },
+  { id: "T3", short: "Term aus dem Schaubild", t: "… anhand eines Schaubilds den Funktionsterm einer Parabel <b class=op>bestimmen</b>.", mat: MAT_OS, badge: ["👀", "Schaubild-Leser"], ex: EX_T3,
+    tasks: [["Term eingeben", genT3a], ["Welcher Term passt?", genT3b], ["Welches Schaubild passt?", genT3c]],
+    checks: [
+      { q: "Welcher Term gehört zum Schaubild?", plot: { view: VIEW5, curves: [{ f: vf(1, -2, -1) }] }, o: ["{{f(x)}} = {{(x+2)^2-1}}", "{{f(x)}} = {{(x-2)^2-1}}", "{{f(x)}} = {{(x+1)^2-2}}", "{{f(x)}} = {{-(x+2)^2-1}}"], a: 0 },
+      { q: "Welcher Term gehört zum Schaubild?", plot: { view: VIEW5, curves: [{ f: vf(-0.5, 0, 2) }] }, o: ["{{f(x)}} = {{-0.5x^2+2}}", "{{f(x)}} = {{-2x^2+2}}", "{{f(x)}} = {{-x^2+2}}", "{{f(x)}} = {{0.5x^2+2}}"], a: 0, why: "Scheitel S(0 | 2), nach unten geöffnet, 1 nach rechts ⟹ 0,5 nach unten." }
+    ] },
+  { sec: "Nullstellen von Parabeln" },
+  { id: "N1", short: "Nullstellen berechnen", t: "… die Nullstellen von Parabeln <b class=op>berechnen</b> (Wurzelziehen, pq-Formel oder abc-Formel).", mat: MAT_OS, badge: ["🦊", "Formel-Fuchs"], ex: EX_N1,
+    tasks: [["Wurzelziehen", genN1a], ["pq- oder abc-Formel", genN1b], ["Mit Zahl vor x²", genN1c]],
+    checks: [
+      { q: "Welche Nullstellen hat {{f(x)}} = {{x^2-9}}?", o: ["<i>x</i><sub>1</sub> = 3, <i>x</i><sub>2</sub> = −3", "nur <i>x</i> = 3", "<i>x</i> = 9", "keine"], a: 0, why: "<i>x</i>² = 9 ⟹ <i>x</i> = ± 3. Immer + und − !" },
+      { q: "Du willst 0 = {{x^2-6x+5}} mit der pq-Formel lösen. Was sind <i>p</i> und <i>q</i>?", o: ["<i>p</i> = −6, <i>q</i> = 5", "<i>p</i> = 6, <i>q</i> = 5", "<i>p</i> = 1, <i>q</i> = −6", "<i>p</i> = −6, <i>q</i> = −5"], a: 0 },
+      { q: "0 = {{2x^2+8x-10}}. Was musst du tun, bevor du die <b>pq-Formel</b> anwendest?", o: ["durch 2 teilen", "nichts, man kann direkt einsetzen", "mit 2 multiplizieren", "die Wurzel ziehen"], a: 0, why: "Für die pq-Formel muss vor <i>x</i>² eine 1 stehen. (Die abc-Formel ginge direkt.)" },
+      { q: "Welche Nullstellen hat {{f(x)}} = {{x^2-2x-8}}?", o: ["4 und −2", "−4 und 2", "2 und 8", "keine"], a: 0, why: "pq: 1 ± √(1 + 8) = 1 ± 3." }
+    ] },
+  { id: "N2", short: "Nullstellen grafisch deuten", t: "… die Nullstellen von Parabeln <b class=op>grafisch interpretieren</b>.", mat: MAT_OS, badge: ["🧭", "Nullstellen-Navigator"], ex: EX_N2,
+    tasks: [["Nullstellen ablesen", genN2a], ["Anzahl ohne Rechnung", genN2b], ["Ergebnis und Schaubild", genN2c]],
+    checks: [
+      { q: "Die Rechnung ergibt <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub> = 3. Was bedeutet das für das Schaubild?", o: ["Es berührt die <i>x</i>-Achse in N(3 | 0), dort liegt der Scheitel.", "Es schneidet die <i>x</i>-Achse zweimal bei 3 und −3.", "Es hat keine Nullstelle.", "Es schneidet die <i>y</i>-Achse bei 3."], a: 0 },
+      { q: "Wie viele Nullstellen hat {{f(x)}} = {{(x-2)^2+1}}?", o: ["keine", "eine", "zwei", "drei"], a: 0, why: "Nach oben geöffnet, Scheitel S(2 | 1) liegt oberhalb der <i>x</i>-Achse." },
+      { q: "Was ist eine Nullstelle einer Parabel?", o: ["Ein <i>x</i>-Wert, an dem die Parabel die <i>x</i>-Achse schneidet oder berührt", "Der tiefste Punkt der Parabel", "Der Schnittpunkt mit der <i>y</i>-Achse", "Der Wert <i>f</i>(0)"], a: 0 }
+    ] },
+  { sec: "Parabel und Gerade · Diskriminante" },
+  { id: "L2", short: "Parabel und Gerade", t: "… die gegenseitige Lage von Parabeln und Geraden <b class=op>rechnerisch ermitteln</b> (Sekante, Tangente, Passante).", mat: MAT_OS, badge: ["🤠", "Sekanten-Sheriff"], ex: EX_L2,
+    tasks: [["Gemeinsame Punkte berechnen", genL2a], ["Sekante, Tangente oder Passante?", genL2b], ["Parabel in Scheitelform", genL2c]],
+    checks: [
+      { q: "Was ist der erste Schritt, um die gemeinsamen Punkte von Parabel <i>f</i> und Gerade <i>g</i> zu bestimmen?", o: ["Gleichsetzen: <i>f</i>(<i>x</i>) = <i>g</i>(<i>x</i>)", "<i>f</i>(<i>x</i>) = 0 setzen", "Die Steigungen vergleichen", "<i>x</i> = 0 einsetzen"], a: 0 },
+      { q: "Nach dem Gleichsetzen erhältst du 0 = {{x^2+x+0.25}} mit <i>D</i> = 0. Die Gerade ist eine …", o: ["Tangente (1 Berührpunkt)", "Sekante (2 Schnittpunkte)", "Passante (kein Punkt)", "Parallele"], a: 0 },
+      { q: "Welche gemeinsamen Punkte haben {{f(x)}} = {{x^2}} und {{g(x)}} = {{x+2}}?", o: ["(−1 | 1) und (2 | 4)", "(1 | 1) und (−2 | 4)", "nur (2 | 4)", "keine"], a: 0, why: "<i>x</i>² − <i>x</i> − 2 = 0 ⟹ <i>x</i> = 2 oder <i>x</i> = −1, eingesetzt in <i>g</i>." }
+    ] },
+  { id: "D", short: "Diskriminante", t: "… den Begriff der Diskriminante <b class=op>erklären</b> und für die Lösungsvielfalt <b class=op>deuten</b>.", mat: MAT_OS, badge: ["🕵️", "Diskriminanten-Detektiv"], ex: EX_D,
+    tasks: [["Diskriminante berechnen", genDa], ["Zuordnen", genDb], ["Anzahl der Punkte mit der x-Achse", genDc]],
+    checks: [
+      { q: "Was ist die Diskriminante bei der pq-Formel?", o: ["<i>D</i> = (<i>p</i>/2)² − <i>q</i>", "<i>D</i> = −<i>p</i>/2", "<i>D</i> = <i>p</i>² − <i>q</i>", "<i>D</i> = <i>q</i> − (<i>p</i>/2)²"], a: 0, why: "Die Diskriminante ist der Ausdruck unter der Wurzel." },
+      { q: "<i>D</i> &lt; 0 bedeutet …", o: ["keine Lösung, keine Nullstelle (bei Parabel und Gerade: Passante)", "zwei Lösungen", "eine doppelte Lösung", "die Parabel ist nach unten geöffnet"], a: 0 },
+      { q: "0 = {{x^2-4x+5}}. Wie groß ist <i>D</i> (pq) und was folgt?", o: ["<i>D</i> = −1, keine Lösung", "<i>D</i> = 1, zwei Lösungen", "<i>D</i> = 0, eine Lösung", "<i>D</i> = 9, zwei Lösungen"], a: 0, why: "<i>D</i> = (−4/2)² − 5 = 4 − 5 = −1 &lt; 0" }
+    ] }
+];
+const ROWS = LIST.filter(r => r.id);
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Speicher, Belohnungen, Teilen
+   ===================================================================== */
+function fresh() { return { v: 1, marks: {}, xp: 0, streak: 0, best: 0, clean: 0, solved: {}, sure: {}, badges: {}, name: "", klasse: "", datum: "", seen: false, way: "both", total: 0 }; }
+let S = fresh(), canStore = true;
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.v === 1) S = Object.assign(fresh(), s); } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { canStore = false; } }
+function applyWay() { document.body.classList.remove("way-pq", "way-abc"); if (S.way !== "both") document.body.classList.add("way-" + S.way); $$("[data-way]").forEach(b => b.classList.toggle("on", b.dataset.way === S.way)); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-way]"); if (b) { S.way = b.dataset.way; save(); applyWay(); } });
+
+const LEVELS = [[0, "Koordinaten-Küken", "🐣"], [40, "Geraden-Gänger", "📏"], [100, "Steigungs-Spürnase", "🔍"], [180, "Schnittpunkt-Sucher", "🎯"], [280, "Scheitel-Scout", "🧭"],
+  [400, "Parabel-Pilot", "✈️"], [550, "pq-Profi", "🧮"], [730, "Lösungs-Lotse", "🛟"], [950, "Tangenten-Tüftler", "📐"], [1200, "Mathe-Legende", "👑"]];
+const levelOf = xp => { let i = 0; while (i < LEVELS.length - 1 && xp >= LEVELS[i + 1][0]) i++; return i; };
+const BASE_BADGES = [
+  { id: "first", ic: "🎯", n: "Erster Treffer", d: "Die erste Übung richtig gelöst" },
+  { id: "s5", ic: "🔥", n: "5er-Serie", d: "5-mal hintereinander richtig" },
+  { id: "s10", ic: "⚡", n: "10er-Serie", d: "10-mal hintereinander richtig" },
+  { id: "s20", ic: "🌋", n: "20er-Serie", d: "20-mal hintereinander richtig" },
+  { id: "c10", ic: "🧠", n: "Ohne Spickzettel", d: "10 Übungen beim ersten Versuch ohne Tipp gelöst" },
+  { id: "e25", ic: "💪", n: "Fleißig", d: "25 Übungen gelöst" },
+  { id: "x300", ic: "💎", n: "300 XP", d: "300 Erfahrungspunkte gesammelt" },
+  { id: "x800", ic: "🌟", n: "800 XP", d: "800 Erfahrungspunkte gesammelt" },
+  { id: "all", ic: "👑", n: "Klassenarbeit-ready", d: "Alle Zeilen der Ich-kann-Liste sicher" }
+];
+const allBadges = () => BASE_BADGES.concat(ROWS.map(r => ({ id: "row_" + r.id, ic: r.badge[0], n: r.badge[1], d: `„${r.short}“ sicher und alle 3 Übungen gelöst` })));
+const solvedCount = () => Object.values(S.solved).reduce((a, b) => a + b, 0);
+const rowTasksDone = r => r.tasks.filter((_, i) => S.solved[r.id + "_" + i]).length;
+
+/* Konfetti & Meldungen */
+let parts = [], running = false;
+function confetti(x, y, n = 40) {
+  const cv = $("#confetti"), d = devicePixelRatio || 1; if (cv.width !== innerWidth * d) { cv.width = innerWidth * d; cv.height = innerHeight * d; }
+  const cols = ["#f59e0b", "#2563eb", "#16a34a", "#db2777", "#7c3aed", "#facc15", "#0d9488"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 7; parts.push({ x: x * d, y: y * d, vx: Math.cos(a) * v * d, vy: (Math.sin(a) * v - 6) * d, r: (3 + Math.random() * 4) * d, c: cols[i % 7], l: 100 + Math.random() * 40, rot: Math.random() * 6 }); }
+  if (!running) { running = true; requestAnimationFrame(step); }
+}
+function step() {
+  const cv = $("#confetti"), c = cv.getContext("2d"), d = devicePixelRatio || 1; c.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.l > 0);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .32 * d; p.vx *= .985; p.rot += .1; p.l--; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = Math.min(1, p.l / 30); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); }
+  if (parts.length) requestAnimationFrame(step); else { running = false; c.clearRect(0, 0, cv.width, cv.height); }
+}
+const bigConfetti = () => { for (let k = 0; k < 5; k++) setTimeout(() => confetti(innerWidth * (.15 + .7 * Math.random()), innerHeight * .35, 60), k * 180); };
+function toast(t, cls = "") { const e = h("div", "toast " + cls, t); document.body.appendChild(e); setTimeout(() => e.remove(), 1900); }
+function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+let mz = 80;
+function modal(html, ready, cls = "") {
+  const bg = h("div", "modalbg"), m = h("div", "modal " + cls, html); bg.style.zIndex = ++mz; bg.appendChild(m); document.body.appendChild(bg);
+  const close = () => { bg.remove(); mz--; };
+  bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  $$("[data-close]", m).forEach(b => b.onclick = close);
+  if (ready) ready(m, close);
+  applyWay();
+  return close;
+}
+
+function updateHeader() {
+  const L = levelOf(S.xp);
+  $("#lvlNum").textContent = L + 1; $("#xpNum").textContent = S.xp + " XP"; $("#streakNum").textContent = S.streak >= 2 ? "🔥" + S.streak : "";
+  const lo = LEVELS[L][0], hi = L < LEVELS.length - 1 ? LEVELS[L + 1][0] : lo + 1;
+  $("#xpBar>div").style.width = (L < LEVELS.length - 1 ? Math.min(100, 100 * (S.xp - lo) / (hi - lo)) : 100) + "%";
+}
+function addXP(pts) {
+  const oldL = levelOf(S.xp); S.xp += pts;
+  if (pts) toast("+" + pts + " XP");
+  const newL = levelOf(S.xp);
+  if (newL > oldL) setTimeout(() => levelUp(newL), 600);
+}
+function grant(id) {
+  if (S.badges[id]) return;
+  S.badges[id] = Date.now(); save();
+  const b = allBadges().find(x => x.id === id); if (!b) return;
+  setTimeout(() => {
+    bigConfetti(); vibrate([40, 60, 40]);
+    modal(`<div class="bigic">${b.ic}</div><div class="muted">Neues Abzeichen!</div><h3>${b.n}</h3><p>${b.d}</p><div class="btns" style="justify-content:center"><button class="btn gold" data-share>📤 Erfolg teilen</button><button class="btn" data-close>Weiter</button></div>`,
+      (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(b); }; }, "c");
+  }, 900);
+}
+function levelUp(L) {
+  bigConfetti();
+  modal(`<div class="bigic">${LEVELS[L][2]}</div><div class="muted">Level-Aufstieg!</div><h3>Level ${L + 1}: ${LEVELS[L][1]}</h3><p>Du hast jetzt <b>${S.xp} XP</b>. ${L < LEVELS.length - 1 ? "Nächstes Level bei " + LEVELS[L + 1][0] + " XP." : "Höchstes Level erreicht!"}</p>
+    <div class="btns" style="justify-content:center"><button class="btn gold" data-share>📤 Teilen</button><button class="btn" data-close>Weiter</button></div>`,
+    (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(); }; }, "c");
+}
+function checkBadges() {
+  const n = solvedCount();
+  if (n >= 1) grant("first"); if (n >= 25) grant("e25");
+  if (S.streak >= 5) grant("s5"); if (S.streak >= 10) grant("s10"); if (S.streak >= 20) grant("s20");
+  if (S.clean >= 10) grant("c10"); if (S.xp >= 300) grant("x300"); if (S.xp >= 800) grant("x800");
+  ROWS.forEach(r => { if (S.marks[r.id] === "s" && rowTasksDone(r) === r.tasks.length) grant("row_" + r.id); });
+  if (ROWS.every(r => S.marks[r.id] === "s")) grant("all");
+}
+
+/* Teilen */
+function shareText(b) {
+  const L = levelOf(S.xp), ns_ = ROWS.filter(r => S.marks[r.id] === "s").length, nb = Object.keys(S.badges).length, who = S.name ? S.name + " hat" : "Ich habe";
+  const url = /^https?:/.test(location.protocol) ? "\n" + location.href.split("#")[0] : "";
+  return (b ? `${b.ic} ${who} in der Ich-kann-Liste (Mathe BK1) das Abzeichen „${b.n}“ geholt!\n` : `🏆 ${who} in der Ich-kann-Liste (Mathe BK1) Level ${L + 1} „${LEVELS[L][1]}“ erreicht!\n`) +
+    `${LEVELS[L][2]} ${S.xp} XP · ✅ ${ns_}/${ROWS.length} sicher · 🏅 ${nb} Abzeichen · 🔥 beste Serie: ${S.best}\nSchaffst du das auch? 💪📈` + url;
+}
+function rr(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function makeCard(b) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0f766e"); g.addColorStop(.55, "#1d4ed8"); g.addColorStop(1, "#6d28d9"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "rgba(255,255,255,.07)"; c.lineWidth = 2; for (let x = 0; x < W; x += 54) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 0; y < H; y += 54) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.strokeStyle = "#facc15"; c.lineWidth = 11; c.beginPath(); for (let i = 0; i <= 100; i++) { const t = (i - 50) / 50, x = 540 + t * 430, y = 120 + 260 * t * t; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  const pt = t => [540 + t * 430, 120 + 260 * t * t], A = pt(-0.73), B = pt(0.79), sl = (B[1] - A[1]) / (B[0] - A[0]);
+  c.strokeStyle = "#4ade80"; c.lineWidth = 7; c.beginPath(); c.moveTo(90, A[1] + sl * (90 - A[0])); c.lineTo(990, A[1] + sl * (990 - A[0])); c.stroke();
+  [A, B].forEach(([x, y]) => { c.fillStyle = "#fff"; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); });
+  c.fillStyle = "#fff"; c.textAlign = "center";
+  c.font = "800 64px system-ui,-apple-system,sans-serif"; c.fillText("Ich-kann-Liste KA 1", W / 2, 500);
+  c.font = "500 38px system-ui,sans-serif"; c.fillStyle = "#ccfbf1"; c.fillText(S.name ? S.name + " · Mathe BK1" : "Geraden · Parabeln · pq & abc", W / 2, 558);
+  const L = levelOf(S.xp), ns_ = ROWS.filter(r => S.marks[r.id] === "s").length;
+  c.fillStyle = "rgba(255,255,255,.14)"; rr(c, 90, 600, 900, 330, 40); c.fill();
+  c.font = "150px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; c.fillStyle = "#fff"; c.fillText(b ? b.ic : LEVELS[L][2], W / 2, 780);
+  c.font = "800 56px system-ui,sans-serif"; c.fillStyle = "#fde68a"; c.fillText(b ? b.n : "Level " + (L + 1) + ": " + LEVELS[L][1], W / 2, 880);
+  [[S.xp + "", "XP"], [ns_ + "/" + ROWS.length, "sicher"], [Object.keys(S.badges).length + "", "Abzeichen"], [S.best + "", "beste Serie"]].forEach(([v, l], i) => { const x = 180 + i * 240; c.fillStyle = "#fff"; c.font = "800 64px system-ui,sans-serif"; c.fillText(v, x, 1045); c.font = "500 30px system-ui,sans-serif"; c.fillStyle = "#ccfbf1"; c.fillText(l, x, 1090); });
+  c.fillStyle = "rgba(255,255,255,.2)"; rr(c, 140, 1140, 800, 34, 17); c.fill();
+  const gg = c.createLinearGradient(140, 0, 940, 0); gg.addColorStop(0, "#f59e0b"); gg.addColorStop(1, "#facc15"); c.fillStyle = gg; rr(c, 140, 1140, Math.max(34, 800 * ns_ / ROWS.length), 34, 17); c.fill();
+  const got = allBadges().filter(x => S.badges[x.id]).slice(0, 12).map(x => x.ic).join(" ");
+  c.font = "54px system-ui,'Apple Color Emoji',sans-serif"; c.fillStyle = "#fff"; c.fillText(got || "🏅", W / 2, 1258);
+  c.font = "500 28px system-ui,sans-serif"; c.fillStyle = "#a5f3fc"; c.fillText("Schaffst du das auch? 💪", W / 2, 1318);
+  return cv;
+}
+function copyText(t) { try { navigator.clipboard.writeText(t); } catch (e) { const ta = h("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); } }
+function openShare(b) {
+  modal(`<h3>📤 Erfolg teilen</h3><p class="muted" style="margin:.2rem 0">Dein Name erscheint auf der Karte (freiwillig, z. B. nur der Vorname).</p>
+    <input class="nameIn" placeholder="Vorname oder Spitzname" value="${(S.name || "").replace(/"/g, "&quot;")}" maxlength="24">
+    <img class="shareprev" alt="Erfolgskarte">
+    <div class="btns" style="justify-content:center"><button class="btn gold" data-go>📤 Teilen …</button></div>
+    <div class="btns" style="justify-content:center"><a class="btn sm" data-wa target="_blank" rel="noopener">WhatsApp</a><button class="btn sm" data-dl>🖼 Bild speichern</button><button class="btn sm" data-cp>📋 Text kopieren</button></div>
+    <p class="muted" style="font-size:.8rem">„Teilen …“ öffnet das Teilen-Menü deines Geräts: WhatsApp, Teams, Snapchat, Instagram … Bei Snapchat und Instagram am besten „Bild speichern“ und das Bild dort posten.</p>
+    <button class="btn" data-close>Schließen</button>`,
+    m => {
+      const img = $(".shareprev", m), inp = $(".nameIn", m), wa = $("[data-wa]", m); let canvas;
+      const refresh = () => { canvas = makeCard(b); img.src = canvas.toDataURL("image/png"); wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(b)); };
+      refresh();
+      inp.oninput = () => { S.name = inp.value.trim(); save(); refresh(); };
+      $("[data-go]", m).onclick = async () => {
+        const text = shareText(b);
+        try {
+          const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+          const file = new File([blob], "ich-kann-erfolg.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text, title: "Ich-kann-Liste" }); return; }
+          if (navigator.share) { await navigator.share({ text, title: "Ich-kann-Liste" }); return; }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        copyText(text); toast("Text kopiert 📋");
+      };
+      $("[data-dl]", m).onclick = () => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = "ich-kann-erfolg.png"; document.body.appendChild(a); a.click(); a.remove(); };
+      $("[data-cp]", m).onclick = () => { copyText(shareText(b)); toast("Kopiert 📋"); };
+    }, "c");
+}
+function openRewards() {
+  const L = levelOf(S.xp), B = allBadges(), nb = B.filter(b => S.badges[b.id]).length;
+  modal(`<div class="bigic">${LEVELS[L][2]}</div><h3>Level ${L + 1}: ${LEVELS[L][1]}</h3>
+    <p style="margin:.2rem 0"><b>${S.xp} XP</b> · 🔥 beste Serie ${S.best} · 🏅 ${nb}/${B.length} Abzeichen</p>
+    <div class="muted" style="font-size:.85rem">${L < LEVELS.length - 1 ? "Noch " + (LEVELS[L + 1][0] - S.xp) + " XP bis „" + LEVELS[L + 1][1] + "“" : "Maximales Level!"}</div>
+    <div class="lvbox">${B.map(b => `<div class="bg2 ${S.badges[b.id] ? "got" : ""}" title="${b.d}"><span class="bi">${b.ic}</span><b>${b.n}</b></div>`).join("")}</div>
+    <details style="text-align:left;font-size:.88rem;margin:.4rem 0"><summary><b>So bekommst du Punkte</b></summary>
+    <ul><li>Übung beim 1. Versuch ohne Tipp: <b>10 XP</b></li><li>mit Tipp oder 2. Versuch: <b>5 XP</b></li><li>nach Ansehen der Lösung: <b>2 XP</b></li><li>Testfrage für „sicher“ zum ersten Mal richtig: <b>15 XP</b></li>
+    <li>Jede Übung erzeugt immer neue Zahlen. Du kannst also beliebig oft üben!</li><li>Serien 🔥, fertige Zeilen und alle Zeilen „sicher“ bringen Abzeichen.</li></ul>
+    <b>Levels:</b> ${LEVELS.map((l, i) => `${l[2]} ${i + 1}: ${l[1]} (${l[0]})`).join(" · ")}</details>
+    <div class="btns" style="justify-content:center"><button class="btn gold" data-share>📤 Teilen</button><button class="btn" data-close>Schließen</button></div>`,
+    (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(); }; }, "c");
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Übungen, Testfragen, Tabelle
+   ===================================================================== */
+const PRAISE = ["Stark!", "Super!", "Genau so!", "Klasse!", "Perfekt!", "Läuft bei dir!", "Mega!", "Top!", "Sauber gerechnet!", "Richtig gut!"];
+function renderSlot(card, row, i, label) {
+  const slot = row.id + "_" + i, [title, gen] = row.tasks[i];
+  const ex = gen();
+  const st = { tries: 0, helped: false, revealed: false, done: false };
+  card.className = "task"; card.innerHTML = "";
+  const head = h("div", "th", `<b>${label || "Übung " + (i + 1)} · ${title}</b><span class="xpb">${S.solved[slot] ? "✓ " + S.solved[slot] + "× gelöst" : "+10 XP"}</span>`);
+  card.appendChild(head);
+  card.appendChild(h("div", "q", T(ex.q)));
+  if (ex.plot) card.appendChild(h("div", "", plotBox(ex.plot)));
+  const body = h("div"); card.appendChild(body);
+  const fb = h("div", "fb"); const btns = h("div", "tbtns");
+  const hintBox = h("div", "hintbox", "💡 " + T(ex.hint || "")), solBox = h("div", "solbox", "<b>👀 Lösung</b><br>" + T(ex.sol || ""));
+  const A = { body, fb, st };
+  A.finish = (ok, msg) => {
+    if (ok) {
+      st.done = true;
+      const first = !S.solved[slot];
+      S.solved[slot] = (S.solved[slot] || 0) + 1;
+      const pts = st.tries === 0 && !st.helped ? 10 : st.revealed ? 2 : 5;
+      if (st.tries === 0 && !st.helped) S.clean++;
+      S.streak++; S.best = Math.max(S.best, S.streak);
+      fb.className = "fb ok"; fb.innerHTML = "✔ " + pick(PRAISE) + ` <span class="muted">+${pts} XP</span>` + (msg ? "<br><span style='font-weight:500'>" + msg + "</span>" : "");
+      card.classList.add("solved"); $(".xpb", card).textContent = "✓ " + S.solved[slot] + "× gelöst";
+      const r = card.getBoundingClientRect(); confetti(r.left + r.width / 2, Math.max(60, r.top + 40), 34); vibrate(25);
+      addXP(pts);
+      if ([3, 5, 10, 15, 20, 30].includes(S.streak)) setTimeout(() => toast("🔥 " + S.streak + " richtig in Folge!", "streak"), 500);
+      if (first && rowTasksDone(row) === row.tasks.length && S.marks[row.id] !== "s") setTimeout(() => toast("✅ Alle 3 Übungen geschafft! Jetzt die Testfrage für „sicher“?"), 1200);
+      next.classList.add("p");
+      save(); checkBadges(); updateHeader(); refresh();
+    } else {
+      st.tries++; S.streak = 0; save(); updateHeader();
+      fb.className = "fb bad"; fb.innerHTML = "✘ " + (msg || "Noch nicht ganz. Versuch es nochmal oder hol dir einen Tipp!");
+      card.animate && card.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 300 });
+    }
+  };
+  const checker = RENDER[ex.kind](ex, A);
+  A.check = () => { if (st.done || !checker) return; const r = checker(); if (r === null || r === undefined) return; if (typeof r === "string") { fb.className = "fb bad"; fb.innerHTML = r; return; } A.finish(r.ok, r.msg); };
+  if (checker) { const chk = h("button", "btn p", "Prüfen"); chk.type = "button"; chk.onclick = A.check; btns.appendChild(chk); }
+  if (ex.hint) { const hb = h("button", "btn sm", "💡 Tipp"); hb.type = "button"; hb.onclick = () => { st.helped = true; hintBox.classList.toggle("show"); }; btns.appendChild(hb); }
+  const sb = h("button", "btn sm", "👀 Lösung"); sb.type = "button"; sb.onclick = () => { st.revealed = true; st.helped = true; solBox.classList.toggle("show"); applyWay(); }; btns.appendChild(sb);
+  const next = h("button", "btn sm", "↻ Neue Aufgabe"); next.type = "button"; next.onclick = () => renderSlot(card, row, i, label); btns.appendChild(next);
+  card.appendChild(fb); card.appendChild(btns); card.appendChild(hintBox); card.appendChild(solBox);
+  applyWay();
+}
+function openPractice(row) {
+  modal(`<div class="sheethead"><div><div class="muted" style="font-size:.85rem">🎯 Üben · 3 Übungen, jede mit immer neuen Zahlen (↻)</div><h3 style="margin:0">${row.short}</h3></div><button class="btn sm" data-close>✕</button></div>
+    <div class="exlist"></div>
+    <div class="btns"><button class="btn" data-ex>💡 Erklärung</button><button class="btn p" data-q>👍 Testfrage für „sicher“</button><button class="btn" data-close>Schließen</button></div>`,
+    (m, close) => {
+      const list = $(".exlist", m);
+      row.tasks.forEach((_, i) => { const c = h("div"); list.appendChild(c); renderSlot(c, row, i); });
+      $("[data-ex]", m).onclick = () => explain(row);
+      $("[data-q]", m).onclick = () => { close(); quiz(row); };
+    }, "wide");
+}
+function openMix() {
+  modal(`<div class="sheethead"><div><div class="muted" style="font-size:.85rem">🎲 Zufalls-Mix aus allen Themen</div><h3 style="margin:0" data-t></h3></div><button class="btn sm" data-close>✕</button></div><div data-c></div>
+    <div class="btns"><button class="btn p" data-n>🎲 Nächste Zufallsaufgabe</button><button class="btn" data-close>Schließen</button></div>`,
+    m => {
+      const go = () => { const r = pick(ROWS), i = ri(0, r.tasks.length - 1); $("[data-t]", m).textContent = r.short; const c = h("div"); $("[data-c]", m).innerHTML = ""; $("[data-c]", m).appendChild(c); renderSlot(c, r, i, "Aufgabe"); m.scrollTop = 0; };
+      $("[data-n]", m).onclick = go; go();
+    }, "wide");
+}
+function explain(row) {
+  modal(`<div class="sheethead"><div><div class="muted" style="font-size:.85rem">💡 Erklärung</div><h3 style="margin:0">${row.short}</h3></div><button class="btn sm" data-close>✕</button></div>
+    <div style="color:#475569;font-size:.92rem;margin-bottom:6px">Ich kann ${T(row.t)}</div>${T(row.ex)}
+    
+    <div class="btns"><button class="btn p" data-pr>🎯 Jetzt üben</button><button class="btn" data-close>Schließen</button></div>`,
+    (m, close) => { if (row.init) row.init(m); $("[data-pr]", m).onclick = () => { close(); openPractice(row); }; }, "wide");
+}
+function quiz(row, tryNo = 0) {
+  const q = row.checks[(tryNo + (S.sure[row.id] ? 1 : 0) + Math.floor(Math.random() * 2)) % row.checks.length];
+  const order = shuffle(q.o.map((_, i) => i));
+  modal(`<h3>👍 Kannst du das sicher?</h3><div class="muted" style="font-size:.9rem">Beantworte die Testfrage richtig, dann wird dein Kreuz bei „Das kann ich sicher“ gesetzt.</div>
+    <p style="font-size:1.05rem;margin:.7rem 0 .3rem"><b>${T(q.q)}</b></p>${q.plot ? plotBox(q.plot) : ""}<div class="opts"></div><div class="fb"></div>
+    <div class="btns" data-after style="display:none"></div><div class="btns"><button class="btn" data-close>Abbrechen</button></div>`,
+    (m, close) => {
+      const box = $(".opts", m), fb = $(".fb", m), after = $("[data-after]", m); let done = false;
+      order.forEach(i => {
+        const b = h("button", "opt", T(q.o[i])); b.type = "button"; box.appendChild(b);
+        b.onclick = () => {
+          if (done) return; done = true;
+          if (i === q.a) {
+            b.classList.add("right"); fb.className = "fb ok"; fb.innerHTML = "✔ Richtig! " + (q.why ? `<span style="font-weight:500">${T(q.why)}</span>` : "");
+            S.streak++; S.best = Math.max(S.best, S.streak);
+            const firstSure = !S.sure[row.id]; S.sure[row.id] = 1;
+            setMark(row, "s", true);
+            const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 50);
+            if (firstSure) addXP(15); else toast("👍 Kreuz gesetzt!");
+            if (rowTasksDone(row) < row.tasks.length) fb.innerHTML += `<br><span class="muted" style="font-weight:500">Tipp: Löse auch alle 3 Übungen, dann gibt es das Abzeichen ${row.badge[0]} „${row.badge[1]}“.</span>`;
+            updateHeader(); save(); checkBadges();
+            setTimeout(close, 1800);
+          } else {
+            b.classList.add("wrong"); $$(".opt", box)[order.indexOf(q.a)].classList.add("right");
+            fb.className = "fb bad"; fb.innerHTML = "✘ Leider falsch. " + (q.why ? `<span style="font-weight:500">${T(q.why)}</span>` : "");
+            S.streak = 0; save(); updateHeader();
+            after.style.display = "flex";
+            after.innerHTML = `<button class="btn" data-ex>💡 Erklärung</button><button class="btn" data-pr>🎯 Üben</button><button class="btn p" data-again>Andere Frage</button><button class="btn" data-unsure>Als „unsicher“ ankreuzen</button>`;
+            $("[data-ex]", after).onclick = () => { close(); explain(row); };
+            $("[data-pr]", after).onclick = () => { close(); openPractice(row); };
+            $("[data-again]", after).onclick = () => { close(); quiz(row, tryNo + 1); };
+            $("[data-unsure]", after).onclick = () => { close(); setMark(row, "u"); };
+          }
+        };
+      });
+    });
+}
+function setMark(row, v, fromQuiz) {
+  if (S.marks[row.id] === v && !fromQuiz) delete S.marks[row.id]; else S.marks[row.id] = v;
+  save(); refresh();
+  if (v !== "s" && !fromQuiz && S.marks[row.id]) setTimeout(() => modal(`<h3>${v === "u" ? "🤔 Unsicher" : "👎 Noch nicht"}</h3><p>Kein Problem! So kommst du weiter:</p><ol class="steps"><li>Lies die <b>💡 Erklärung</b>.</li><li>Löse die <b>🎯 3 Übungen</b> (mit Tipps und Lösungen).</li><li>Dann tippe auf <b>👍</b> und beantworte die Testfrage.</li></ol><div class="btns"><button class="btn" data-ex>💡 Erklärung</button><button class="btn p" data-pr>🎯 Üben</button><button class="btn" data-close>Später</button></div>`,
+    (m, close) => { $("[data-ex]", m).onclick = () => { close(); explain(row); }; $("[data-pr]", m).onclick = () => { close(); openPractice(row); }; }), 250);
+}
+const MQN = window.matchMedia ? matchMedia("(max-width: 640px)") : { matches: false };
+if (MQN.addEventListener) MQN.addEventListener("change", () => renderTable());
+function renderTable() {
+  const narrow = MQN.matches, tbl = $("table.ik");
+  tbl.classList.toggle("narrow", narrow);
+  $("colgroup", tbl).innerHTML = narrow ? `<col><col class="c3"><col class="c3"><col class="c3">` : `<col><col class="c2"><col class="c3"><col class="c3"><col class="c3">`;
+  $("thead", tbl).innerHTML = `<tr><th class="inh">ICH KANN …</th>${narrow ? "" : '<th class="mh">Seiten / Aufgaben</th>'}<th><span class="thumb">👍</span>Das kann ich sicher</th><th><span class="thumb">🤔</span>Hier bin ich mir un&shy;sicher</th><th><span class="thumb">👎</span>Das kann ich gar nicht</th></tr>`;
+  const tb = $("#ikBody"); tb.innerHTML = "";
+  LIST.forEach(row => {
+    if (row.sec) { tb.insertAdjacentHTML("beforeend", `<tr class="sec"><td colspan="${narrow ? 4 : 5}">${row.sec}</td></tr>`); return; }
+    const done = rowTasksDone(row), tr = document.createElement("tr");
+    const tp = `<span class="tp ${done === row.tasks.length ? "full" : ""}">🎯 Übungen ${done}/${row.tasks.length}${S.badges["row_" + row.id] ? " · " + row.badge[0] : ""}</span>`;
+    tr.innerHTML = `<td class="st">${T(row.t)}<div class="matm">${row.mat}</div><div class="acts">${tp}<button class="btn sm" data-a="ex">💡 Erklärung</button><button class="btn sm" data-a="pr">🎯 Üben</button></div></td>
+      ${narrow ? "" : `<td class="matc">${row.mat}</td>`}` +
+      ["s", "u", "n"].map(v => `<td class="x ${v}${S.marks[row.id] === v ? " on" : ""}" data-v="${v}" title="${v === "s" ? "Das kann ich sicher (mit Testfrage)" : v === "u" ? "Hier bin ich mir unsicher" : "Das kann ich gar nicht"}"><span class="mk">${S.marks[row.id] === v ? "✗" : ""}</span></td>`).join("");
+    $('[data-a="ex"]', tr).onclick = () => explain(row);
+    $('[data-a="pr"]', tr).onclick = () => openPractice(row);
+    $$("td.x", tr).forEach(td => td.onclick = () => { const v = td.dataset.v; if (v === "s" && S.marks[row.id] !== "s") quiz(row); else setMark(row, v); });
+    tb.appendChild(tr);
+  });
+}
+function renderDash() {
+  const c = { s: 0, u: 0, n: 0 }; ROWS.forEach(r => { if (S.marks[r.id]) c[S.marks[r.id]]++; }); const N = ROWS.length, open = N - c.s - c.u - c.n;
+  const L = levelOf(S.xp), lo = LEVELS[L][0], hi = L < LEVELS.length - 1 ? LEVELS[L + 1][0] : lo + 1;
+  $("#dash").innerHTML = `<div class="card"><div class="ptitle">📊 Mein Stand: ${c.s} von ${N} sicher</div>
+      <div class="bar"><div style="width:${100 * c.s / N}%;background:var(--ok)"></div><div style="width:${100 * c.u / N}%;background:var(--mid)"></div><div style="width:${100 * c.n / N}%;background:var(--no)"></div></div>
+      <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sicher ${c.s}</span><span><span class="dot" style="background:var(--mid)"></span>unsicher ${c.u}</span><span><span class="dot" style="background:var(--no)"></span>gar nicht ${c.n}</span><span><span class="dot" style="background:#e5e7eb"></span>offen ${open}</span><span>🎯 ${solvedCount()} Übungen gelöst</span></div>
+      <div class="btns"><button class="btn p" id="mixBtn">🎲 Zufalls-Mix</button><button class="btn" id="rst">↺ Zurücksetzen</button></div></div>
+    <div class="card hero"><div class="ptitle">${LEVELS[L][2]} Level ${L + 1}: ${LEVELS[L][1]}</div>
+      <div class="bar" style="background:rgba(255,255,255,.25);height:12px"><div style="width:${L < LEVELS.length - 1 ? Math.min(100, 100 * (S.xp - lo) / (hi - lo)) : 100}%;background:linear-gradient(90deg,#f59e0b,#facc15)"></div></div>
+      <div class="muted" style="font-size:.85rem;margin-top:4px">⭐ ${S.xp} XP · 🏅 ${Object.keys(S.badges).length} Abzeichen · 🔥 beste Serie ${S.best}${L < LEVELS.length - 1 ? " · noch " + (hi - S.xp) + " XP bis Level " + (L + 2) : ""}</div>
+      <div class="badges" style="margin-top:6px">${ROWS.map(r => `<span class="bdg ${S.badges["row_" + r.id] ? "got" : ""}" title="${r.badge[1]}">${S.badges["row_" + r.id] ? r.badge[0] : "○"} ${r.badge[1]}</span>`).join("")}<span class="bdg ${S.badges.all ? "got" : ""}">👑 Klassenarbeit-ready</span></div>
+      <div class="btns"><button class="btn gold" id="shBtn">📤 Erfolg teilen</button><button class="btn ghost" id="bgBtn">🏅 Alle Abzeichen</button></div></div>`;
+  $("#mixBtn").onclick = openMix; $("#shBtn").onclick = () => openShare(); $("#bgBtn").onclick = openRewards;
+  $("#rst").onclick = () => modal(`<h3>Alles zurücksetzen?</h3><p>Kreuze, XP, Abzeichen und gelöste Übungen auf diesem Gerät werden gelöscht.</p><div class="btns"><button class="btn o" data-y>Ja, löschen</button><button class="btn" data-close>Abbrechen</button></div>`, (m, close) => { $("[data-y]", m).onclick = () => { const keep = { name: S.name, klasse: S.klasse, seen: true, way: S.way }; S = Object.assign(fresh(), keep); save(); close(); build(); }; });
+}
+function refresh() { renderTable(); renderDash(); updateHeader(); }
+function intro() {
+  const slides = [
+    ["👋", "Willkommen!", "Das ist deine <b>Ich-kann-Liste</b> für die Klassenarbeit Nr. 1 als Lern-App. Hier findest du alles, was drankommt: Geraden, Parabeln, Nullstellen und die Diskriminante."],
+    ["✗", "1. Ehrlich ankreuzen", "Tippe in jeder Zeile auf <b>👍 sicher</b>, <b>🤔 unsicher</b> oder <b>👎 gar nicht</b>.<br>Bei <b>👍</b> kommt eine kurze <b>Testfrage</b>. Erst wenn du sie richtig beantwortest, wird das Kreuz gesetzt."],
+    ["🎯", "2. Erklären lassen und üben", "Bei jeder Zeile gibt es <b>💡 Erklärung</b> und <b>🎯 Üben</b> mit 3 Übungen. Mit <b>↻ Neue Aufgabe</b> bekommst du immer neue Zahlen.<br>Bei Nullstellen siehst du in der Lösung <b>pq- und abc-Formel</b> nebeneinander. Du entscheidest, welchen Weg du nimmst."],
+    ["🏆", "3. Punkte, Level, Abzeichen", "Für richtige Antworten gibt es <b>XP</b>, für Serien und fertige Zeilen <b>Abzeichen</b>. Mit <b>📤 Erfolg teilen</b> schickst du deinen Stand per WhatsApp, Teams, Snapchat … an deine Klasse."]
+  ];
+  let k = 0;
+  modal(`<div data-s></div><div class="btns" style="justify-content:center"><button class="btn" data-b>← Zurück</button><button class="btn p" data-n>Weiter →</button></div><div style="display:flex;gap:6px;justify-content:center;margin-top:8px" data-d></div>`,
+    (m, close) => {
+      const show = () => {
+        const [ic, t, x] = slides[k];
+        $("[data-s]", m).innerHTML = `<div class="bigic">${ic}</div><h3>${t}</h3><p>${x}</p>`;
+        $("[data-b]", m).style.visibility = k ? "visible" : "hidden";
+        $("[data-n]", m).textContent = k === slides.length - 1 ? "Los geht's! 🚀" : "Weiter →";
+        $("[data-d]", m).innerHTML = slides.map((_, i) => `<span style="width:9px;height:9px;border-radius:50%;background:${i === k ? "#0f766e" : "#cbd5e1"};display:inline-block"></span>`).join("");
+      };
+      $("[data-b]", m).onclick = () => { k = Math.max(0, k - 1); show(); };
+      $("[data-n]", m).onclick = () => { if (k < slides.length - 1) { k++; show(); } else { S.seen = true; save(); close(); } };
+      show();
+    }, "c");
+}
+function build() {
+  $("#sheet").innerHTML = `
+    <h1>Ich-kann-Liste für die Klassenarbeit Nr. 1${KA_DATUM ? " am " + KA_DATUM : ""}</h1>
+    <div class="hints">
+      <div class="hint how">👍 <b>sicher</b>: Erst eine kurze Testfrage richtig beantworten, dann wird das Kreuz gesetzt. 🤔 <b>unsicher</b> und 👎 <b>gar nicht</b> kreuzt du direkt an und bekommst 💡 Erklärung und 🎯 Übungen mit immer neuen Zahlen. Nochmal tippen löscht ein Kreuz. <button class="btn sm" id="introBtn" style="min-height:28px;padding:1px 8px">▶ Kurze Einführung</button></div>
+      <span id="noStore"></span>
+    </div>
+    <div class="dash" id="dash"></div>
+    <div class="tblwrap"><table class="ik"><colgroup></colgroup><thead></thead><tbody id="ikBody"></tbody></table></div>
+    <div class="foot">Ich-kann-Liste KA 1 · Mathe BK1 · Handelslehranstalt Bruchsal</div>`;
+  $("#introBtn").onclick = intro;
+  save(); if (!canStore) $("#noStore").innerHTML = "<div class='hint' style='border-color:#c62828;background:#fef2f2'><b style='color:#c62828'>Achtung: Deine Kreuze können hier gerade nicht gespeichert werden.</b></div>";
+  refresh(); applyWay();
+}
+$("#xpPill").onclick = openRewards;
+$("#helpBtn").onclick = intro;
+build();
+if (!S.seen) setTimeout(intro, 400);
+</script>
+</body>
+</html>
