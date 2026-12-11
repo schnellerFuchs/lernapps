@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e3a8a">
+<title>Ableitungs-Trainer · Differentialrechnung</title>
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1e3a8a;--orange:#ea580c;--green:#16a34a;--purple:#7c3aed;--red:#dc2626;--pink:#db2777;--teal:#0d9488;
+  --gold:#f59e0b;--ink:#1e293b;--muted:#64748b;--bg:#eef2f7;--line:#e2e8f0;--card:#fff;
+  --safeB:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;
+  padding-bottom:calc(20px + var(--safeB));-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+/* ---------- Kopfzeile ---------- */
+header{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;
+  padding:calc(.45rem + env(safe-area-inset-top,0px)) .7rem .45rem;display:flex;align-items:center;gap:.5rem;box-shadow:0 2px 10px rgba(30,58,138,.3)}
+#backBtn{border:none;background:#fff;color:#1e3a8a;border-radius:12px;height:42px;padding:0 .75rem;font-size:1rem;font-weight:800;flex:none;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25);white-space:nowrap}
+#backBtn.hidden{display:none}
+#crumb{flex:1;min-width:0;font-weight:700;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crumb small{display:block;font-weight:500;opacity:.8;font-size:.72rem;line-height:1.1}
+#xpPill{display:flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.18);border-radius:999px;padding:.25rem .6rem .25rem .3rem;cursor:pointer;flex:none;border:none;color:#fff}
+#xpPill .lvl{background:var(--gold);color:#3b2300;border-radius:999px;font-weight:800;font-size:.8rem;min-width:26px;height:26px;display:grid;place-items:center}
+#xpPill .xp{font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+#xpPill .streak{font-size:.82rem}
+#xpBar{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:39;height:5px;background:#c7d2fe}
+#xpBar>div{height:100%;background:linear-gradient(90deg,#f59e0b,#facc15);width:0;transition:width .6s}
+main{max-width:860px;margin:0 auto;padding:.8rem .75rem 1rem}
+h2{font-size:1.35rem;margin:.3rem 0 .7rem;line-height:1.25}
+h3{font-size:1.08rem;margin:.1rem 0 .5rem;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem;margin:0 0 .9rem;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.anl{border-left:6px solid var(--blue);background:#eff6ff}
+.merke{border-left:6px solid var(--green);background:#f0fdf4}
+.hinweis{border-left:6px solid var(--gold);background:#fffbeb}
+.achtung{border-left:6px solid var(--red);background:#fef2f2}
+.anl>.ttl,.merke>.ttl,.hinweis>.ttl,.achtung>.ttl{font-weight:800;margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+.card ol,.card ul{margin:.25rem 0;padding-left:1.3rem}
+.card li{margin:.15rem 0}
+.muted{color:var(--muted);font-size:.9rem}
+.c-b{color:var(--blue);font-weight:700}.c-o{color:var(--orange);font-weight:700}.c-g{color:var(--green);font-weight:700}
+.c-p{color:var(--purple);font-weight:700}.c-r{color:var(--red);font-weight:700}.c-k{color:var(--pink);font-weight:700}
+.bgb{background:#dbeafe;border-radius:5px;padding:0 .2em}.bgo{background:#ffedd5;border-radius:5px;padding:0 .2em}
+.bgg{background:#dcfce7;border-radius:5px;padding:0 .2em}.bgp{background:#ede9fe;border-radius:5px;padding:0 .2em}.bgk{background:#fce7f3;border-radius:5px;padding:0 .2em}
+/* ---------- Mathe-Satz ---------- */
+.m{font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:1.08em;white-space:nowrap}
+.m i,.mv{font-style:italic}
+.pr{margin-left:.16em}
+.m sup{font-size:.72em;line-height:0;vertical-align:.62em}
+.m sup sup{font-size:.85em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .15em;line-height:1.15}
+.fr>span:last-child{padding:0 .15em;line-height:1.15}
+.sq{white-space:nowrap}.sq>span{border-top:1.3px solid currentColor;padding:0 .1em;margin-left:.05em}
+.formula{text-align:center;font-size:1.18rem;margin:.55rem 0;overflow-x:auto;padding:.15rem 0}
+.formula .m{font-size:1.1em}
+.big{font-size:1.3rem}
+/* ---------- Kacheln / Navigation ---------- */
+.hero{background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff;border-radius:20px;padding:1rem 1.1rem;margin-bottom:1rem;position:relative;overflow:hidden}
+.hero h2{margin:.1rem 0 .3rem;color:#fff}
+.hero .lvname{font-size:1.05rem;font-weight:800;color:#fde68a}
+.hero .row{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.hero .stat{background:rgba(255,255,255,.14);border-radius:12px;padding:.35rem .6rem;font-size:.88rem}
+.hero .stat b{font-size:1.1rem}
+.hero::after{content:"f′";position:absolute;right:-10px;bottom:-40px;font-size:9rem;font-family:Georgia,serif;font-style:italic;opacity:.09}
+.tiles{display:grid;grid-template-columns:1fr;gap:.8rem}
+@media(min-width:640px){.tiles.two{grid-template-columns:1fr 1fr}}
+.tile{display:block;width:100%;text-align:left;border:none;background:#fff;border-radius:18px;padding:1rem;cursor:pointer;position:relative;
+  box-shadow:0 2px 8px rgba(15,23,42,.08);border:2px solid transparent;transition:transform .15s}
+.tile:active{transform:scale(.98)}
+.tile .ic{font-size:2rem;line-height:1;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;float:left;margin-right:.8rem}
+.tile .tt{font-weight:800;font-size:1.08rem;line-height:1.25}
+.tile .ds{color:var(--muted);font-size:.88rem;margin-top:.15rem;line-height:1.35}
+.tile .pb{clear:both;height:8px;background:#e2e8f0;border-radius:99px;margin-top:.7rem;overflow:hidden}
+.tile .pb>div{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:99px;transition:width .6s}
+.tile .pt{font-size:.78rem;color:var(--muted);margin-top:.25rem;display:flex;justify-content:space-between}
+.tile.big .ic{width:66px;height:66px;font-size:2.4rem}
+.tile.big .tt{font-size:1.25rem}
+.tile .done{position:absolute;top:.6rem;right:.7rem;font-size:1.3rem}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;border-radius:99px;padding:.05rem .5rem;margin-left:.3rem;vertical-align:middle}
+.tag.small{background:#fef3c7;color:#92400e}.tag.long{background:#dbeafe;color:#1e40af}
+/* Tabs */
+.tabs{display:flex;gap:.4rem;margin:0 0 .8rem;padding:.35rem 0}
+.tabs button{flex:1;border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:.55rem .4rem;font-weight:700;cursor:pointer;font-size:.95rem}
+.tabs button.learn{border-color:#93c5fd;color:#1d4ed8;background:#eff6ff}.tabs button.practice{border-color:#86efac;color:#15803d;background:#f0fdf4}
+.tabs button.learn.on{background:var(--blue);border-color:var(--blue);color:#fff}.tabs button.practice.on{background:var(--green);border-color:var(--green);color:#fff}
+.tabs.pulse button{animation:tabpulse 1s ease-in-out 4}
+@keyframes tabpulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}50%{box-shadow:0 0 0 6px rgba(250,204,21,.85)}}
+.tabtip{position:relative;background:#1e293b;color:#f8fafc;border-radius:14px;padding:.6rem 2rem .6rem .8rem;margin:-.2rem 0 .8rem;font-size:.9rem;animation:fade .4s}
+.tabtip::before{content:"";position:absolute;top:-8px;left:50%;border:8px solid transparent;border-top:0;border-bottom-color:#1e293b;transform:translateX(-50%)}
+.tabtip .c-b{color:#93c5fd}.tabtip .c-g{color:#86efac}.tabtip .tt2{margin:.15rem 0}
+.tabtip .x{position:absolute;right:.4rem;top:.35rem;border:none;background:none;color:#cbd5e1;font-size:1.1rem;cursor:pointer}
+.reason{background:#fff7ed;border-left:4px solid #f97316;border-radius:8px;padding:.35rem .55rem;margin-bottom:.4rem}
+.subnav{display:flex;gap:.4rem;overflow-x:auto;padding:.1rem 0 .6rem;margin-bottom:.4rem;scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav button{flex:none;border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:.35rem .8rem;font-size:.88rem;cursor:pointer;white-space:nowrap}
+.subnav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Buttons */
+.btn{border:1.5px solid #cbd5e1;background:#fff;border-radius:11px;padding:.5rem .9rem;cursor:pointer;font-weight:600;font-size:.95rem;min-height:42px}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.g{background:var(--green);border-color:var(--green);color:#fff}
+.btn.o{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.gold{background:linear-gradient(135deg,#f59e0b,#facc15);border:none;color:#3b2300;font-weight:800}
+.btn.sm{padding:.3rem .65rem;min-height:34px;font-size:.88rem}
+.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.ctrl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.55rem 0}
+input[type=range]{width:100%;accent-color:var(--blue);height:30px}
+.slider{display:flex;align-items:center;gap:.6rem;margin:.4rem 0}
+.slider label{flex:none;font-weight:700;min-width:2.2rem}
+.slider output{flex:none;min-width:4.2rem;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.readout{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;font-variant-numeric:tabular-nums;margin:.5rem 0}
+svg.chart{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:10px}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.85rem;margin:.3rem 0}
+.legend span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:.35rem;vertical-align:middle;background:currentColor}
+table.t{border-collapse:collapse;width:100%;font-size:.92rem}
+table.t th,table.t td{border:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:middle}
+table.t th{background:#f1f5f9}
+.scroll{overflow-x:auto}
+.navbtns{display:flex;justify-content:space-between;gap:.5rem;margin:1rem 0 1.5rem}
+/* ---------- Animationsbühne ---------- */
+.stage{background:#0f172a;color:#f8fafc;border-radius:16px;padding:1rem .8rem .7rem;margin:.6rem 0}
+.stage .scr{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Cambria Math","Times New Roman",Georgia,serif;font-size:1.55rem;line-height:1.6;text-align:center}
+.stage .hist{width:100%;font-size:.78em;opacity:.62;line-height:1.5}
+.stage .hist .row1{border-bottom:1px dashed #334155;padding:.1rem 0 .25rem;margin-bottom:.25rem}
+.stage .cur{width:100%}
+.stage .scr .k{display:inline-block;border-radius:7px;padding:0 .08em;transition:background .4s,color .4s}
+.stage .scr .k.hb{background:#1d4ed8;color:#fff}.stage .scr .k.ho{background:#c2410c;color:#fff}.stage .scr .k.hg{background:#15803d;color:#fff}
+.stage .scr .k.hp{background:#6d28d9;color:#fff}.stage .scr .k.hk{background:#be185d;color:#fff}
+.stage .scr .k.cb{color:#93c5fd}.stage .scr .k.co{color:#fdba74}.stage .scr .k.cg{color:#86efac}.stage .scr .k.cp{color:#c4b5fd}.stage .scr .k.ck{color:#f9a8d4}
+.stage .scr sup{font-size:.62em;vertical-align:.75em;line-height:0}
+.stage .scr .op{margin:0 .18em}
+.stage .cap{min-height:3.2em;font-size:.95rem;color:#cbd5e1;text-align:center;margin:.4rem 0 .5rem;font-family:system-ui,sans-serif}
+.stage .cap b{color:#fde68a}
+.stage .bar{display:flex;gap:.4rem;justify-content:center;align-items:center}
+.stage .bar button{background:#1e293b;border:1px solid #334155;color:#fff;border-radius:10px;min-width:44px;height:40px;cursor:pointer;font-size:1rem}
+.stage .bar button.play{background:var(--blue);border-color:var(--blue);min-width:110px;font-weight:700}
+.stage .dots{display:flex;gap:5px;justify-content:center;margin-top:.5rem}
+.stage .dots i{width:8px;height:8px;border-radius:50%;background:#334155;display:block}
+.stage .dots i.on{background:#facc15}
+.box-o{display:inline-block;border:2.5px solid #fb923c;border-radius:10px;padding:0 .2em}
+.box-b{display:inline-block;border:2.5px solid #60a5fa;border-radius:8px;padding:0 .15em;background:rgba(96,165,250,.15)}
+/* ---------- Aufgaben ---------- */
+.task{background:#fff;border:2px solid var(--line);border-radius:16px;padding:.85rem .9rem;margin:0 0 .9rem;position:relative;transition:border-color .3s}
+.task.solved{border-color:#86efac;background:linear-gradient(#fff,#f7fef9)}
+.task .th{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;margin-bottom:.35rem}
+.task .th b{font-size:1rem}
+.task .xpb{flex:none;font-size:.75rem;font-weight:800;background:#fef3c7;color:#92400e;border-radius:99px;padding:.1rem .5rem}
+.task.solved .xpb{background:#dcfce7;color:#166534}
+.task .q{margin:.2rem 0 .5rem}
+.ctx{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:.75rem .85rem;margin:0 0 .7rem}
+.ctx .ctxh{font-weight:800;margin-bottom:.25rem}
+.ansrow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.35rem 0}
+.ansrow .lab{font-weight:700;white-space:nowrap}
+.tin{flex:1;min-width:150px;font-size:1.08rem;padding:.55rem .6rem;border:2px solid #cbd5e1;border-radius:11px;font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff;color:var(--ink)}
+.tin:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #bfdbfe}
+.nin{width:7.2rem;font-size:1.05rem;padding:.5rem .5rem;border:2px solid #cbd5e1;border-radius:11px;text-align:right;background:#fff;color:var(--ink)}
+.tin.ok,.nin.ok{border-color:var(--green);background:#f0fdf4}
+.tin.bad,.nin.bad{border-color:var(--red);background:#fef2f2}
+.prev{min-height:1.6em;font-size:1rem;color:#334155;margin:.1rem 0 .2rem .2rem;overflow-x:auto}
+.prev .muted{font-size:.8rem}
+.fb{font-weight:700;margin:.4rem 0 0;min-height:1.2em}
+.fb.ok{color:var(--green)}.fb.bad{color:var(--red)}
+.hintbox,.solbox{display:none;margin-top:.5rem;border-radius:12px;padding:.55rem .75rem;font-size:.95rem}
+.hintbox{background:#fffbeb;border:1px solid #fde68a}
+.solbox{background:#f1f5f9;border:1px dashed #94a3b8}
+.hintbox.show,.solbox.show{display:block;animation:fade .4s}
+.tbtns{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.opts{display:grid;gap:.45rem;margin:.4rem 0}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opt{border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:.6rem .7rem;text-align:left;cursor:pointer;font-size:.98rem;min-height:46px}
+.opt.sel{border-color:var(--blue);background:#eff6ff}
+.opt.right{border-color:var(--green);background:#dcfce7}
+.opt.wrong{border-color:var(--red);background:#fee2e2}
+.opt svg{width:100%;height:auto;display:block}
+.cls-item{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.cls-item .it{flex:1 1 140px;min-width:130px}
+.cls-item .cb{display:flex;gap:.3rem;flex-wrap:wrap}
+.chip{border:2px solid #cbd5e1;background:#fff;border-radius:99px;padding:.3rem .7rem;font-size:.85rem;cursor:pointer;font-weight:600}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.right{background:var(--green);border-color:var(--green);color:#fff}
+.chip.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.mcard{border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:.5rem .55rem;cursor:pointer;font-size:.9rem;min-height:48px;text-align:left;transition:all .25s}
+.mcard.sel{border-color:var(--blue);background:#dbeafe}
+.mcard.paired{opacity:.55;border-style:dashed}
+.mcard.right{border-color:var(--green);background:#dcfce7;opacity:1}
+.mcard.wrong{animation:shake .4s;border-color:var(--red)}
+.pairtag{display:inline-block;min-width:1.4em;height:1.4em;border-radius:50%;color:#fff;font-size:.75rem;font-weight:800;text-align:center;line-height:1.4em;margin-right:.3rem}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+.reveal{display:none}.reveal.show{display:block;animation:fade .5s}
+/* Zeichenfläche */
+.drawwrap{position:relative}
+.drawwrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+/* ---------- Tastatur ---------- */
+#kbd{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#cbd5e1;padding:.35rem .3rem calc(.35rem + var(--safeB));transform:translateY(110%);transition:transform .25s,visibility .25s;visibility:hidden;box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+#kbd.show{transform:none;visibility:visible}
+#kbd.float{left:0;right:auto;bottom:auto;width:min(560px,96vw);border-radius:16px;padding:.35rem .3rem .4rem;transform:none;transition:visibility .2s;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#kbd.float.show{visibility:visible}
+#kbdGrip{background:#64748b;color:#fff;border-radius:8px;padding:.2rem .6rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:700}
+#kbd .kbtns{white-space:nowrap}
+#kbd.float #kbdHint{display:none}
+.kbsw{margin-left:.2rem}
+#kbd .kgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:620px;margin:0 auto}
+#kbd button{height:44px;border:none;border-radius:9px;background:#fff;font-size:1.12rem;cursor:pointer;box-shadow:0 1px 0 #94a3b8;font-family:"Cambria Math","Times New Roman",serif}
+#kbd button.f{background:#e0e7ff;font-family:system-ui,sans-serif;font-size:.98rem}
+#kbd button.s{background:#94a3b8;color:#fff;font-family:system-ui,sans-serif}
+#kbd button.ok{background:var(--green);color:#fff;font-family:system-ui,sans-serif;font-weight:700}
+#kbd .ktop{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto .3rem;font-size:.8rem;color:#334155;gap:.4rem}
+#kbd .ktop button{height:30px;font-size:.8rem;padding:0 .6rem;font-family:system-ui,sans-serif}
+body.kbd-open{padding-bottom:300px}
+/* ---------- Belohnung ---------- */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.toast{position:fixed;left:50%;top:22%;z-index:95;background:linear-gradient(135deg,#f59e0b,#facc15);color:#3b2300;font-weight:900;font-size:1.5rem;
+  padding:.4rem 1.1rem;border-radius:99px;box-shadow:0 6px 20px rgba(245,158,11,.5);animation:floatup 1.5s forwards;pointer-events:none;white-space:nowrap}
+.toast.streak{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;top:30%;font-size:1.15rem}
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fade .25s}
+.modal{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:1.2rem 1.1rem;text-align:center;max-height:90vh;overflow:auto;animation:pop .45s}
+.modal .bigic{font-size:4rem;line-height:1.1}
+.modal h3{font-size:1.35rem;margin:.3rem 0}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem;margin:.5rem 0}
+.badge{background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:.5rem .3rem;text-align:center;font-size:.72rem;line-height:1.2;cursor:pointer}
+.badge .bi{font-size:1.9rem;display:block;margin-bottom:.15rem;filter:grayscale(1);opacity:.35}
+.badge.got{border-color:#fbbf24;background:#fffbeb}
+.badge.got .bi{filter:none;opacity:1}
+.badge b{display:block;font-size:.76rem}
+.shareprev{width:100%;max-width:300px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.2);margin:.5rem auto;display:block}
+.nameIn{width:100%;font-size:1rem;padding:.55rem .7rem;border:2px solid #cbd5e1;border-radius:11px;margin:.3rem 0}
+.ring{width:74px;height:74px;flex:none}
+.typ{display:grid;grid-template-columns:1fr;gap:.6rem}
+@media(min-width:600px){.typ{grid-template-columns:1fr 1fr}}
+.typ>div{border-radius:14px;padding:.7rem .8rem}
+.typA{background:#eff6ff;border:2px solid #93c5fd}.typB{background:#fff7ed;border:2px solid #fdba74}.typC{background:#f0fdf4;border:2px solid #86efac}.typD{background:#f5f3ff;border:2px solid #c4b5fd}
+.typE{background:#f0fdfa;border:2px solid #5eead4}.typF{background:#fdf2f8;border:2px solid #f9a8d4}.typBest{background:#eff6ff;border:2px solid #60a5fa}.typRate{background:#faf5ff;border:2px solid #a78bfa}
+.steps3{counter-reset:s;list-style:none;padding:0!important}
+.steps3>li{counter-increment:s;position:relative;padding:.45rem .5rem .45rem 2.6rem!important;margin:.35rem 0!important;background:#f8fafc;border-radius:12px}
+.steps3>li::before{content:counter(s);position:absolute;left:.55rem;top:.45rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--green);color:#fff;font-weight:800;text-align:center;line-height:1.6rem}
+.foot{text-align:center;color:var(--muted);font-size:.8rem;margin:1.5rem 0 .5rem}
+</style>
+</head>
+<body>
+<header>
+  <button id="backBtn" class="hidden" aria-label="Zurück">‹ Zurück</button>
+  <div id="crumb">Ableitungs-Trainer</div>
+  <button id="xpPill" aria-label="Belohnungen"><span class="lvl" id="lvlNum">1</span><span class="xp" id="xpNum">0 XP</span><span class="streak" id="streakNum"></span></button>
+</header>
+<div id="xpBar"><div></div></div>
+<main id="app"></main>
+<div id="kbd">
+  <div class="ktop"><span id="kbdGrip" style="display:none">⠿ hier ziehen</span><span id="kbdHint">Term eingeben · <b>^</b> = hoch</span><span class="kbtns"><button class="s" id="kbdDock" data-k="__dock">⇱ abdocken</button> <button class="s" data-k="__sys">⌨ System</button> <button class="s" data-k="__close">✕</button></span></div>
+  <div class="kgrid">
+    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="+">+</button><button data-k="(">(</button><button data-k=")">)</button><button class="s" data-k="__bs">⌫</button>
+    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-">−</button><button data-k="x"><i>x</i></button><button data-k="^">x<sup>□</sup></button><button class="s" data-k="__l">◀</button>
+    <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="*">·</button><button data-k="e^(">e<sup>□</sup></button><button data-k="/">÷</button><button class="s" data-k="__r">▶</button>
+    <button data-k="0">0</button><button data-k=",">,</button><button data-k="π">π</button><button class="f" data-k="sin(">sin</button><button class="f" data-k="cos(">cos</button><button class="f" data-k="√(">√</button><button class="ok" data-k="__ok">✓</button>
+  </div>
+  <div class="kgrid" id="kbdExtra" style="margin-top:5px"></div>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+"use strict";
+/* =====================================================================
+   Kern: Hilfsfunktionen, Termparser, Satz, Diagramme, Animationsbühne
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return "–";
+  const f = Math.pow(10, d);
+  let s = (Math.round(x * f) / f).toFixed(d);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  if (s === "-0") s = "0";
+  return s.replace(".", ",").replace("-", "−");
+}
+function hashStr(s) { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+function seededShuffle(arr, seed) {
+  const a = arr.slice(); let s = seed || 1;
+  for (let i = a.length - 1; i > 0; i--) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------------- Termparser ---------------- */
+const FUNCS = ["sqrt", "sin", "cos", "tan", "ln", "exp"];
+function tokenize(src) {
+  let s = String(src);
+  s = s.replace(/[−–]/g, "-").replace(/[·×∙⋅]/g, "*").replace(/:/g, "/").replace(/²/g, "^2").replace(/³/g, "^3")
+       .replace(/\[/g, "(").replace(/\]/g, ")").replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/′|'/g, "'");
+  s = s.replace(/^\s*[a-zA-Z]{1,2}'*\s*\(\s*[a-z]\s*\)\s*=/, ""); // "f'(x) =" am Anfang entfernen
+  s = s.replace(/^\s*y\s*=/, "");
+  if (/'/.test(s)) throw Error("Strich ′ ist im Term nicht erlaubt");
+  const T = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.,]/.test(c)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      const raw = s.slice(i, j).replace(",", ".");
+      if ((raw.match(/\./g) || []).length > 1 || raw === ".") throw Error("Zahl „" + s.slice(i, j) + "“ ist ungültig");
+      T.push({ k: "n", v: parseFloat(raw) }); i = j; continue;
+    }
+    if (/[a-zA-Z]/.test(c)) {
+      let m = null;
+      for (const f of ["sqrt", "sin", "cos", "tan", "ln", "exp", "pi"]) if (s.startsWith(f, i)) { m = f; break; }
+      if (m) { T.push(m === "pi" ? { k: "c", v: Math.PI, n: "π" } : { k: "f", n: m }); i += m.length; continue; }
+      if (c === "e") { T.push({ k: "c", v: Math.E, n: "e" }); i++; continue; }
+      T.push({ k: "v", n: c }); i++; continue;
+    }
+    if ("+-*/^()".includes(c)) { T.push({ k: c }); i++; continue; }
+    throw Error("Unbekanntes Zeichen „" + c + "“");
+  }
+  let open = 0; for (const t of T) { if (t.k === "(") open++; if (t.k === ")") open--; if (open < 0) throw Error("Zu viele „)“"); }
+  while (open-- > 0) T.push({ k: ")" });
+  return T;
+}
+function parse(str) {
+  const T = tokenize(str); let p = 0;
+  if (!T.length) throw Error("Noch leer");
+  const peek = () => T[p], eat = k => (T[p] && T[p].k === k) ? (p++, true) : false;
+  const startsAtom = tk => tk && (tk.k === "n" || tk.k === "v" || tk.k === "c" || tk.k === "f" || tk.k === "(");
+  function expr() { let a = term(); while (peek() && (peek().k === "+" || peek().k === "-")) { const op = T[p++].k; a = { t: "b", op, a, b: term() }; } return a; }
+  function term() {
+    let a = unary();
+    for (;;) {
+      const tk = peek();
+      if (tk && (tk.k === "*" || tk.k === "/")) { p++; a = { t: "b", op: tk.k, a, b: unary() }; }
+      else if (startsAtom(tk)) a = { t: "b", op: "*", a, b: power(), imp: true };
+      else break;
+    }
+    return a;
+  }
+  function unary() { if (eat("-")) return { t: "neg", a: unary() }; if (eat("+")) return unary(); return power(); }
+  function power() { const b = atom(); if (eat("^")) return { t: "b", op: "^", a: b, b: unary() }; return b; }
+  function atom() {
+    const tk = T[p++];
+    if (!tk) throw Error("Term ist unvollständig");
+    if (tk.k === "n") return { t: "n", v: tk.v };
+    if (tk.k === "c") return { t: "c", v: tk.v, n: tk.n };
+    if (tk.k === "v") return { t: "v", n: tk.n };
+    if (tk.k === "f") { if (!peek()) throw Error(tk.n + " braucht ein Argument"); const a = (peek().k === "(") ? atom() : power(); return { t: "f", n: tk.n, a }; }
+    if (tk.k === "(") { if (peek() && peek().k === ")") throw Error("Leere Klammer"); const e = expr(); if (!eat(")")) throw Error("Klammer „)“ fehlt"); return { t: "p", a: e }; }
+    throw Error("„" + (tk.k === "^" ? "^" : tk.k) + "“ steht an falscher Stelle");
+  }
+  const r = expr();
+  if (p < T.length) throw Error("„" + T[p].k + "“ steht an falscher Stelle");
+  return r;
+}
+function varsOf(n, set = new Set()) { if (!n) return set; if (n.t === "v") set.add(n.n); ["a", "b"].forEach(k => n[k] && typeof n[k] === "object" && varsOf(n[k], set)); return set; }
+const FN_IMPL = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, exp: Math.exp };
+function compileAST(n) {
+  switch (n.t) {
+    case "n": case "c": { const v = n.v; return () => v; }
+    case "v": { const k = n.n; return E => E[k]; }
+    case "p": return compileAST(n.a);
+    case "neg": { const f = compileAST(n.a); return E => -f(E); }
+    case "f": { const f = compileAST(n.a), F = FN_IMPL[n.n]; return E => F(f(E)); }
+    case "b": {
+      const a = compileAST(n.a), b = compileAST(n.b);
+      switch (n.op) {
+        case "+": return E => a(E) + b(E);
+        case "-": return E => a(E) - b(E);
+        case "*": return E => a(E) * b(E);
+        case "/": return E => a(E) / b(E);
+        case "^": return E => Math.pow(a(E), b(E));
+      }
+    }
+  }
+  throw Error("?");
+}
+const CACHE = new Map();
+function fnOf(str, v = "x") {
+  const key = v + "|" + str;
+  if (!CACHE.has(key)) { const f = compileAST(parse(str)); CACHE.set(key, x => f({ t: 1, a: 1, x, [v]: x })); }
+  return CACHE.get(key);
+}
+function evalNum(str) { const ast = parse(str); const vs = varsOf(ast); if (vs.size) throw Error("Bitte nur eine Zahl eingeben"); return compileAST(ast)({}); }
+
+/* ---------------- Schöner Formelsatz ---------------- */
+function fmtN(v) {
+  if (Math.abs(v - Math.round(v)) < 1e-12) return String(Math.round(v));
+  return fmt(v, 6);
+}
+const strip = n => n.t === "p" ? n.a : n;
+function startsWithDigit(n) { while (n) { if (n.t === "n") return true; if (n.t === "b" && n.op !== "/") n = n.a; else return false; } return false; }
+function P(n) {
+  switch (n.t) {
+    case "n": return fmtN(n.v);
+    case "c": return n.n;
+    case "v": return "<i>" + n.n + "</i>";
+    case "p": return "(" + P(n.a) + ")";
+    case "neg": { const a = n.a; const inner = (a.t === "b" && (a.op === "+" || a.op === "-")) ? "(" + P(a) + ")" : P(a); return "−" + inner; }
+    case "f": if (n.n === "sqrt") return '<span class="sq">√<span>' + P(strip(n.a)) + "</span></span>"; return n.n + "(" + P(strip(n.a)) + ")";
+    case "b": {
+      const A = n.a, B = n.b;
+      const wrapNeg = x => x.t === "neg" ? "(" + P(x) + ")" : P(x);
+      if (n.op === "+") return P(A) + " + " + wrapNeg(B);
+      if (n.op === "-") return P(A) + " − " + wrapNeg(B);
+      if (n.op === "/") {
+        if (A.t === "neg") return "−" + '<span class="fr"><span>' + P(strip(A.a)) + "</span><span>" + P(strip(B)) + "</span></span>";
+        return '<span class="fr"><span>' + P(strip(A)) + "</span><span>" + P(strip(B)) + "</span></span>";
+      }
+      if (n.op === "*") {
+        const left = (A.t === "b" && (A.op === "+" || A.op === "-")) ? "(" + P(A) + ")" : P(A);
+        let right = (B.t === "b" && (B.op === "+" || B.op === "-")) ? "(" + P(B) + ")" : wrapNeg(B);
+        let sep;
+        if (startsWithDigit(B) || B.t === "neg") sep = "·";
+        else if (!n.imp && A.t !== "n" && !(A.t === "b" && A.op === "/")) sep = "·";
+        else if (B.t === "f") sep = "&#8202;";
+        else sep = "";
+        return left + sep + right;
+      }
+      if (n.op === "^") {
+        const base = (A.t === "n" || A.t === "v" || A.t === "c" || A.t === "p") ? P(A) : "(" + P(A) + ")";
+        return base + "<sup>" + P(strip(B)) + "</sup>";
+      }
+    }
+  }
+  return "?";
+}
+function pp(str) { try { return '<span class="m">' + P(parse(str)) + "</span>"; } catch (e) { return '<span class="m">' + str + "</span>"; } }
+/* Vorlagen: {{term}} wird zu schönem Formelsatz */
+function T(s) { return String(s).replace(/\{\{(.+?)\}\}/g, (_, e) => pp(e)); }
+
+/* ---------------- Termvergleich ---------------- */
+function samplePoints(dom, n = 14) {
+  const [a, b] = dom || [-2.6, 2.9]; const pts = [];
+  for (let k = 0; k < n; k++) pts.push(a + (b - a) * ((k * 0.6180339887 + 0.1173) % 1));
+  return pts;
+}
+const PARAM_VALS = [1.37, -0.83, 2.21, 0.59, -1.6, 3.1];
+function envFor(v, x, k) { return { [v]: x, x, u: x, t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6] }; }
+function close(a, b, tol = 1e-6) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)); }
+/* vergleicht Term s mit Referenzfunktion ref(env) */
+function sameFn(userF, refF, v = "x", dom) {
+  let valid = 0;
+  for (const [k, x] of samplePoints(dom).entries()) {
+    const E = envFor(v, x, k); const r = refF(E); if (!isFinite(r)) continue;
+    const u = userF(E); if (!isFinite(u)) return false;
+    if (!close(u, r)) return false; valid++;
+  }
+  return valid >= 4;
+}
+function numDeriv(F, v = "x") { const hh = 1e-5; return E => { const E1 = Object.assign({}, E), E2 = Object.assign({}, E); E1[v] += hh; E2[v] -= hh; if (v === "x") { E1.u = E1.x; E2.u = E2.x; } return (F(E1) - F(E2)) / (2 * hh); }; }
+function sameFnLoose(userF, refF, v, dom) {
+  let valid = 0;
+  for (const [k, x] of samplePoints(dom).entries()) {
+    const E = envFor(v, x, k); const r = refF(E); if (!isFinite(r) || Math.abs(r) > 1e6) continue;
+    const u = userF(E); if (!isFinite(u)) return false;
+    if (!close(u, r, 2e-4)) return false; valid++;
+  }
+  return valid >= 4;
+}
+
+/* ---------------- Diagramme (SVG) ---------------- */
+const COL = { blue: "#2563eb", orange: "#ea580c", green: "#16a34a", purple: "#7c3aed", red: "#dc2626", pink: "#db2777", grey: "#94a3b8", ink: "#1e293b", teal: "#0d9488" };
+const HALO = "paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round";
+let clipN = 0;
+function niceStep(range) { const raw = range / 8, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+class Chart {
+  constructor(svg, o) {
+    this.svg = svg; this.W = 640; this.H = 420; this.pad = 6;
+    Object.assign(this, o || {});
+    svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
+    svg.classList.add("chart");
+    this.cid = "clp" + (clipN++);
+  }
+  setDomain(x0, x1, y0, y1) { this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; return this; }
+  sx(x) { return this.pad + (x - this.x0) / (this.x1 - this.x0) * (this.W - 2 * this.pad); }
+  sy(y) { return this.H - this.pad - (y - this.y0) / (this.y1 - this.y0) * (this.H - 2 * this.pad); }
+  ix(px) { return this.x0 + (px - this.pad) / (this.W - 2 * this.pad) * (this.x1 - this.x0); }
+  iy(py) { return this.y0 + (this.H - this.pad - py) / (this.H - 2 * this.pad) * (this.y1 - this.y0); }
+  cl(v) { return Math.max(-4000, Math.min(4000, v)); }
+  begin() {
+    const s = this.svg; s.innerHTML = "";
+    const defs = el("defs", {}, s), cp = el("clipPath", { id: this.cid }, defs);
+    el("rect", { x: 0, y: 0, width: this.W, height: this.H }, cp);
+    const mk = el("marker", { id: this.cid + "a", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#334155" }, mk);
+    this.bg = el("g", {}, s);
+    el("rect", { x: 0, y: 0, width: this.W, height: this.H, fill: "#fff", rx: 10 }, this.bg);
+    const xs = this.xstep || niceStep(this.x1 - this.x0), ys = this.ystep || niceStep(this.y1 - this.y0);
+    const ox = Math.min(Math.max(0, this.x0), this.x1), oy = Math.min(Math.max(0, this.y0), this.y1);
+    const X0 = this.sx(ox), Y0 = this.sy(oy);
+    const lab = this.xlabels || ((x) => fmt(x, 2));
+    for (let x = Math.ceil(this.x0 / xs - 1e-9) * xs; x <= this.x1 + 1e-9; x += xs) {
+      const px = this.sx(x);
+      el("line", { x1: px, x2: px, y1: 0, y2: this.H, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      if (Math.abs(x) > 1e-9 && px > 14 && px < this.W - 24) el("text", { x: px, y: Math.min(this.H - 6, Y0 + 17), "text-anchor": "middle", "font-size": 14, fill: "#475569", style: HALO }, this.bg).textContent = lab(x);
+    }
+    for (let y = Math.ceil(this.y0 / ys - 1e-9) * ys; y <= this.y1 + 1e-9; y += ys) {
+      const py = this.sy(y);
+      el("line", { x1: 0, x2: this.W, y1: py, y2: py, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      if (Math.abs(y) > 1e-9 && py > 18 && py < this.H - 8) el("text", { x: X0 - 6 < 30 ? X0 + 6 : X0 - 6, y: py + 5, "text-anchor": X0 - 6 < 30 ? "start" : "end", "font-size": 14, fill: "#475569", style: HALO }, this.bg).textContent = fmt(y, 2);
+    }
+    el("line", { x1: 0, x2: this.W - 2, y1: Y0, y2: Y0, stroke: "#334155", "stroke-width": 1.7, "marker-end": `url(#${this.cid}a)` }, this.bg);
+    el("line", { x1: X0, x2: X0, y1: this.H, y2: 2, stroke: "#334155", "stroke-width": 1.7, "marker-end": `url(#${this.cid}a)` }, this.bg);
+    el("text", { x: this.W - 8, y: Y0 - 8, "text-anchor": "end", "font-size": 16, "font-style": "italic", fill: "#334155" }, this.bg).textContent = this.xname || "x";
+    el("text", { x: X0 + 9, y: 17, "font-size": 16, "font-style": "italic", fill: "#334155" }, this.bg).textContent = this.yname || "y";
+    this.g = el("g", { "clip-path": `url(#${this.cid})` }, s);
+    this.fg = el("g", {}, s);
+    return this;
+  }
+  inside(x, y) { return x >= this.x0 && x <= this.x1 && y >= this.y0 && y <= this.y1; }
+  fn(f, attrs, a, b) {
+    a = Math.max(a === undefined ? this.x0 : a, this.x0); b = Math.min(b === undefined ? this.x1 : b, this.x1);
+    if (b <= a) return;
+    const n = 500; let d = "", pen = false; const span = this.y1 - this.y0;
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n, y = f(x);
+      if (!isFinite(y) || y > this.y1 + 3 * span || y < this.y0 - 3 * span) { pen = false; continue; }
+      d += (pen ? "L" : "M") + this.sx(x).toFixed(1) + "," + this.cl(this.sy(y)).toFixed(1); pen = true;
+    }
+    return el("path", Object.assign({ d, fill: "none", stroke: COL.blue, "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, attrs), this.g);
+  }
+  line(xa, ya, xb, yb, attrs) { return el("line", Object.assign({ x1: this.sx(xa), y1: this.cl(this.sy(ya)), x2: this.sx(xb), y2: this.cl(this.sy(yb)), stroke: COL.ink, "stroke-width": 2 }, attrs), this.g); }
+  infLine(x, y, m, attrs) { const w = this.x1 - this.x0, xa = this.x0 - w, xb = this.x1 + w; return this.line(xa, y + m * (xa - x), xb, y + m * (xb - x), attrs); }
+  dot(x, y, color, r = 7) { if (!this.inside(x, y)) return; return el("circle", { cx: this.sx(x), cy: this.sy(y), r, fill: color, stroke: "#fff", "stroke-width": 2.2 }, this.fg); }
+  label(x, y, str, attrs, dx = 0, dy = 0) {
+    const px = Math.max(4, Math.min(this.W - 4, this.sx(x) + dx)), py = Math.max(16, Math.min(this.H - 6, this.sy(y) + dy));
+    const t = el("text", Object.assign({ x: px, y: py, "font-size": 16, "font-weight": 700, style: HALO }, attrs), this.fg); t.textContent = str; return t;
+  }
+  pxText(px, py, str, attrs) { const t = el("text", Object.assign({ x: px, y: py, "font-size": 16, "font-weight": 700, style: HALO }, attrs), this.fg); t.textContent = str; return t; }
+  triangle(xa, ya, xb, yb, color, fill, tx, ty) {
+    const A = [this.sx(xa), this.sy(ya)], C = [this.sx(xb), this.sy(ya)], B = [this.sx(xb), this.sy(yb)];
+    el("polygon", { points: [A, C, B].map(p => p.map(v => this.cl(v)).join(",")).join(" "), fill, stroke: "none" }, this.g);
+    el("line", { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: color, "stroke-width": 2.5 }, this.g);
+    el("line", { x1: C[0], y1: this.cl(C[1]), x2: B[0], y2: this.cl(B[1]), stroke: color, "stroke-width": 2.5 }, this.g);
+    if (tx && Math.abs(C[0] - A[0]) > 30) this.pxText((A[0] + C[0]) / 2, A[1] + (yb >= ya ? 20 : -8), tx, { "text-anchor": "middle", fill: color, "font-size": 14 });
+    if (ty && Math.abs(B[1] - C[1]) > 20) this.pxText(C[0] + 7, (C[1] + B[1]) / 2 + 5, ty, { fill: color, "font-size": 14 });
+  }
+  enableDrag(cb) {
+    const s = this.svg; let down = false;
+    const hnd = e => { const r = s.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width * this.W, py = (e.clientY - r.top) / r.height * this.H; cb(this.ix(px), this.iy(py), e.type); };
+    s.addEventListener("pointerdown", e => { down = true; try { s.setPointerCapture(e.pointerId); } catch (_) {} hnd(e); e.preventDefault(); });
+    s.addEventListener("pointermove", e => { if (down) hnd(e); });
+    const up = () => { down = false; }; s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
+  }
+}
+function svgEl(cls) { const s = document.createElementNS(NS, "svg"); if (cls) s.setAttribute("class", cls); return s; }
+const PI_LABELS = x => { const k = Math.round(x / (Math.PI / 2)); if (Math.abs(x - k * Math.PI / 2) > 1e-6) return fmt(x, 1); const m = { "-4": "−2π", "-3": "−3π/2", "-2": "−π", "-1": "−π/2", "1": "π/2", "2": "π", "3": "3π/2", "4": "2π", "5": "5π/2", "6": "3π" }; return m[k] || fmt(x, 1); };
+
+/* ---------------- Animationsbühne mit „Magic Move“ ---------------- */
+/* frames: [{h: HTML, c: Untertitel}] – Elemente mit class="k" data-k="name" wandern zwischen den Bildern.
+   data-f="name" lässt ein neues Element an der Position von name starten. */
+function magicMove(box, html, old) {
+  box.innerHTML = html;
+  if (typeof box.animate !== "function") return;
+  $$(".k", box).forEach(e => {
+    const key = e.dataset.f || e.dataset.k, r0 = old[key];
+    if (r0) {
+      const r1 = e.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 950, easing: "cubic-bezier(.45,0,.2,1)" });
+    } else e.animate([{ opacity: 0, transform: "translateY(-14px) scale(1.3)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: 380, easing: "ease-out", fill: "backwards" });
+  });
+}
+/* Bisherige Schritte bleiben als Zeilen stehen (frame.nokeep = nur Zwischenbild, wird nicht gesammelt) */
+function histHTML(h) { return h.replace(/ data-k="/g, ' data-h="').replace(/ data-f="[^"]*"/g, "").replace(/\bk h([bogpk])\b/g, "k c$1"); }
+function Stage(host, frames, opts = {}) {
+  const st = h("div", "stage");
+  st.innerHTML = `<div class="scr"><div class="hist"></div><div class="cur"></div></div><div class="cap"></div><div class="bar"><button title="Neustart">⟲</button><button title="zurück">◀</button><button class="play">▶ Abspielen</button><button title="weiter">▶</button></div><div class="dots"></div>`;
+  host.appendChild(st);
+  const hist = $(".hist", st), cur = $(".cur", st), cap = $(".cap", st), [bRe, bPrev, bPlay, bNext] = $$(".bar button", st), dots = $(".dots", st);
+  frames.forEach(() => dots.appendChild(h("i")));
+  let i = -1, timer = null;
+  function go(n, instant) {
+    n = Math.max(0, Math.min(frames.length - 1, n)); i = n;
+    const old = {};
+    $$("[data-h]", hist).forEach(e => { old[e.dataset.h] = e.getBoundingClientRect(); });
+    $$("[data-k]", cur).forEach(e => { old[e.dataset.k] = e.getBoundingClientRect(); });
+    hist.innerHTML = frames.slice(0, n).filter(f => !f.nokeep).map(f => `<div class="row1">${histHTML(f.h)}</div>`).join("");
+    if (instant) cur.innerHTML = frames[n].h; else magicMove(cur, frames[n].h, old);
+    cap.innerHTML = frames[n].c || "";
+    $$("i", dots).forEach((d, k) => d.classList.toggle("on", k <= n));
+    if (n === frames.length - 1) stop(true);
+  }
+  function stop(done) { clearInterval(timer); timer = null; bPlay.textContent = done ? "⟲ Nochmal" : "▶ Abspielen"; }
+  function play() {
+    if (timer) { stop(); return; }
+    if (i >= frames.length - 1) go(0, true);
+    bPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => { if (i >= frames.length - 1) stop(true); else go(i + 1); }, opts.speed || 3000);
+  }
+  bPlay.onclick = play; bNext.onclick = () => { stop(); go(i + 1); }; bPrev.onclick = () => { stop(); go(i - 1); }; bRe.onclick = () => { stop(); go(0, true); };
+  go(0, true);
+  return { go, play };
+}
+/* kleine Helfer für Bühnen-Bausteine */
+const K = (key, html, cls = "", from) => `<span class="k ${cls}" data-k="${key}"${from ? ` data-f="${from}"` : ""}>${html}</span>`;
+const OP = s => `<span class="op">${s}</span>`;
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Speicher, Belohnungssystem, Teilen, Tastatur, Navigation, Aufgaben
+   ===================================================================== */
+const STORE = "ableitungsTrainer_v1";
+function freshState() { return { v: 1, xp: 0, solved: {}, badges: {}, streak: 0, best: 0, clean: 0, name: "", watched: 0, sysKbd: false }; }
+function loadState() { try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.v === 1) return Object.assign(freshState(), s); } catch (e) {} return freshState(); }
+let S = loadState();
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+const LEVELS = [[0, "Ableitungs-Neuling", "🌱"], [60, "Steigungs-Sucher", "🔍"], [150, "Tangenten-Tüftler", "📐"], [280, "Regel-Kenner", "📘"],
+  [450, "Ketten-Knacker", "🔗"], [650, "Produkt-Profi", "✖️"], [900, "Änderungs-Experte", "🚀"], [1200, "Ableitungs-Ass", "💎"],
+  [1550, "Differential-Meister", "🏆"], [2000, "Mathe-Legende", "👑"]];
+function levelOf(xp) { let i = 0; while (i < LEVELS.length - 1 && xp >= LEVELS[i + 1][0]) i++; return i; }
+const BASE_BADGES = [
+  { id: "first", ic: "🎯", n: "Erster Treffer", d: "Die erste Aufgabe richtig gelöst" },
+  { id: "s5", ic: "🔥", n: "5er-Serie", d: "5 Aufgaben hintereinander richtig" },
+  { id: "s10", ic: "⚡", n: "10er-Serie", d: "10 Aufgaben hintereinander richtig" },
+  { id: "s20", ic: "🌋", n: "20er-Serie", d: "20 Aufgaben hintereinander richtig" },
+  { id: "c15", ic: "🧠", n: "Ohne Spickzettel", d: "15 Aufgaben beim ersten Versuch ohne Tipp" },
+  { id: "x500", ic: "💎", n: "500 XP", d: "500 Erfahrungspunkte gesammelt" },
+  { id: "x1000", ic: "🌟", n: "1000 XP", d: "1000 Erfahrungspunkte gesammelt" },
+  { id: "chA", ic: "🧮", n: "Regel-Champion", d: "Kapitel Ableitungsregeln komplett" },
+  { id: "chB", ic: "🔭", n: "Anwendungs-Champion", d: "Kapitel Verständnis & Anwendung komplett" }
+];
+function allBadges() { return BASE_BADGES.filter(b => !/^ch[A-Z]$/.test(b.id) || CHAPTERS.some(c => "ch" + c.id === b.id)).concat(Object.values(SECTIONS).map(s => ({ id: "sec_" + s.id, ic: s.icon, n: s.short || s.title, d: "Abschnitt „" + s.title + "“ komplett gelöst" }))); }
+
+/* ---------- Kopfzeile ---------- */
+function updateHeader() {
+  const L = levelOf(S.xp);
+  $("#lvlNum").textContent = L + 1;
+  $("#xpNum").textContent = S.xp + " XP";
+  $("#streakNum").textContent = S.streak >= 2 ? "🔥" + S.streak : "";
+  const lo = LEVELS[L][0], hi = L < LEVELS.length - 1 ? LEVELS[L + 1][0] : lo + 1;
+  $("#xpBar>div").style.width = (L < LEVELS.length - 1 ? Math.min(100, 100 * (S.xp - lo) / (hi - lo)) : 100) + "%";
+}
+
+/* ---------- Konfetti ---------- */
+const CONF = { parts: [], running: false };
+function confetti(x, y, n = 40, spread = 1) {
+  const cv = $("#confetti"), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== innerWidth * dpr) { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  const cols = ["#f59e0b", "#2563eb", "#16a34a", "#db2777", "#7c3aed", "#facc15", "#ea580c"];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (3 + Math.random() * 7) * spread;
+    CONF.parts.push({ x: x * dpr, y: y * dpr, vx: Math.cos(a) * v * dpr, vy: (Math.sin(a) * v - 6 * spread) * dpr, r: (3 + Math.random() * 4) * dpr, c: cols[i % cols.length], rot: Math.random() * 6, vr: Math.random() * .3 - .15, life: 90 + Math.random() * 50 });
+  }
+  if (!CONF.running) { CONF.running = true; requestAnimationFrame(confStep); }
+}
+function confStep() {
+  const cv = $("#confetti"), c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height);
+  const dpr = window.devicePixelRatio || 1;
+  CONF.parts = CONF.parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  for (const p of CONF.parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += .32 * dpr; p.vx *= .985; p.rot += p.vr; p.life--;
+    c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = Math.min(1, p.life / 30); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore();
+  }
+  if (CONF.parts.length) requestAnimationFrame(confStep); else { CONF.running = false; c.clearRect(0, 0, cv.width, cv.height); }
+}
+function bigConfetti() { for (let k = 0; k < 5; k++) setTimeout(() => confetti(innerWidth * (0.15 + 0.7 * Math.random()), innerHeight * 0.35, 60, 1.3), k * 180); }
+function toast(text, cls = "") { const t = h("div", "toast " + cls, text); document.body.appendChild(t); setTimeout(() => t.remove(), 1600); }
+function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+/* ---------- Modale Fenster (in Warteschlange) ---------- */
+const MQ = [];
+function modal(html, onReady) { MQ.push([html, onReady]); if (MQ.length === 1) openNext(); }
+function openNext() {
+  if (!MQ.length) return;
+  const [html, onReady] = MQ[0];
+  const bg = h("div", "modalbg"), m = h("div", "modal", html); bg.appendChild(m); document.body.appendChild(bg);
+  const close = () => { bg.remove(); MQ.shift(); openNext(); };
+  bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  $$("[data-close]", m).forEach(b => b.onclick = close);
+  if (onReady) onReady(m, close);
+}
+
+/* ---------- Punkte vergeben ---------- */
+const PRAISE = ["Stark!", "Super!", "Genau so!", "Klasse!", "Perfekt!", "Läuft bei dir!", "Mega!", "Top!", "Sauber gerechnet!", "Richtig gut!"];
+function onAnswer(task, ok, meta) {
+  if (!ok) { S.streak = 0; updateHeader(); save(); return 0; }
+  const oldL = levelOf(S.xp), already = !!S.solved[task.id];
+  S.streak++; S.best = Math.max(S.best, S.streak);
+  let pts = 0;
+  if (!already) {
+    pts = task.xp || (meta.firstTry && !meta.helped ? 10 : meta.revealed ? 2 : 5);
+    if (meta.firstTry && !meta.helped) S.clean++;
+    S.solved[task.id] = 1; S.xp += pts;
+  }
+  const r = meta.el ? meta.el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  confetti(r.left + r.width / 2, r.top + r.height / 2, pts ? 34 : 14);
+  vibrate(30);
+  if (pts) toast("+" + pts + " XP");
+  if ([3, 5, 10, 15, 20, 30, 50].includes(S.streak)) setTimeout(() => toast("🔥 " + S.streak + " richtig in Folge!", "streak"), 500);
+  const newL = levelOf(S.xp);
+  checkBadges(task.sec);
+  if (newL > oldL) levelUp(newL);
+  updateHeader(); save();
+  refreshProgressBits();
+  return pts;
+}
+function grant(id) {
+  if (S.badges[id]) return;
+  S.badges[id] = Date.now(); save();
+  const b = allBadges().find(x => x.id === id); if (!b) return;
+  bigConfetti(); vibrate([40, 60, 40]);
+  modal(`<div class="bigic">${b.ic}</div><div class="muted">Neues Abzeichen!</div><h3>${b.n}</h3><p>${b.d}</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-share>📤 Erfolg teilen</button><button class="btn" data-close>Weiter</button></div>`,
+    (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(b); }; });
+}
+function levelUp(L) {
+  bigConfetti();
+  modal(`<div class="bigic">${LEVELS[L][2]}</div><div class="muted">Level-Aufstieg!</div><h3>Level ${L + 1}: ${LEVELS[L][1]}</h3>
+    <p>Du hast jetzt <b>${S.xp} XP</b>. ${L < LEVELS.length - 1 ? "Nächstes Level bei " + LEVELS[L + 1][0] + " XP." : "Höchstes Level erreicht!"}</p>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-share>📤 Teilen</button><button class="btn" data-close>Weiter</button></div>`,
+    (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(); }; });
+}
+function checkBadges(secId) {
+  const n = Object.keys(S.solved).length;
+  if (n >= 1) grant("first");
+  if (S.streak >= 5) grant("s5"); if (S.streak >= 10) grant("s10"); if (S.streak >= 20) grant("s20");
+  if (S.clean >= 15) grant("c15");
+  if (S.xp >= 500) grant("x500"); if (S.xp >= 1000) grant("x1000");
+  for (const s of Object.values(SECTIONS)) { const p = secProgress(s.id); if (p.total && p.done === p.total) grant("sec_" + s.id); }
+  for (const c of CHAPTERS) { const p = chProgress(c.id); if (p.total && p.done === p.total) grant("ch" + c.id); }
+}
+
+/* ---------- Teilen ---------- */
+function totalProgress() { let d = 0, t = 0; for (const c of CHAPTERS) { const p = chProgress(c.id); d += p.done; t += p.total; } return { d, t, pct: t ? Math.round(100 * d / t) : 0 }; }
+function shareText(b) {
+  const L = levelOf(S.xp), tp = totalProgress(), nb = Object.keys(S.badges).length;
+  const who = S.name ? S.name + " hat" : "Ich habe";
+  return (b ? `${b.ic} ${who} im Ableitungs-Trainer das Abzeichen „${b.n}“ geholt!\n` : `🏆 ${who} im Ableitungs-Trainer Level ${L + 1} „${LEVELS[L][1]}“ erreicht!\n`) +
+    `${LEVELS[L][2]} ${S.xp} XP · 🏅 ${nb} Abzeichen · ✅ ${tp.pct} % geschafft · 🔥 beste Serie: ${S.best}\nSchaffst du das auch? 💪📈 f′(x) ruft!`;
+}
+function rr(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function makeCard(b) {
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#1e3a8a"); g.addColorStop(.55, "#4338ca"); g.addColorStop(1, "#7c3aed"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.globalAlpha = .08; c.fillStyle = "#fff"; c.font = "italic 520px Georgia,serif"; c.fillText("f′", 560, 1300); c.globalAlpha = 1;
+  // Raster wie Karopapier
+  c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 2; for (let x = 0; x < W; x += 54) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 0; y < H; y += 54) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  // Kurve mit Tangente
+  c.strokeStyle = "#facc15"; c.lineWidth = 10; c.beginPath(); for (let i = 0; i <= 100; i++) { const x = 80 + i * 9.2, t = (i - 50) / 22, y = 300 - 60 * (0.2 * t * t * t - 1.3 * t); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.strokeStyle = "#4ade80"; c.lineWidth = 7; c.beginPath(); c.moveTo(560, 150); c.lineTo(1000, 330); c.stroke();
+  c.fillStyle = "#fff"; c.textAlign = "center";
+  c.font = "800 64px system-ui,-apple-system,sans-serif"; c.fillText("Ableitungs-Trainer", W / 2, 480);
+  c.font = "500 38px system-ui,sans-serif"; c.fillStyle = "#c7d2fe"; c.fillText(S.name ? S.name : "Differentialrechnung", W / 2, 540);
+  const L = levelOf(S.xp), tp = totalProgress();
+  c.fillStyle = "rgba(255,255,255,.14)"; rr(c, 90, 590, 900, 330, 40); c.fill();
+  c.font = "150px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; c.fillStyle = "#fff"; c.fillText(b ? b.ic : LEVELS[L][2], W / 2, 770);
+  c.font = "800 58px system-ui,sans-serif"; c.fillStyle = "#fde68a"; c.fillText(b ? b.n : "Level " + (L + 1) + ": " + LEVELS[L][1], W / 2, 870);
+  const stats = [[S.xp + "", "XP"], [Object.keys(S.badges).length + "", "Abzeichen"], [tp.pct + " %", "geschafft"], [S.best + "", "beste Serie"]];
+  stats.forEach(([v, l], i) => { const x = 180 + i * 240; c.fillStyle = "#fff"; c.font = "800 66px system-ui,sans-serif"; c.fillText(v, x, 1040); c.font = "500 30px system-ui,sans-serif"; c.fillStyle = "#c7d2fe"; c.fillText(l, x, 1085); });
+  // Fortschrittsbalken
+  c.fillStyle = "rgba(255,255,255,.2)"; rr(c, 140, 1140, 800, 34, 17); c.fill();
+  const gg = c.createLinearGradient(140, 0, 940, 0); gg.addColorStop(0, "#f59e0b"); gg.addColorStop(1, "#facc15"); c.fillStyle = gg; rr(c, 140, 1140, Math.max(34, 800 * tp.pct / 100), 34, 17); c.fill();
+  const got = allBadges().filter(x => S.badges[x.id]).slice(0, 12).map(x => x.ic).join(" ");
+  c.font = "56px system-ui,'Apple Color Emoji',sans-serif"; c.fillStyle = "#fff"; c.fillText(got || "🏅", W / 2, 1260);
+  c.font = "500 28px system-ui,sans-serif"; c.fillStyle = "#a5b4fc"; c.fillText("Schaffst du das auch? 💪", W / 2, 1320);
+  return cv;
+}
+function openShare(b) {
+  const cv = makeCard(b);
+  modal(`<h3>📤 Erfolg teilen</h3><p class="muted" style="margin:.2rem 0">Dein Name erscheint auf der Karte (freiwillig).</p>
+    <input class="nameIn" placeholder="Vorname oder Spitzname" value="${(S.name || "").replace(/"/g, "&quot;")}" maxlength="24">
+    <img class="shareprev" alt="Erfolgskarte">
+    <div class="row" style="justify-content:center;margin-top:.4rem"><button class="btn gold" data-go>📤 Teilen …</button></div>
+    <div class="row" style="justify-content:center;margin-top:.45rem">
+      <a class="btn sm" data-wa target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn sm" data-dl>🖼 Bild speichern</button>
+      <button class="btn sm" data-cp>📋 Text kopieren</button></div>
+    <p class="muted" style="font-size:.8rem">„Teilen …“ öffnet das Teilen-Menü deines Geräts (WhatsApp, Teams, Snapchat, Instagram …).</p>
+    <button class="btn" data-close>Schließen</button>`,
+    (m) => {
+      const img = $(".shareprev", m), inp = $(".nameIn", m), wa = $("[data-wa]", m);
+      let canvas = cv;
+      const refresh = () => { canvas = makeCard(b); img.src = canvas.toDataURL("image/png"); wa.href = "https://wa.me/?text=" + encodeURIComponent(shareText(b)); };
+      refresh();
+      inp.oninput = () => { S.name = inp.value.trim(); save(); refresh(); };
+      $("[data-go]", m).onclick = async () => {
+        const text = shareText(b);
+        try {
+          const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+          const file = new File([blob], "ableitungs-erfolg.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text, title: "Ableitungs-Trainer" }); return; }
+          if (navigator.share) { await navigator.share({ text, title: "Ableitungs-Trainer" }); return; }
+        } catch (e) { if (e && e.name === "AbortError") return; }
+        copyText(text); toast("Text kopiert 📋");
+      };
+      $("[data-dl]", m).onclick = () => { const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = "ableitungs-erfolg.png"; document.body.appendChild(a); a.click(); a.remove(); };
+      $("[data-cp]", m).onclick = () => { copyText(shareText(b)); toast("Kopiert 📋"); };
+    });
+}
+function copyText(t) { try { navigator.clipboard.writeText(t); } catch (e) { const ta = h("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); } }
+function openRewards() {
+  const L = levelOf(S.xp), B = allBadges();
+  const nb = B.filter(b => S.badges[b.id]).length;
+  modal(`<div class="bigic">${LEVELS[L][2]}</div><h3>Level ${L + 1}: ${LEVELS[L][1]}</h3>
+    <p style="margin:.2rem 0"><b>${S.xp} XP</b> · 🔥 beste Serie ${S.best} · 🏅 ${nb}/${B.length} Abzeichen</p>
+    <div class="muted" style="font-size:.85rem">${L < LEVELS.length - 1 ? "Noch " + (LEVELS[L + 1][0] - S.xp) + " XP bis „" + LEVELS[L + 1][1] + "“" : "Maximales Level!"}</div>
+    <div class="badges">${B.map(b => `<div class="badge ${S.badges[b.id] ? "got" : ""}" title="${b.d}"><span class="bi">${b.ic}</span><b>${b.n}</b></div>`).join("")}</div>
+    <details style="text-align:left;font-size:.88rem;margin:.4rem 0"><summary><b>So bekommst du Punkte</b></summary>
+    <ul><li>Richtig beim 1. Versuch ohne Tipp: <b>10 XP</b></li><li>Mit Tipp oder 2. Versuch: <b>5 XP</b></li><li>Nach Ansehen der Lösung: <b>2 XP</b></li>
+    <li>Serien 🔥 und komplette Abschnitte bringen Abzeichen.</li><li>Jede Aufgabe gibt nur einmal Punkte.</li></ul>
+    <b>Levels:</b> ${LEVELS.map((l, i) => `${l[2]} ${i + 1}: ${l[1]} (${l[0]})`).join(" · ")}</details>
+    <div class="row" style="justify-content:center"><button class="btn gold" data-share>📤 Teilen</button><button class="btn" data-close>Schließen</button></div>`,
+    (m, close) => { $("[data-share]", m).onclick = () => { close(); openShare(); }; });
+}
+
+/* ---------- Mathe-Tastatur ---------- */
+const KB = { active: null };
+function useCustomKbd() { return !S.sysKbd; }
+function showKbd() {
+  const kb = $("#kbd"); kb.classList.add("show");
+  if (!kb.classList.contains("float")) document.body.classList.add("kbd-open"); else placeKbd();
+}
+function setSysKbd(on) {
+  S.sysKbd = on; save();
+  $$("input.kb").forEach(i => i.setAttribute("inputmode", on ? "text" : "none"));
+  $$(".kbsw").forEach(b => b.style.display = on ? "" : "none");
+}
+const KBF = { x: null, y: null };
+function placeKbd() {
+  const kb = $("#kbd"), w = kb.offsetWidth, hh = kb.offsetHeight;
+  if (KBF.x === null) { KBF.x = (innerWidth - w) / 2; KBF.y = innerHeight - hh - 110; }
+  KBF.x = Math.max(0, Math.min(innerWidth - w, KBF.x)); KBF.y = Math.max(0, Math.min(innerHeight - 40, KBF.y));
+  kb.style.left = KBF.x + "px"; kb.style.top = KBF.y + "px";
+}
+function setFloat(on) {
+  const kb = $("#kbd"); kb.classList.toggle("float", on);
+  $("#kbdDock").textContent = on ? "⇲ andocken" : "⇱ abdocken";
+  $("#kbdGrip").style.display = on ? "" : "none";
+  if (on) { document.body.classList.remove("kbd-open"); placeKbd(); }
+  else { kb.style.left = kb.style.top = ""; if (kb.classList.contains("show")) document.body.classList.add("kbd-open"); }
+}
+function prepInput(inp) {
+  inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("autocapitalize", "off"); inp.setAttribute("spellcheck", "false");
+  inp.setAttribute("inputmode", useCustomKbd() ? "none" : "text");
+  inp.addEventListener("focus", () => {
+    KB.active = inp;
+    if (useCustomKbd()) { showKbd(); if (!$("#kbd").classList.contains("float")) setTimeout(() => inp.scrollIntoView({ block: "center", behavior: "smooth" }), 280); }
+  });
+  const sw = h("button", "btn sm kbsw", "🧮 Mathe-Tastatur"); sw.type = "button"; sw.style.display = S.sysKbd ? "" : "none";
+  sw.onclick = () => { setSysKbd(false); inp.blur(); setTimeout(() => inp.focus(), 30); };
+  inp.after(sw);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const b = inp.closest(".task") && $(".chk", inp.closest(".task")); b && b.click(); } });
+}
+function hideKbd() { $("#kbd").classList.remove("show"); document.body.classList.remove("kbd-open"); if (KB.active) KB.active.blur(); KB.active = null; }
+function initKbd() {
+  const extra = $("#kbdExtra");
+  [["t", "<i>t</i>"], ["u", "<i>u</i>"], ["a", "<i>a</i>"], ["ln(", "ln"], ["^2", "□²"], ["^(-1)", "□⁻¹"], ["^(1/2)", "□<sup>½</sup>"]].forEach(([k, l]) => { const b = h("button", k === "ln(" ? "f" : "", l); b.dataset.k = k; extra.appendChild(b); });
+  const kb = $("#kbd");
+  kb.addEventListener("pointerdown", e => { if (e.target.closest("button")) e.preventDefault(); });
+  kb.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k, inp = KB.active;
+    if (k === "__close") { hideKbd(); return; }
+    if (k === "__sys") { const i = KB.active; setSysKbd(true); hideKbd(); toast("System-Tastatur aktiv · zurück mit 🧮"); return; }
+    if (k === "__dock") { setFloat(!kb.classList.contains("float")); return; }
+    if (!inp) return;
+    const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
+    if (k === "__ok") { const t = inp.closest(".task"); const c = t && $(".chk", t); if (c) c.click(); return; }
+    if (k === "__bs") { if (s !== en) inp.setRangeText("", s, en, "end"); else if (s > 0) { inp.setRangeText("", s - 1, s, "end"); } }
+    else if (k === "__l") { const p = Math.max(0, s - 1); inp.setSelectionRange(p, p); }
+    else if (k === "__r") { const p = Math.min(inp.value.length, en + 1); inp.setSelectionRange(p, p); }
+    else inp.setRangeText(k === "*" ? "·" : k, s, en, "end");
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    vibrate(5);
+  });
+  document.addEventListener("pointerdown", e => { if (!$("#kbd").classList.contains("show")) return; if (e.target.closest("#kbd") || e.target.closest("input.kb")) return; if (e.target.closest("button")) return; if (kb.classList.contains("float")) return; hideKbd(); });
+  /* abgedockte Tastatur verschieben: an der Griffleiste ziehen */
+  const grip = $("#kbdGrip"); let drag = null;
+  const startDrag = e => { if (!kb.classList.contains("float")) return; drag = { dx: e.clientX - KBF.x, dy: e.clientY - KBF.y }; try { grip.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); };
+  grip.addEventListener("pointerdown", startDrag);
+  grip.addEventListener("pointermove", e => { if (!drag) return; KBF.x = e.clientX - drag.dx; KBF.y = e.clientY - drag.dy; placeKbd(); });
+  const end = () => drag = null; grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
+  window.addEventListener("resize", () => { if (kb.classList.contains("float")) placeKbd(); });
+}
+
+/* ---------- Fortschritt ---------- */
+function flatTasks(list) { const out = []; (list || []).forEach(t => t.parts ? t.parts.forEach(p => out.push(p)) : out.push(t)); return out; }
+function secTasks(id) { const s = SECTIONS[id]; return [].concat(...[...(s.learn || []), ...(s.practice || [])].map(p => flatTasks(p.tasks))); }
+function secProgress(id) { const ts = secTasks(id); return { done: ts.filter(t => S.solved[t.id]).length, total: ts.length }; }
+function chProgress(cid) { const c = CHAPTERS.find(x => x.id === cid); let d = 0, t = 0; c.sections.forEach(s => { const p = secProgress(s); d += p.done; t += p.total; }); return { done: d, total: t }; }
+function storeTotals() { S.totals = S.totals || {}; for (const s of Object.values(SECTIONS)) S.totals[s.id] = secProgress(s.id).total; save(); }
+function assignIds() {
+  for (const s of Object.values(SECTIONS)) {
+    ["learn", "practice"].forEach(kind => (s[kind] || []).forEach((pg, pi) => (pg.tasks || []).forEach((t, ti) => {
+      const base = s.id + "-" + kind[0] + pi + "-" + ti;
+      if (t.parts) { t.id = t.id || base; t.parts.forEach((p, k) => { p.id = p.id || base + String.fromCharCode(97 + k); p.sec = s.id; }); }
+      else { t.id = t.id || base; t.sec = s.id; }
+    })));
+  }
+}
+let refreshProgressBits = () => {};
+
+/* ---------- Navigation ---------- */
+let ROUTE = [];
+const TIP_SEEN = new Set();
+function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+window.addEventListener("hashchange", () => render());
+$("#backBtn").onclick = () => { const r = ROUTE; if (r.length >= 2 && CHAPTERS.length > 1) go("#/" + r[0]); else go("#/"); };
+$("#xpPill").onclick = openRewards;
+function setCrumb(main, sub) { $("#crumb").innerHTML = (sub ? `<small>${sub}</small>` : "") + main; }
+function render() {
+  hideKbd();
+  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  ROUTE = parts;
+  const app = $("#app"); app.innerHTML = "";
+  $("#backBtn").classList.toggle("hidden", parts.length === 0);
+  refreshProgressBits = () => {};
+  if (!parts.length) renderHome(app);
+  else if (parts.length === 1) { const c = CHAPTERS.find(x => x.id === parts[0]); c && CHAPTERS.length > 1 ? renderChapter(app, c) : renderHome(app); }
+  else { const s = SECTIONS[parts[1]]; s ? renderSection(app, s, parts[2] || "l", +(parts[3] || 0)) : renderHome(app); }
+  window.scrollTo(0, 0);
+  updateHeader();
+}
+function progressTile(done, total) { const pct = total ? Math.round(100 * done / total) : 0; return `<div class="pb"><div style="width:${pct}%"></div></div><div class="pt"><span>${done}/${total} Aufgaben</span><span>${pct} %</span></div>`; }
+function renderHome(app) {
+  setCrumb(APP_INFO.title, APP_INFO.sub);
+  const L = levelOf(S.xp), tp = totalProgress(), nb = Object.keys(S.badges).length;
+  const lo = LEVELS[L][0], hi = L < LEVELS.length - 1 ? LEVELS[L + 1][0] : lo + 1;
+  app.innerHTML = `
+  <div class="hero">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div style="opacity:.85;font-size:.85rem">${S.name ? "Hallo " + S.name + "! " : ""}Dein Level</div>
+      <h2><span style="font-size:1.6rem">${LEVELS[L][2]}</span> Level ${L + 1}</h2><div class="lvname">${LEVELS[L][1]}</div></div>
+      <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="9"/>
+        <circle cx="40" cy="40" r="33" fill="none" stroke="#facc15" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * 33 * tp.pct / 100).toFixed(1)} 999" transform="rotate(-90 40 40)"/>
+        <text x="40" y="46" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${tp.pct}%</text></svg>
+    </div>
+    <div style="height:9px;background:rgba(255,255,255,.2);border-radius:99px;margin:.6rem 0 .3rem;overflow:hidden"><div style="height:100%;width:${L < LEVELS.length - 1 ? Math.min(100, 100 * (S.xp - lo) / (hi - lo)) : 100}%;background:linear-gradient(90deg,#f59e0b,#facc15)"></div></div>
+    <div style="font-size:.8rem;opacity:.85;margin-bottom:.6rem">${L < LEVELS.length - 1 ? "Noch " + (hi - S.xp) + " XP bis Level " + (L + 2) : "Höchstes Level!"}</div>
+    <div class="row"><span class="stat">⭐ <b>${S.xp}</b> XP</span><span class="stat">🏅 <b>${nb}</b> Abzeichen</span><span class="stat">🔥 <b>${S.best}</b> beste Serie</span></div>
+    <div class="row" style="margin-top:.7rem"><button class="btn gold" id="hShare">📤 Erfolg teilen</button><button class="btn" id="hBadges" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">🏅 Abzeichen</button></div>
+  </div>
+  <div class="tiles two" id="chTiles"></div>
+  <div class="card anl" style="margin-top:1rem"><div class="ttl">🧭 So funktioniert der Trainer</div>
+    <ol><li>Wähle eines der <b>zwei Kapitel</b>, danach einen <b>Abschnitt</b>.</li>
+    <li>Jeder Abschnitt hat zwei Reiter: <b>📖 Lernen</b> (Erklärungen, Animationen, Schaubilder zum Verschieben) und <b>✏️ Üben</b> (Aufgaben mit sofortiger Rückmeldung).</li>
+    <li>Terme gibst du mit der <b>Mathe-Tastatur</b> ein. Unter dem Eingabefeld siehst du sofort, wie dein Term aussieht. Beispiel: <code>3x^2-1/x</code> wird zu {{3x^2-1/x}}.</li>
+    <li>Für richtige Antworten gibt es <b>XP</b>, für Serien und fertige Abschnitte <b>Abzeichen</b>. Teile deinen Erfolg mit dem gelben Knopf!</li>
+    <li><b>Speichern:</b> Öffne die App über den <b>Link in Safari</b> (am besten „Teilen → Zum Home-Bildschirm“). Dann bleibt dein Fortschritt gespeichert. Als Datei aus OneDrive oder OneNote geöffnet geht er beim Schließen verloren.</li>
+    <li>Die Mathe-Tastatur kannst du mit <b>⇱ abdocken</b> lösen und frei verschieben, z. B. wenn unten eine Leiste stört.</li></ol></div>
+  <div class="foot">Ableitungs-Trainer · Differentialrechnung · <a href="#" id="resetBtn">Fortschritt zurücksetzen</a></div>`;
+  app.innerHTML = T(app.innerHTML);
+  const tiles = $("#chTiles");
+  if (CHAPTERS.length === 1) {
+    const c = CHAPTERS[0];
+    tiles.classList.remove("two");
+    tiles.insertAdjacentHTML("beforebegin", `<div class="card anl"><div class="ttl">🧭 Anleitung</div>${T(c.guide)}</div>`);
+    sectionTiles(tiles, c);
+    if (APP_INFO.others && APP_INFO.others.length) tiles.insertAdjacentHTML("afterend", `<div class="card hinweis" style="margin-top:1rem"><div class="ttl">🔗 Passende Apps</div>${APP_INFO.others.map(o => `<a class="btn" style="display:inline-block;margin:.2rem .3rem .2rem 0;text-decoration:none" href="${o.href}">${o.icon} ${o.name}</a>`).join("")}</div>`);
+  } else CHAPTERS.forEach(c => {
+    const p = chProgress(c.id);
+    const b = h("button", "tile big", `<div class="ic" style="background:${c.bg}">${c.icon}</div><div class="tt">${c.title}</div><div class="ds">${c.desc}</div>${progressTile(p.done, p.total)}${p.total && p.done === p.total ? '<span class="done">✅</span>' : ""}`);
+    b.onclick = () => go("#/" + c.id); tiles.appendChild(b);
+  });
+  $("#hShare").onclick = () => openShare(); $("#hBadges").onclick = openRewards;
+  $("#resetBtn").onclick = e => { e.preventDefault(); modal(`<div class="bigic">⚠️</div><h3>Alles zurücksetzen?</h3><p>XP, Abzeichen und gelöste Aufgaben auf diesem Gerät werden gelöscht.</p><div class="row" style="justify-content:center"><button class="btn o" data-y>Ja, löschen</button><button class="btn" data-close>Abbrechen</button></div>`, (m, close) => { $("[data-y]", m).onclick = () => { S = freshState(); save(); close(); render(); }; }); };
+}
+function renderChapter(app, c) {
+  setCrumb(c.title, "Kapitel " + (CHAPTERS.indexOf(c) + 1));
+  app.innerHTML = `<h2>${c.icon} ${c.title}</h2><div class="card anl"><div class="ttl">🧭 Anleitung</div>${T(c.guide)}</div><div class="tiles" id="secTiles"></div>`;
+  sectionTiles($("#secTiles"), c);
+}
+function sectionTiles(tiles, c) {
+  c.sections.forEach((sid, i) => {
+    const s = SECTIONS[sid], p = secProgress(sid);
+    const tag = s.size === "klein" ? '<span class="tag small">kurz</span>' : s.size === "ausführlich" ? '<span class="tag long">ausführlich</span>' : "";
+    const b = h("button", "tile", `<div class="ic" style="background:${s.bg || "#eef2ff"}">${s.icon}</div><div class="tt">${i + 1}. ${s.title}${tag}</div><div class="ds">${T(s.desc)}</div>${progressTile(p.done, p.total)}${p.total && p.done === p.total ? '<span class="done">✅</span>' : ""}`);
+    b.onclick = () => go(`#/${c.id}/${sid}`); tiles.appendChild(b);
+  });
+}
+function renderSection(app, s, tab, pi) {
+  const c = CHAPTERS.find(x => x.sections.includes(s.id));
+  setCrumb(s.title, c.title);
+  const pages = tab === "u" ? s.practice : s.learn;
+  pi = Math.max(0, Math.min(pages.length - 1, pi));
+  const pg = pages[pi], sp = secProgress(s.id);
+  const tabs = h("div", "tabs");
+  tabs.innerHTML = `<button class="learn ${tab !== "u" ? "on" : ""}" title="Lernen: Erklärungen, Animationen und Schaubilder zum Ausprobieren">📖 Lernen</button><button class="practice ${tab === "u" ? "on" : ""}" title="Üben: Aufgaben mit sofortiger Rückmeldung und XP">✏️ Üben <span id="tabCnt">${sp.done}/${sp.total}</span></button>`;
+  tabs.children[0].onclick = () => go(`#/${c.id}/${s.id}/l/0`); tabs.children[1].onclick = () => go(`#/${c.id}/${s.id}/u/0`);
+  app.appendChild(tabs);
+  if (!TIP_SEEN.has(s.id)) {
+    TIP_SEEN.add(s.id);
+    tabs.classList.add("pulse");
+    const tip = h("div", "tabtip", `<button class="x" aria-label="schließen">✕</button><div class="tt2"><span class="c-b">📖 <b>Lernen</b></span>: Hier lernst du: Erklärungen, Animationen und Schaubilder zum Verschieben.</div><div class="tt2"><span class="c-g">✏️ <b>Üben</b></span>: Hier übst du: Aufgaben mit sofortiger Rückmeldung, XP und Abzeichen.</div>`);
+    $(".x", tip).onclick = () => { tip.remove(); tabs.classList.remove("pulse"); };
+    app.appendChild(tip);
+    setTimeout(() => tabs.classList.remove("pulse"), 4200);
+  }
+  if (pages.length > 1) {
+    const sn = h("div", "subnav");
+    pages.forEach((p, k) => {
+      const ts = flatTasks(p.tasks), dn = ts.filter(t => S.solved[t.id]).length;
+      const b = h("button", k === pi ? "on" : "", (k + 1) + " " + p.t + (ts.length ? (dn === ts.length ? " ✅" : ` <small>${dn}/${ts.length}</small>`) : ""));
+      b.onclick = () => go(`#/${c.id}/${s.id}/${tab}/${k}`); sn.appendChild(b);
+    });
+    app.appendChild(sn);
+    setTimeout(() => { const on = $(".subnav .on"); on && on.scrollIntoView({ inline: "center", block: "nearest" }); }, 30);
+  }
+  const box = h("div");
+  box.innerHTML = `<h2>${pg.t}</h2>` + (pg.guide ? `<div class="card anl"><div class="ttl">🧭 So gehst du vor</div>${T(pg.guide)}</div>` : "") + T(typeof pg.html === "function" ? pg.html() : (pg.html || ""));
+  app.appendChild(box);
+  if (pg.init) pg.init(box);
+  if (pg.tasks && pg.tasks.length) { const tb = h("div"); box.appendChild(tb); renderTasks(tb, pg.tasks); }
+  // Weiter/Zurück
+  const nb = h("div", "navbtns");
+  const prev = pi > 0 ? `#/${c.id}/${s.id}/${tab}/${pi - 1}` : (tab === "u" ? `#/${c.id}/${s.id}/l/${s.learn.length - 1}` : null);
+  const next = pi < pages.length - 1 ? `#/${c.id}/${s.id}/${tab}/${pi + 1}` : (tab !== "u" ? `#/${c.id}/${s.id}/u/0` : null);
+  const nextLabel = pi < pages.length - 1 ? "Weiter: " + pages[pi + 1].t + " →" : (tab !== "u" ? "✏️ Jetzt üben →" : "");
+  nb.innerHTML = (prev ? `<button class="btn">← Zurück</button>` : "<span></span>") + (next ? `<button class="btn p">${nextLabel}</button>` : `<button class="btn g">✅ Zur Abschnittsübersicht</button>`);
+  const bs = $$("button", nb);
+  if (prev) bs[0].onclick = () => go(prev);
+  bs[bs.length - 1].onclick = () => go(next || `#/${c.id}`);
+  app.appendChild(nb);
+  refreshProgressBits = () => { const p = secProgress(s.id); const tc = $("#tabCnt"); if (tc) tc.textContent = p.done + "/" + p.total; };
+}
+
+/* ---------- Aufgaben ---------- */
+function renderTasks(box, tasks) {
+  let n = 0;
+  tasks.forEach(t => {
+    if (t.parts) {
+      n++;
+      const wrap = h("div", "ctx", `<div class="ctxh">Aufgabe ${n}${t.title ? " · " + t.title : ""}</div>${T(t.ctx || "")}`);
+      box.appendChild(wrap);
+      if (t.init) t.init(wrap);
+      t.parts.forEach((p, k) => box.appendChild(renderTask(p, String.fromCharCode(97 + k) + ")")));
+    } else { n++; if (t.before) box.appendChild(h("div", "", T(t.before))); box.appendChild(renderTask(t, "Aufgabe " + n)); }
+  });
+}
+function renderTask(t, label) {
+  const d = h("div", "task"); d.dataset.id = t.id;
+  const solved = !!S.solved[t.id];
+  if (solved) d.classList.add("solved");
+  let q = t.q;
+  if (!q && t.src) q = (t.pre || "Bestimme die Ableitungsfunktion von") + ` <span class="m"><i>${t.fn || "f"}</i>(<i>${t.v || "x"}</i>)</span> = ${pp(t.src)}`;
+  d.innerHTML = `<div class="th"><b>${label}${t.title ? " · " + t.title : ""}</b><span class="xpb">${solved ? "✓ gelöst" : (t.xp ? "+" + t.xp : "+10") + " XP"}</span></div>` + (q ? `<div class="q">${T(q)}</div>` : "");
+  const body = h("div"); d.appendChild(body);
+  const st = { tries: 0, helped: false, revealed: false, done: false };
+  const fb = h("div", "fb");
+  const btns = h("div", "tbtns");
+  const reason = t.reason ? `<div class="reason">💭 <b>Warum?</b> ${T(t.reason)}</div>` : "";
+  const hintB = (t.hint || t.reason) ? h("button", "btn sm", "💡 Tipp") : null, solB = h("button", "btn sm", "👀 Lösung");
+  const hintBox = h("div", "hintbox", reason + (t.hint ? "💡 " + T(t.hint) : "")), solBox = h("div", "solbox", reason + T(solutionHTML(t)));
+  let chk = null;
+  const finish = (ok, msg) => {
+    if (ok) {
+      st.done = true;
+      const pts = onAnswer(t, true, { firstTry: st.tries === 0, helped: st.helped, revealed: st.revealed, el: d });
+      fb.className = "fb ok"; fb.innerHTML = "✔ " + PRAISE[Math.floor(Math.random() * PRAISE.length)] + (pts ? ` <span class="muted">+${pts} XP</span>` : "") + (msg ? "<br><span style='font-weight:500'>" + msg + "</span>" : "");
+      d.classList.add("solved"); $(".xpb", d).textContent = "✓ gelöst";
+      if (t.after) { solBox.classList.add("show"); }
+    } else {
+      st.tries++; onAnswer(t, false, {});
+      fb.className = "fb bad"; fb.innerHTML = "✘ " + (msg || "Noch nicht ganz. Versuch es nochmal!");
+      if (hintB && st.tries >= 1) { hintB.classList.add("o"); }
+      d.animate && d.animate([{ transform: "translateX(-5px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 300 });
+    }
+  };
+  const softMsg = m => { fb.className = "fb bad"; fb.innerHTML = m; };
+  const api = { d, body, st, finish, softMsg };
+  const kind = t.type || (t.src ? "term" : "num");
+  const R = RENDERERS[kind];
+  if (!R) { body.textContent = "?" + kind; return d; }
+  const checker = R(t, api);
+  if (checker) { chk = h("button", "btn p chk", "Prüfen"); chk.onclick = () => { const r = checker(); if (r === null || r === undefined) return; if (typeof r === "string") { softMsg(r); return; } finish(r.ok, r.msg); }; btns.appendChild(chk); }
+  if (hintB) { hintB.onclick = () => { st.helped = true; hintBox.classList.toggle("show"); }; btns.appendChild(hintB); }
+  solB.onclick = () => { st.revealed = true; st.helped = true; solBox.classList.toggle("show"); };
+  btns.appendChild(solB);
+  d.appendChild(fb); d.appendChild(btns); d.appendChild(hintBox); d.appendChild(solBox);
+  return d;
+}
+function solutionHTML(t) {
+  if (t.sol) return t.sol;
+  if (t.src && t.ans) return `<span class="m"><i>${t.fn || "f"}</i><span class=pr>′</span>(<i>${t.v || "x"}</i>)</span> = ${pp(t.ans)}`;
+  if (t.fields) return t.fields.map(f => `${f.l} <b>${typeof f.a === "string" ? pp(f.a) : fmt(f.a, 4)}</b> ${f.u || ""}`).join("<br>");
+  return "";
+}
+function termRow(label, cls = "tin") {
+  const row = h("div"), r = h("div", "ansrow");
+  r.innerHTML = `<span class="lab">${T(label)}</span>`;
+  const inp = h("input", cls + " kb"); inp.type = "text"; r.appendChild(inp);
+  const prev = h("div", "prev", '<span class="muted">Vorschau erscheint hier</span>');
+  row.appendChild(r); row.appendChild(prev); prepInput(inp);
+  inp.addEventListener("input", () => {
+    inp.classList.remove("ok", "bad");
+    if (!inp.value.trim()) { prev.innerHTML = '<span class="muted">Vorschau erscheint hier</span>'; return; }
+    try { prev.innerHTML = "= " + '<span class="m">' + P(parse(inp.value)) + "</span>"; } catch (e) { prev.innerHTML = '<span class="muted">⚠ ' + e.message + "</span>"; }
+  });
+  return { row, inp, prev };
+}
+function allowedVars(...strs) { const s = new Set(); strs.filter(Boolean).forEach(x => { try { varsOf(parse(x), s); } catch (e) {} }); return s; }
+function parseUser(inp, allowed) {
+  const v = inp.value.trim(); if (!v) return { err: "Bitte etwas eingeben." };
+  let ast; try { ast = parse(v); } catch (e) { return { err: "Eingabe nicht lesbar: " + e.message }; }
+  for (const x of varsOf(ast)) if (!allowed.has(x)) return { err: `Die Variable „${x}“ kommt hier nicht vor.` };
+  return { f: compileAST(ast) };
+}
+function numField(label, unit) {
+  const r = h("div", "ansrow"); r.innerHTML = `<span class="lab">${T(label)}</span>`;
+  const inp = h("input", "nin kb"); inp.type = "text"; r.appendChild(inp);
+  if (unit) r.appendChild(h("span", "", T(unit)));
+  prepInput(inp); inp.addEventListener("input", () => inp.classList.remove("ok", "bad"));
+  return { r, inp };
+}
+function tolFor(a, tol) { if (tol !== undefined) return tol; const A = Math.abs(a); return A >= 0.6 ? Math.max(0.0051, 0.002 * A) : Math.max(A * 0.035, 1e-9); }
+function readNum(inp) { const v = inp.value.trim(); if (!v) return { err: "Bitte alle Felder ausfüllen." }; try { const x = evalNum(v); if (!isFinite(x)) return { err: "Keine gültige Zahl." }; return { x }; } catch (e) { return { err: "„" + v + "“: " + e.message }; } }
+
+const RENDERERS = {
+  term(t, A) {
+    const { row, inp } = termRow(t.lab || `<span class="m"><i>${t.fn || "f"}</i><span class=pr>′</span>(<i>${t.v || "x"}</i>) =</span>`);
+    A.body.appendChild(row);
+    const ref = compileAST(parse(t.ans)), src = t.src ? compileAST(parse(t.src)) : null;
+    const allowed = allowedVars(t.ans, t.src); allowed.add(t.v || "x");
+    return () => {
+      const u = parseUser(inp, allowed); if (u.err) return u.err;
+      const ok = sameFn(u.f, ref, t.v || "x", t.dom);
+      inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok);
+      if (ok) return { ok };
+      if (src && sameFn(u.f, src, t.v || "x", t.dom)) return { ok: false, msg: "Das ist noch die Ausgangsfunktion – du musst noch ableiten." };
+      if (t.inner) { const inner = compileAST(parse(t.inner)); if (sameFn(E => u.f(E) * inner(E), ref, t.v || "x", t.dom)) return { ok: false, msg: "Fast! Es fehlt die <b>innere Ableitung</b> als Faktor (Kettenregel)." }; }
+      if (t.miss) for (const [expr, msg] of t.miss) { try { if (sameFn(u.f, compileAST(parse(expr)), t.v || "x", t.dom)) return { ok: false, msg }; } catch (e) {} }
+      return { ok: false };
+    };
+  },
+  num(t, A) {
+    const fs = t.fields.map(f => { const F = numField(f.l, f.u); A.body.appendChild(F.r); return [f, F.inp]; });
+    return () => {
+      let all = true;
+      for (const [f, inp] of fs) {
+        const r = readNum(inp); if (r.err) return r.err;
+        const ok = Math.abs(r.x - f.a) <= tolFor(f.a, f.tol) || (f.alt || []).some(a => Math.abs(r.x - a) <= tolFor(a, f.tol));
+        inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok); if (!ok) all = false;
+      }
+      return { ok: all, msg: all ? t.okmsg : t.badmsg };
+    };
+  },
+  nset(t, A) {
+    const rows = t.sets.map((_, i) => { const r = h("div", "ansrow"); r.innerHTML = `<span class="lab">${t.rowlab ? t.rowlab(i) : (i + 1) + ". Lösung:"}</span>`; const ins = t.cols.map(c => { const F = numField(c); F.r.style.margin = "0"; r.appendChild(F.r); return F.inp; }); A.body.appendChild(r); return ins; });
+    if (t.note) A.body.appendChild(h("div", "muted", T(t.note)));
+    return () => {
+      const vals = []; for (const ins of rows) { const v = []; for (const inp of ins) { const r = readNum(inp); if (r.err) return r.err; v.push(r.x); } vals.push(v); }
+      const used = new Set(); let all = true;
+      vals.forEach((v, i) => {
+        const j = t.sets.findIndex((s, k) => !used.has(k) && s.every((a, c) => Math.abs(v[c] - a) <= tolFor(a, t.tol)));
+        const ok = j >= 0; if (ok) used.add(j); else all = false;
+        rows[i].forEach(inp => { inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok); });
+      });
+      return { ok: all, msg: all ? t.okmsg : undefined };
+    };
+  },
+  mc(t, A) {
+    const box = h("div", "opts" + (t.cols === 2 ? " g2" : ""));
+    const order = t.keep ? t.o.map((_, i) => i) : seededShuffle(t.o.map((_, i) => i), hashStr(t.id));
+    order.forEach(i => {
+      const b = h("button", "opt", T(t.o[i]));
+      b.onclick = () => {
+        if (A.st.done) return;
+        if (i === t.a) { b.classList.add("right"); A.finish(true, t.why ? T(t.why) : ""); }
+        else { b.classList.add("wrong"); A.finish(false, t.wrong && t.wrong[i] ? T(t.wrong[i]) : undefined); }
+      };
+      box.appendChild(b);
+    });
+    A.body.appendChild(box);
+    return null;
+  },
+  mcg(t, A) {
+    const box = h("div", "opts g2"); const [x0, x1, y0, y1] = t.view || [-4, 4, -4, 4];
+    const order = seededShuffle(t.fns.map((_, i) => i), hashStr(t.id));
+    order.forEach((i, k) => {
+      const b = h("button", "opt"); const sv = svgEl(); b.appendChild(sv); b.appendChild(h("div", "", `<b>${String.fromCharCode(65 + k)}</b>`));
+      const ch = new Chart(sv, { W: 320, H: 240, xstep: t.xstep, ystep: t.ystep, xlabels: t.pi ? PI_LABELS : undefined }); ch.setDomain(x0, x1, y0, y1).begin();
+      ch.fn(fnOf(t.fns[i]), { stroke: t.col || COL.purple, "stroke-width": 3.5 });
+      if (t.ref) ch.fn(fnOf(t.ref), { stroke: COL.grey, "stroke-width": 2, "stroke-dasharray": "6 5" });
+      b.onclick = () => { if (A.st.done) return; if (i === t.a) { b.classList.add("right"); A.finish(true, t.why ? T(t.why) : ""); } else { b.classList.add("wrong"); A.finish(false, t.wrongmsg); } };
+      box.appendChild(b);
+    });
+    A.body.appendChild(box);
+    return null;
+  },
+  cls(t, A) {
+    const items = t.items.map(([lab, ans]) => {
+      const r = h("div", "cls-item"); r.innerHTML = `<div class="it">${T(lab)}</div>`;
+      const cb = h("div", "cb"); const sel = new Set();
+      t.cats.forEach((c, ci) => { const b = h("button", "chip", c); b.onclick = () => { if (t.single) { sel.clear(); $$(".chip", cb).forEach(x => x.classList.remove("sel")); } sel.has(ci) ? sel.delete(ci) : sel.add(ci); b.classList.toggle("sel", sel.has(ci)); $$(".chip", cb).forEach(x => x.classList.remove("right", "wrong")); }; cb.appendChild(b); });
+      r.appendChild(cb); A.body.appendChild(r);
+      return { sel, ans: new Set([].concat(ans)), cb };
+    });
+    if (t.note) A.body.appendChild(h("div", "muted", T(t.note)));
+    return () => {
+      let all = true;
+      items.forEach(it => { const ok = it.sel.size === it.ans.size && [...it.sel].every(x => it.ans.has(x)); if (!ok) all = false; $$(".chip", it.cb).forEach((c, ci) => { c.classList.remove("right", "wrong"); if (it.sel.has(ci)) c.classList.add(ok ? "right" : "wrong"); }); });
+      return { ok: all, msg: all ? "" : "Die rot markierten Zeilen stimmen noch nicht." };
+    };
+  },
+  match(t, A) {
+    const colors = ["#2563eb", "#ea580c", "#16a34a", "#7c3aed", "#db2777", "#0d9488", "#ca8a04", "#475569", "#dc2626", "#0891b2"];
+    const grid = h("div", "match"); const L = h("div"), Rr = h("div"); L.style.display = Rr.style.display = "grid"; L.style.gap = Rr.style.gap = ".45rem";
+    grid.appendChild(L); grid.appendChild(Rr);
+    const pairOf = {}; let selL = null;
+    const lefts = t.pairs.map(([l], i) => { const b = h("button", "mcard", T(l)); b.dataset.i = i; L.appendChild(b); return b; });
+    const rorder = seededShuffle(t.pairs.map((_, i) => i), hashStr(t.id) + 7);
+    const rights = []; rorder.forEach(i => { const b = h("button", "mcard", T(t.pairs[i][1])); b.dataset.i = i; Rr.appendChild(b); rights[i] = b; });
+    const paint = () => {
+      lefts.forEach((b, i) => { const tag = b.querySelector(".pairtag"); tag && tag.remove(); b.classList.toggle("sel", selL === i); b.classList.toggle("paired", pairOf[i] !== undefined); if (pairOf[i] !== undefined) b.insertAdjacentHTML("afterbegin", `<span class="pairtag" style="background:${colors[i % 10]}">${i + 1}</span>`); });
+      rights.forEach((b, j) => { const tag = b.querySelector(".pairtag"); tag && tag.remove(); const li = Object.keys(pairOf).find(k => pairOf[k] === j); b.classList.toggle("paired", li !== undefined); if (li !== undefined) b.insertAdjacentHTML("afterbegin", `<span class="pairtag" style="background:${colors[li % 10]}">${+li + 1}</span>`); });
+    };
+    lefts.forEach((b, i) => b.onclick = () => { if (A.st.done) return; selL = selL === i ? null : i; if (pairOf[i] !== undefined) { delete pairOf[i]; } paint(); });
+    rights.forEach((b, j) => b.onclick = () => { if (A.st.done) return; if (selL === null) { const li = Object.keys(pairOf).find(k => pairOf[k] === j); if (li !== undefined) { delete pairOf[li]; paint(); } return; } for (const k in pairOf) if (pairOf[k] === j) delete pairOf[k]; pairOf[selL] = j; selL = null; paint(); });
+    A.body.appendChild(h("div", "muted", "Tippe links eine Karte an und dann rechts die passende Karte."));
+    A.body.appendChild(grid);
+    return () => {
+      if (Object.keys(pairOf).length < t.pairs.length) return "Ordne erst alle Karten zu.";
+      let all = true;
+      lefts.forEach((b, i) => { const ok = pairOf[i] === i; b.classList.toggle("right", ok); rights[pairOf[i]].classList.toggle("right", ok); if (!ok) { all = false; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 450); delete pairOf[i]; } });
+      paint(); return { ok: all, msg: all ? "" : "Die falschen Paare wurden gelöst. Ordne sie neu zu." };
+    };
+  },
+  /* Bausteine für Ketten- und Produktregel: Zerlegung wird über die Verkettung/das Produkt geprüft */
+  build(t, A) {
+    const F = compileAST(parse(t.src)), Fd = numDeriv(F);
+    const chain = t.mode === "chain";
+    const spec = chain
+      ? [["u", "Innere Funktion <span class='m'><i>u</i>(<i>x</i>) =</span>", "x"], ["h", "Äußere Funktion <span class='m'><i>h</i>(<i>u</i>) =</span>", "u"], ["du", "Innere Ableitung <span class='m'><i>u</i><span class=pr>′</span>(<i>x</i>) =</span>", "x"], ["dh", "Äußere Ableitung <span class='m'><i>h</i><span class=pr>′</span>(<i>u</i>) =</span>", "u"], ["fp", "<span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) =</span>", "x"]]
+      : [["u", "<span class='m'><i>u</i>(<i>x</i>) =</span>", "x"], ["v", "<span class='m'><i>v</i>(<i>x</i>) =</span>", "x"], ["du", "<span class='m'><i>u</i><span class=pr>′</span>(<i>x</i>) =</span>", "x"], ["dv", "<span class='m'><i>v</i><span class=pr>′</span>(<i>x</i>) =</span>", "x"], ["fp", "<span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) =</span>", "x"]];
+    const ins = {};
+    const colr = { u: "#dbeafe", h: "#ffedd5", v: "#ffedd5", du: "#dbeafe", dh: "#ffedd5", dv: "#ffedd5", fp: "#dcfce7" };
+    spec.forEach(([k, lab]) => { const r = termRow(lab); r.row.style.background = colr[k]; r.row.style.borderRadius = "12px"; r.row.style.padding = ".15rem .5rem"; r.row.style.margin = ".35rem 0"; A.body.appendChild(r.row); ins[k] = r.inp; });
+    const allowed = new Set(["x", "u", "t"]);
+    const dom = t.dom || [-1.8, 1.9];
+    return () => {
+      const f = {}; for (const [k, , v] of spec) { const u = parseUser(ins[k], new Set([v, "t"])); if (u.err) return (spec.find(s => s[0] === k)[1].replace(/<[^>]+>/g, "")) + " " + u.err; f[k] = u.f; }
+      const mark = (k, ok) => { ins[k].classList.toggle("ok", ok); ins[k].classList.toggle("bad", !ok); return ok; };
+      let ok1, msg = "";
+      if (chain) {
+        const comp = E => f.h({ u: f.u(E), x: f.u(E), t: E.t });
+        ok1 = sameFnLoose(comp, F, "x", dom) && !sameFn(f.u, E => E.x, "x", dom) && !sameFn(f.h, E => E.u, "u", dom);
+        mark("u", ok1); mark("h", ok1);
+        if (!ok1) msg = "Die Zerlegung passt nicht: <span class='m'><i>h</i>(<i>u</i>(<i>x</i>))</span> muss wieder <span class='m'><i>f</i>(<i>x</i>)</span> ergeben. ";
+        const okdu = mark("du", sameFnLoose(f.du, numDeriv(f.u), "x", dom));
+        const okdh = mark("dh", sameFnLoose(f.dh, numDeriv(f.h, "u"), "u", [-1.5, 1.7]));
+        const okf = mark("fp", sameFnLoose(f.fp, Fd, "x", dom));
+        if (!okdu || !okdh) msg += "Prüfe die markierten Ableitungen. ";
+        if (!okf && ok1 && okdu && okdh) msg += "Setze zusammen: äußere Ableitung (mit <i>u</i>(<i>x</i>) eingesetzt) mal innere Ableitung.";
+        return { ok: ok1 && okdu && okdh && okf, msg: msg || undefined };
+      } else {
+        const prod = E => f.u(E) * f.v(E);
+        ok1 = sameFnLoose(prod, F, "x", dom);
+        mark("u", ok1); mark("v", ok1);
+        if (!ok1) msg = "<span class='m'><i>u</i>(<i>x</i>) · <i>v</i>(<i>x</i>)</span> muss wieder <span class='m'><i>f</i>(<i>x</i>)</span> ergeben. ";
+        const okdu = mark("du", sameFnLoose(f.du, numDeriv(f.u), "x", dom));
+        const okdv = mark("dv", sameFnLoose(f.dv, numDeriv(f.v), "x", dom));
+        const okf = mark("fp", sameFnLoose(f.fp, Fd, "x", dom));
+        if (!okdu || !okdv) msg += "Prüfe die markierten Ableitungen. ";
+        if (!okf && ok1 && okdu && okdv) msg += "Setze zusammen: <span class='m'><i>u</i><span class=pr>′</span>·<i>v</i> + <i>u</i>·<i>v</i><span class=pr>′</span></span>.";
+        return { ok: ok1 && okdu && okdv && okf, msg: msg || undefined };
+      }
+    };
+  },
+  /* Skizze selbst zeichnen und mit dem echten Schaubild vergleichen */
+  draw(t, A) {
+    const wrap = h("div", "drawwrap"); const sv = svgEl(); wrap.appendChild(sv);
+    const cv = document.createElement("canvas"); wrap.appendChild(cv); A.body.appendChild(wrap);
+    const [x0, x1, y0, y1] = t.view; const ch = new Chart(sv, { W: 640, H: 460 }); ch.setDomain(x0, x1, y0, y1).begin();
+    (t.marks || []).forEach(([x, y]) => ch.dot(x, y, COL.ink, 4));
+    const ctx = cv.getContext("2d"); let drawing = false, strokes = 0;
+    const sizeCv = () => { const r = wrap.getBoundingClientRect(); const dpr = devicePixelRatio || 1; if (!r.width) return; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#ea580c"; };
+    setTimeout(sizeCv, 50);
+    const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener("pointerdown", e => { if (!cv.width) sizeCv(); drawing = true; strokes++; try { cv.setPointerCapture(e.pointerId); } catch (_) {} const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if (!drawing) return; const [x, y] = pos(e); ctx.lineTo(x, y); ctx.stroke(); });
+    const up = () => drawing = false; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    const bar = h("div", "tbtns");
+    const clr = h("button", "btn sm", "🧽 Löschen"), show = h("button", "btn sm p", "👁 Schaubild einblenden");
+    bar.appendChild(clr); bar.appendChild(show); A.body.appendChild(bar);
+    const rate = h("div", "tbtns"); rate.style.display = "none";
+    rate.innerHTML = `<span class="muted" style="width:100%">Vergleiche ehrlich: Stimmen Nullstellen, Art (Schnitt/Berühren) und globaler Verlauf?</span>`;
+    const good = h("button", "btn sm g", "✓ Passt (Nullstellen + Verlauf)"), bad = h("button", "btn sm", "✗ Nochmal versuchen");
+    rate.appendChild(good); rate.appendChild(bad); A.body.appendChild(rate);
+    let shown = null;
+    clr.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); strokes = 0; };
+    show.onclick = () => {
+      if (!strokes) { A.softMsg("Zeichne zuerst deine Skizze mit dem Finger oder Stift."); return; }
+      if (!shown) shown = ch.fn(fnOf(t.f), { stroke: COL.blue, "stroke-width": 3.5, opacity: .85 }); rate.style.display = "flex";
+    };
+    good.onclick = () => { if (!A.st.done) A.finish(true, "Gut skizziert!"); };
+    bad.onclick = () => { if (shown) { shown.remove(); shown = null; } ctx.clearRect(0, 0, cv.width, cv.height); strokes = 0; rate.style.display = "none"; };
+    t.xp = t.xp || 8;
+    return null;
+  }
+};
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Wiederverwendbare interaktive Bausteine
+   ===================================================================== */
+let onStageWatched = () => {};
+const Xi = "<i>x</i>";
+const SUP = s => `<sup>${s}</sup>`;
+const FR = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+function stageIn(host, sel, frames, opts) { const box = $(sel, host); if (box) Stage(box, frames, opts); }
+
+/* Tangenten-Labor: Schaubild + verschiebbarer Punkt + Tangente (+ optional Ableitungsschaubild mit Spur) */
+function tangentLab(host, cfg) {
+  const wrap = h("div", "card");
+  host.appendChild(wrap);
+  let fi = 0;
+  const fns = cfg.fns;
+  if (fns.length > 1) {
+    const chips = h("div", "row"); chips.style.marginBottom = ".4rem";
+    fns.forEach((F, i) => { const b = h("button", "chip" + (i === 0 ? " sel" : ""), T(F.name)); b.onclick = () => { fi = i; $$(".chip", chips).forEach((c, k) => c.classList.toggle("sel", k === i)); trace.clear(); x0 = F.x0 ?? 0; draw(); }; chips.appendChild(b); });
+    wrap.appendChild(chips);
+  }
+  if (cfg.title) wrap.insertAdjacentHTML("afterbegin", `<h3>${T(cfg.title)}</h3>`);
+  const top = svgEl(); wrap.appendChild(top);
+  const leg = h("div", "legend", `<span style="color:${COL.blue}">${cfg.fname || "Schaubild von <i>f</i>"}</span><span style="color:${COL.green}">Tangente</span>` + (cfg.legendExtra || ""));
+  wrap.appendChild(leg);
+  const sl = h("div", "slider"); sl.innerHTML = `<label><i>x</i>₀</label><input type="range"><output></output>`; wrap.appendChild(sl);
+  const rng = $("input", sl), out = $("output", sl);
+  const ctl = h("div", "ctrl"); const play = h("button", "btn sm p", "▶ Punkt wandern lassen"); ctl.appendChild(play); wrap.appendChild(ctl);
+  const ro = h("div", "readout"); wrap.appendChild(ro);
+  let bottom = null, showFull = false, bch = null;
+  const trace = new Set();
+  if (cfg.deriv) {
+    wrap.appendChild(h("h3", "", cfg.dtitle || "Schaubild der Ableitung <i>f</i><span class=pr>′</span> (Spur der Steigungen)"));
+    bottom = svgEl(); wrap.appendChild(bottom);
+    const c2 = h("div", "ctrl"); const tg = h("button", "btn sm", "f′ ganz zeigen"), clr = h("button", "btn sm", "Spur löschen");
+    tg.onclick = () => { showFull = !showFull; tg.classList.toggle("p", showFull); draw(); };
+    clr.onclick = () => { trace.clear(); draw(); };
+    c2.appendChild(tg); c2.appendChild(clr); wrap.appendChild(c2);
+  }
+  const chart = new Chart(top, { H: cfg.H || 400, xstep: cfg.xstep, ystep: cfg.ystep, xlabels: cfg.pi ? PI_LABELS : undefined });
+  if (bottom) bch = new Chart(bottom, { H: cfg.dH || 300, xstep: cfg.xstep, ystep: cfg.dystep, xlabels: cfg.pi ? PI_LABELS : undefined });
+  let x0 = fns[0].x0 ?? 0;
+  const step = cfg.step || 0.05;
+  /* Besondere Stellen (z. B. waagrechte Tangente oder parallele Tangente) sind immer exakt erreichbar */
+  const specCache = {};
+  function specials(F) {
+    if (specCache[F.f]) return specCache[F.f];
+    const fp = fnOf(F.fp), tgt = cfg.target ? cfg.target(F) : 0, [a, b] = F.range || [F.view[0], F.view[1]], out = [];
+    const g = x => fp(x) - tgt; const N = 2000; let xp = a, gp = g(a);
+    for (let i = 1; i <= N; i++) { const x = a + (b - a) * i / N, gx = g(x); if (isFinite(gx) && isFinite(gp) && (gx === 0 || gp * gx < 0)) { let lo = xp, hi = x; for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (g(lo) * g(mid) <= 0) hi = mid; else lo = mid; } out.push((lo + hi) / 2); } xp = x; gp = gx; }
+    return (specCache[F.f] = out);
+  }
+  function snap(x) {
+    const F = fns[fi], [a, b] = F.range || [F.view[0], F.view[1]];
+    let best = Math.round(x / step) * step;
+    for (const s of specials(F)) if (Math.abs(s - x) <= Math.abs(best - x) || Math.abs(s - x) < step * 0.35) best = s;
+    return Math.max(a, Math.min(b, best));
+  }
+  function setRange() { const F = fns[fi]; const [a, b] = F.range || [F.view[0], F.view[1]]; rng.min = a; rng.max = b; rng.step = "any"; }
+  function draw() {
+    const F = fns[fi]; setRange();
+    const f = fnOf(F.f), fp = fnOf(F.fp);
+    const [a, b] = F.range || [F.view[0], F.view[1]]; x0 = Math.max(a, Math.min(b, x0)); rng.value = x0;
+    out.textContent = cfg.pi ? fmt(x0, 2) : fmt(x0, 2);
+    const y0 = f(x0), m = fp(x0);
+    chart.setDomain(...F.view).begin();
+    if (cfg.under) cfg.under(chart, F, x0, y0, m);
+    chart.fn(f);
+    const flat = !cfg.noFlat && Math.abs(m) < (cfg.flatTol || 1e-6);
+    const tcol = cfg.tcolor ? cfg.tcolor(m, F) : (flat ? COL.red : COL.green);
+    chart.infLine(x0, y0, m, { stroke: tcol, "stroke-width": cfg.tcolor && tcol === COL.green ? 4.5 : 2.8 });
+    if (cfg.triangle !== false) { const d = cfg.dx || 1; chart.triangle(x0, y0, x0 + d, y0 + m * d, COL.green, "rgba(22,163,74,.13)", d === 1 ? "1" : fmt(d, 2), "m = " + fmt(m, 2)); }
+    if (cfg.extra) cfg.extra(chart, F, x0, y0, m);
+    chart.dot(x0, y0, cfg.tcolor ? tcol : (flat ? COL.red : COL.green), 8);
+    chart.label(x0, y0, "P", { fill: cfg.tcolor ? tcol : (flat ? COL.red : COL.green) }, -22, -10);
+    if (bch) {
+      trace.add(Math.round(x0 / step));
+      bch.setDomain(F.view[0], F.view[1], ...(F.dview || [-4, 4])).begin();
+      if (showFull) bch.fn(fp, { stroke: COL.purple, "stroke-width": 3, opacity: .55 });
+      [...trace].forEach(k => { const t = k * step, v = fp(t); if (bch.inside(t, v)) el("circle", { cx: bch.sx(t), cy: bch.sy(v), r: 3.4, fill: COL.purple, opacity: .7 }, bch.g); });
+      bch.line(x0, 0, x0, m, { stroke: COL.purple, "stroke-width": 1.6, "stroke-dasharray": "5 4" });
+      bch.dot(x0, m, flat ? COL.red : COL.purple, 7.5);
+      if (flat) bch.label(x0, 0, "Nullstelle von f′", { fill: COL.red, "text-anchor": "middle", "font-size": 14 }, 0, -14);
+    }
+    ro.innerHTML = cfg.readout ? T(cfg.readout(x0, y0, m, F)) :
+      `P(${fmt(x0, 2)} | ${fmt(y0, 2)}) · Tangentensteigung <b class="c-g">m = f′(${fmt(x0, 2)}) = ${fmt(m, 3)}</b><br>` +
+      (flat ? '<b class="c-r">Waagrechte Tangente: f′(x₀) = 0</b>' : m > 0 ? "Das Schaubild <b>steigt</b> hier (f′ > 0)." : "Das Schaubild <b>fällt</b> hier (f′ < 0).");
+  }
+  rng.oninput = () => { x0 = snap(+rng.value); draw(); };
+  chart.enableDrag(x => { x0 = snap(x); draw(); });
+  let playing = false;
+  play.onclick = () => {
+    if (playing) return; playing = true; const F = fns[fi]; const [a, b] = F.range || [F.view[0], F.view[1]]; const t0 = performance.now(), D = cfg.playMs || 7000;
+    const st = now => { const k = Math.min(1, (now - t0) / D); x0 = snap(a + (b - a) * k); draw(); if (k < 1) requestAnimationFrame(st); else playing = false; };
+    requestAnimationFrame(st);
+  };
+  draw();
+  return { redraw: draw, set: v => { x0 = v; draw(); } };
+}
+
+/* Sinus-Kreislauf beim Ableiten */
+function trigCycle(host) {
+  const box = h("div", "card"); host.appendChild(box);
+  box.innerHTML = `<h3>Der Ableitungs-Kreislauf</h3><div class="muted">Tippe auf „Ableiten“: Bei jedem Schritt wird einmal abgeleitet.</div>`;
+  const sv = svgEl(); sv.setAttribute("viewBox", "0 0 400 300"); sv.style.width = "100%"; sv.style.maxWidth = "420px"; sv.style.display = "block"; sv.style.margin = "0 auto"; box.appendChild(sv);
+  const names = ["sin(x)", "cos(x)", "−sin(x)", "−cos(x)"], pos = [[200, 50], [340, 150], [200, 250], [60, 150]], cols = [COL.blue, COL.green, COL.orange, COL.purple];
+  const defs = el("defs", {}, sv), mk = el("marker", { id: "trA", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto" }, defs); el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#64748b" }, mk);
+  for (let i = 0; i < 4; i++) {
+    const [x1, y1] = pos[i], [x2, y2] = pos[(i + 1) % 4];
+    const mx = (x1 + x2) / 2 + (i === 0 ? 40 : i === 1 ? 40 : i === 2 ? -40 : -40) * (i % 2 ? 1 : 1) * ((i === 0 || i === 3) ? 1 : 1), my = (y1 + y2) / 2 + (i < 2 ? -30 : 30) * (i === 0 || i === 2 ? 1 : -1);
+    el("path", { d: `M${x1 + (x2 - x1) * .3},${y1 + (y2 - y1) * .3} Q${(x1 + x2) / 2 + (i === 0 || i === 1 ? 30 : -30)},${(y1 + y2) / 2 + (i === 0 || i === 3 ? -30 : 30)} ${x1 + (x2 - x1) * .7},${y1 + (y2 - y1) * .7}`, fill: "none", stroke: "#94a3b8", "stroke-width": 3, "marker-end": "url(#trA)" }, sv);
+    el("text", { x: (x1 + x2) / 2 + (i === 0 || i === 1 ? 38 : -38), y: (y1 + y2) / 2 + (i === 0 || i === 3 ? -30 : 38), "text-anchor": "middle", "font-size": 15, fill: "#64748b", "font-style": "italic" }, sv).textContent = "′";
+  }
+  const nodes = pos.map(([x, y], i) => { const g = el("g", {}, sv); el("rect", { x: x - 58, y: y - 24, width: 116, height: 48, rx: 14, fill: "#fff", stroke: cols[i], "stroke-width": 3 }, g); el("text", { x, y: y + 7, "text-anchor": "middle", "font-size": 21, "font-family": "Cambria Math,Times New Roman,serif", fill: cols[i], "font-weight": 700 }, g).textContent = names[i]; return g; });
+  const ctl = h("div", "ctrl"); const bt = h("button", "btn p", "Ableiten ▶"); const info = h("span", "", ""); ctl.appendChild(bt); ctl.appendChild(info); box.appendChild(ctl);
+  let k = 0;
+  const show = () => { nodes.forEach((n, i) => { n.firstChild.setAttribute("fill", i === k % 4 ? cols[i] : "#fff"); n.lastChild.setAttribute("fill", i === k % 4 ? "#fff" : cols[i]); }); const L = ["f(x)", "f′(x)", "f″(x)", "f‴(x)", "f⁗(x)"]; info.innerHTML = `<b>${k < 5 ? L[k] : "f<sup>(" + k + ")</sup>(x)"} = ${names[k % 4]}</b>` + (k > 0 && k % 4 === 0 ? " – wieder am Anfang! 🎉" : ""); };
+  bt.onclick = () => { k++; show(); const n = nodes[k % 4]; n.animate && n.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 450, transformOrigin: "center", transformBox: "fill-box" }); };
+  show();
+}
+
+/* Produktform-Baukasten: Nullstellen, Vielfachheit, Leitkoeffizient */
+function productBuilder(host) {
+  const box = h("div", "card"); host.appendChild(box);
+  box.innerHTML = `<h3>🧪 Baukasten: Schaubild aus der Produktform</h3>
+   <div class="formula" id="pbF"></div><div id="pbSv"></div>
+   <div class="slider"><label><i>a</i></label><input type="range" min="-2" max="2" step="0.25" value="0.5" data-p="a"><output></output></div>
+   <div class="slider"><label><i>x</i>₁</label><input type="range" min="-3" max="3" step="0.5" value="-2" data-p="r1"><output></output></div>
+   <div class="row" style="margin-left:2.8rem"><span class="muted">Vielfachheit</span><button class="chip" data-m="m1" data-v="1">einfach</button><button class="chip" data-m="m1" data-v="2">doppelt</button></div>
+   <div class="slider"><label><i>x</i>₂</label><input type="range" min="-3" max="3" step="0.5" value="1" data-p="r2"><output></output></div>
+   <div class="row" style="margin-left:2.8rem"><span class="muted">Vielfachheit</span><button class="chip" data-m="m2" data-v="1">einfach</button><button class="chip" data-m="m2" data-v="2">doppelt</button></div>
+   <div class="row" style="margin:.5rem 0"><label class="row"><input type="checkbox" id="pb3" style="width:20px;height:20px"> dritte Nullstelle</label></div>
+   <div id="pb3box" style="display:none"><div class="slider"><label><i>x</i>₃</label><input type="range" min="-3" max="3" step="0.5" value="2.5" data-p="r3"><output></output></div></div>
+   <div class="readout" id="pbRo"></div>`;
+  const P0 = { a: 0.5, r1: -2, r2: 1, r3: 2.5, m1: 1, m2: 2, three: false };
+  const sv = svgEl(); $("#pbSv", box).appendChild(sv); const ch = new Chart(sv, { H: 380 });
+  const fac = (r, m) => { const inner = r === 0 ? "x" : r > 0 ? `x-${r}` : `x+${-r}`; const base = r === 0 ? "x" : `(${inner})`; return m === 1 ? base : base + "^" + m; };
+  function draw() {
+    const roots = [[P0.r1, P0.m1], [P0.r2, P0.m2]]; if (P0.three) roots.push([P0.r3, 1]);
+    const f = x => roots.reduce((p, [r, m]) => p * Math.pow(x - r, m), P0.a);
+    const deg = roots.reduce((s, [, m]) => s + m, 0);
+    const str = (P0.a === 1 ? "" : P0.a === -1 ? "-" : fmt(P0.a, 2).replace(",", ".").replace("−", "-") + "*") + roots.map(([r, m]) => fac(r, m)).join("*");
+    $("#pbF", box).innerHTML = '<span class="m"><i>f</i>(<i>x</i>) = </span>' + pp(str);
+    let ymax = 1; for (let x = -4; x <= 4; x += .05) ymax = Math.max(ymax, Math.min(40, Math.abs(f(x)))); const Y = Math.min(8, Math.max(3, Math.ceil(ymax * 0.6)));
+    ch.setDomain(-4.5, 4.5, -Y, Y).begin();
+    ch.fn(f, { stroke: P0.a === 0 ? COL.grey : COL.blue });
+    roots.forEach(([r, m]) => { ch.dot(r, 0, m === 2 ? COL.orange : COL.red, 7.5); ch.label(r, 0, m === 2 ? "berührt" : "schneidet", { fill: m === 2 ? COL.orange : COL.red, "text-anchor": "middle", "font-size": 13 }, 0, f(r + 0.3) > 0 ? 24 : -14); });
+    const lead = P0.a > 0, even = deg % 2 === 0;
+    const from = (even ? lead : !lead) ? "oben" : "unten", to = lead ? "oben" : "unten";
+    $("#pbRo", box).innerHTML = `Grad: <b>${deg}</b> (Summe der Exponenten) · Leitkoeffizient <i>a</i> = <b>${fmt(P0.a, 2)}</b>${P0.a === 0 ? " – dann ist f(x) = 0!" : ""}<br>
+      Globaler Verlauf: <b>von links ${from} nach rechts ${to}</b><br>` +
+      roots.map(([r, m]) => `<i>x</i> = ${fmt(r, 1)}: <b class="${m === 2 ? "c-o" : "c-r"}">${m === 2 ? "doppelte Nullstelle → Berühren (Extrempunkt, waagrechte Tangente)" : "einfache Nullstelle → Schneiden mit Vorzeichenwechsel"}</b>`).join("<br>") +
+      `<br>Schnitt mit der y-Achse: <i>f</i>(0) = <b>${fmt(f(0), 3)}</b>`;
+    $$("input[type=range]", box).forEach(r => { r.nextElementSibling.textContent = fmt(+r.value, 2); });
+    $$("[data-m]", box).forEach(c => c.classList.toggle("sel", P0[c.dataset.m] === +c.dataset.v));
+  }
+  $$("input[type=range]", box).forEach(r => r.oninput = () => { P0[r.dataset.p] = +r.value; draw(); });
+  $$("[data-m]", box).forEach(c => c.onclick = () => { P0[c.dataset.m] = +c.dataset.v; draw(); });
+  $("#pb3", box).onchange = e => { P0.three = e.target.checked; $("#pb3box", box).style.display = P0.three ? "" : "none"; draw(); };
+  draw();
+}
+
+/* einfacher Plot (statisch) */
+function staticPlot(host, view, curves, opts = {}) {
+  const sv = svgEl(); host.appendChild(sv);
+  const ch = new Chart(sv, Object.assign({ H: 360 }, opts)); ch.setDomain(...view).begin();
+  curves.forEach(c => c.line ? ch.infLine(c.line[0], c.line[1], c.line[2], Object.assign({ stroke: COL.orange, "stroke-width": 2.6 }, c.attrs)) : ch.fn(fnOf(c.f), c.attrs || {}));
+  (opts.dots || []).forEach(([x, y, col, lab, dx, dy]) => { ch.dot(x, y, col || COL.ink); if (lab) ch.label(x, y, lab, { fill: col || COL.ink }, dx ?? 8, dy ?? -10); });
+  return ch;
+}
+</script>
+<script>
+"use strict";
+const OVL = s => `√<span style="border-top:2px solid currentColor;padding:0 .08em">${s}</span>`;
+const LF = K("lhs", "<i>f</i>(<i>x</i>) =&nbsp;"), LD = K("lhs", "<i>f</i><span class=pr>′</span>(<i>x</i>) =&nbsp;", "cg");
+const SECTIONS = {};
+const CHAPTERS = [];
+/* Fortschritt eines Abschnitts – auch für Abschnitte der anderen App (über gemeinsamen Speicher) */
+function progFor(sid) {
+  if (SECTIONS[sid]) return secProgress(sid);
+  const done = Object.keys(S.solved).filter(k => k.startsWith(sid + "-")).length;
+  return { done, total: (S.totals && S.totals[sid]) || 0 };
+}
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   KAPITEL A: Ableitungsregeln
+   ===================================================================== */
+
+CHAPTERS.push({
+  id: "A", title: "Ableitungsregeln", icon: "🧮", bg: "#dbeafe",
+  desc: "Potenzregel, e-Funktion, Sinus & Kosinus, Kettenregel und Produktregel",
+  guide: `<ol><li>Arbeite die Abschnitte <b>von oben nach unten</b> durch: Für die Abschnitte zur Kettenregel und Produktregel brauchst du Wissen über die Ableitung von e<sup><i>x</i></sup> und sin/cos.</li>
+  <li><b>Ausführliche</b> Abschnitte haben mehrere Lern- und Übungsseiten, <b>kurze</b> nur eine.</li>
+  <li>Schau dir in jedem Abschnitt zuerst die <b>Animation</b> an (▶ Abspielen oder mit ▶ Schritt für Schritt).</li>
+  <li>Danach im Reiter <b>✏️ Üben</b>: Term mit der Mathe-Tastatur eingeben → Vorschau prüfen → „Prüfen“.</li></ol>
+  <div class="muted">Eingabetipps: <code>x^3</code> → {{x^3}}, <code>e^(2x)</code> → {{e^(2x)}}, <code>1/x^2</code> → {{1/x^2}}, <code>√(x)</code> → {{sqrt(x)}}, <code>sin(3x)</code> → {{sin(3x)}}. Ein „·“ zwischen Zahl und <i>x</i> brauchst du nicht.</div>`,
+  sections: ["potenz", "efkt", "trig", "kette", "produkt"]
+});
+
+/* ---------------- A1 Potenzfunktionen ---------------- */
+SECTIONS.potenz = {
+  id: "potenz", title: "Ableitung von Potenzfunktionen", short: "Potenz-Profi", icon: "📐", bg: "#dbeafe", size: "ausführlich",
+  desc: "Potenz-, Faktor- und Summenregel, Brüche und Wurzeln umschreiben, Parameter, grafisches Ableiten",
+  learn: [
+    {
+      t: "Potenzregel",
+      guide: `<ol><li>Spiele die Animation ab und beobachte den <span class="c-p">Exponenten</span>.</li><li>Lies den Merkkasten und präge dir die zwei Schritte ein.</li></ol>`,
+      html: `<div class="card">Aus der Eingangsklasse kennst du schon drei Ableitungsregeln für Polynomfunktionen. Die wichtigste ist die <b>Potenzregel</b>.</div>
+        <div id="st1"></div>
+        <div class="card merke"><div class="ttl">✅ Merke: Potenzregel</div>
+          <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = <i>x</i><sup><i>n</i></sup> &nbsp;⟹&nbsp; <i>f</i><span class=pr>′</span>(<i>x</i>) = <i>n</i>·<i>x</i><sup><i>n</i>−1</sup></span></div>
+          <ol><li>Der Exponent wird als <b>Faktor nach vorne</b> geschrieben.</li><li>Der Exponent wird um <b>1 verringert</b>.</li></ol>
+          Beispiele: {{x^3}} → {{3x^2}} &nbsp;·&nbsp; {{x^2}} → {{2x}} &nbsp;·&nbsp; {{x}} = {{x^1}} → {{1x^0}} = 1</div>`,
+      init(b) {
+        stageIn(b, "#st1", [
+          { h: `<span>${LF}${K("x", Xi)}<sup>${K("n", "5", "cp")}</sup></span>`, c: "Gegeben ist <b>f(x) = x⁵</b>. Achte auf den Exponenten <b>5</b>." },
+          { nokeep: true, h: `<span>${LD}${K("n", "5", "hp")}${K("dot", "·")}${K("x", Xi)}<sup>${K("n2", "5", "cp", "n")}</sup></span>`, c: "<b>Schritt 1:</b> Der Exponent wandert als Faktor nach vorne." },
+          { h: `<span>${LD}${K("n", "5", "cp")}${K("dot", "·")}${K("x", Xi)}<sup>${K("n2", "5", "cp")}${K("m1", "−1", "hk")}</sup></span>`, c: "<b>Schritt 2:</b> Der Exponent wird um 1 kleiner." },
+          { h: `<span>${LD}${K("n", "5", "cp")}${K("x", Xi)}<sup>${K("n3", "4", "hg", "n2")}</sup></span>`, c: "Ergebnis: <b>f′(x) = 5x⁴</b>" },
+          { h: `<span>${K("lhs", "<i>f</i>(<i>x</i>) =&nbsp;")}${K("x", Xi)}<sup>${K("n", "<i>n</i>", "cp")}</sup>${K("ar", "&nbsp;⟹&nbsp;")}${K("l2", "<i>f</i><span class=pr>′</span>(<i>x</i>) =&nbsp;", "cg")}${K("nn", "<i>n</i>", "hp", "n")}·${K("x2", Xi)}<sup>${K("nm", "<i>n</i>−1", "cg")}</sup></span>`, c: "<b>Allgemein:</b> die Potenzregel" }
+        ]);
+      }
+    },
+    {
+      t: "Faktor- & Summenregel",
+      guide: `<ol><li>Spiele die Animation ab: Jeder Summand bekommt eine eigene Farbe.</li><li>Beobachte, was mit dem <b>Faktor</b> und mit der <b>Konstante</b> passiert.</li></ol>`,
+      html: `<div id="st2"></div>
+        <div class="card merke"><div class="ttl">✅ Merke</div>
+        <div class="scroll"><table class="t"><tr><th>Regel</th><th>Ausgangsfunktion</th><th>Ableitung</th></tr>
+        <tr><td><b>Faktorregel</b></td><td><span class="m"><i>f</i>(<i>x</i>) = <i>c</i>·<i>x</i><sup><i>n</i></sup></span></td><td><span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>) = <i>c</i>·<i>n</i>·<i>x</i><sup><i>n</i>−1</sup></span></td></tr>
+        <tr><td></td><td>{{3x^5}}</td><td>{{3*5x^4}} = {{15x^4}}</td></tr>
+        <tr><td><b>Summenregel</b></td><td><span class="m"><i>f</i>(<i>x</i>) = <i>g</i>(<i>x</i>) + <i>h</i>(<i>x</i>)</span></td><td><span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>) = <i>g</i><span class=pr>′</span>(<i>x</i>) + <i>h</i><span class=pr>′</span>(<i>x</i>)</span></td></tr>
+        <tr><td></td><td>{{x^5-2x^7}}</td><td>{{5x^4-14x^6}}</td></tr>
+        <tr><td><b>Konstante</b></td><td><span class="m"><i>f</i>(<i>x</i>) = <i>c</i></span></td><td><span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>) = 0</span></td></tr>
+        <tr><td><b>Lineares Glied</b></td><td>{{7x}}</td><td>7</td></tr></table></div>
+        <p style="margin:.5rem 0 0">Warum ist die Ableitung einer Konstanten 0? Das Schaubild von <span class="m"><i>f</i>(<i>x</i>) = 4</span> ist eine <b>waagrechte Gerade</b>, sie hat überall die Steigung 0.</p></div>`,
+      init(b) {
+        const base = (c1, c2, c3) => `${K("c1", "3", c1)}${K("x1", Xi, c1)}<sup>${K("e1", "5", c1)}</sup>${K("o1", "&nbsp;−&nbsp;")}${K("c2", "2", c2)}${K("x2", Xi, c2)}<sup>${K("e2", "7", c2)}</sup>${K("o2", "&nbsp;+&nbsp;")}${K("c3", "4", c3)}`;
+        stageIn(b, "#st2", [
+          { h: `<span>${LF}${base("", "", "")}</span>`, c: "Gegeben: <b>f(x) = 3x⁵ − 2x⁷ + 4</b>" },
+          { nokeep: true, h: `<span>${LF}${base("cb", "co", "cg")}</span>`, c: "<b>Summenregel:</b> Jeder Summand wird <b>einzeln</b> abgeleitet." },
+          { h: `<span>${LD}${K("c1", "3", "cb")}·${K("e1", "5", "hp")}${K("x1", Xi, "cb")}<sup>${K("f1", "4", "cb", "e1")}</sup>${K("o1", "&nbsp;−&nbsp;")}${K("c2", "2", "co")}·${K("e2", "7", "hp")}${K("x2", Xi, "co")}<sup>${K("f2", "6", "co", "e2")}</sup>${K("o2", "&nbsp;+&nbsp;")}${K("c3", "0", "hk")}</span>`, c: "<b>Faktorregel:</b> Die Faktoren 3 und 2 bleiben stehen. Die <b>Konstante 4</b> wird zu <b>0</b>." },
+          { h: `<span>${LD}${K("p1", "15", "hg", "c1")}${K("x1", Xi, "cb")}<sup>${K("f1", "4", "cb")}</sup>${K("o1", "&nbsp;−&nbsp;")}${K("p2", "14", "hg", "c2")}${K("x2", Xi, "co")}<sup>${K("f2", "6", "co")}</sup></span>`, c: "Ausmultiplizieren: 3·5 = 15 und 2·7 = 14. <b>f′(x) = 15x⁴ − 14x⁶</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Brüche & Wurzeln",
+      guide: `<ol><li>Lerne die Tabelle zum <b>Umschreiben</b> (Potenzgesetze).</li><li>Spiele beide Animationen ab: erst umschreiben, dann ableiten, dann zurückschreiben.</li></ol>`,
+      html: `<div class="card hinweis"><div class="ttl">⚠️ Erst umschreiben, dann ableiten!</div>
+        Brüche mit <i>x</i> im Nenner und Wurzeln musst du zuerst als <b>Potenz</b> schreiben. Erst dann funktioniert die Potenzregel.
+        <div class="scroll"><table class="t" style="margin-top:.4rem"><tr><th>Term</th><th>als Potenz</th><th>Regel</th></tr>
+        <tr><td>{{1/x}}</td><td>{{x^(-1)}}</td><td rowspan="3"><span class="m"><span class="fr"><span>1</span><span><i>x</i><sup><i>n</i></sup></span></span> = <i>x</i><sup>−<i>n</i></sup></span></td></tr>
+        <tr><td>{{1/x^2}}</td><td>{{x^(-2)}}</td></tr><tr><td>{{7/x^3}}</td><td>{{7x^(-3)}}</td></tr>
+        <tr><td>{{sqrt(x)}}</td><td>{{x^(1/2)}}</td><td rowspan="2"><span class="m"><sup><i>m</i></sup>√<i>x</i><sup><i>n</i></sup> = <i>x</i><sup><i>n</i>/<i>m</i></sup></span></td></tr>
+        <tr><td><span class="m"><sup>3</sup>√<i>x</i><sup>5</sup></span></td><td>{{x^(5/3)}}</td></tr></table></div></div>
+        <h3>Beispiel 1: Bruch</h3><div id="st3"></div>
+        <h3>Beispiel 2: Wurzel</h3><div id="st4"></div>
+        <div class="card merke"><div class="ttl">✅ Merke</div>
+        {{1/x^2}} = {{x^(-2)}} ⟹ {{-2x^(-3)}} = {{-2/x^3}} &nbsp;&nbsp; (der Exponent wird „negativer“: −2 − 1 = −3)<br>
+        {{sqrt(x)}} = {{x^(1/2)}} ⟹ {{1/2x^(-1/2)}} = {{1/(2sqrt(x))}}</div>`,
+      init(b) {
+        stageIn(b, "#st3", [
+          { h: `<span>${LF}${FR(K("c", "7"), K("x", Xi) + SUP(K("e", "3", "cp")))}</span>`, c: "Gegeben: <b>f(x) = 7/x³</b>. So kann man nicht direkt ableiten." },
+          { h: `<span>${LF}${K("c", "7")}${K("x", Xi)}<sup>${K("e", "−3", "hp")}</sup></span>`, c: "<b>Umschreiben:</b> 1/x³ = x⁻³" },
+          { h: `<span>${LD}${K("c", "7")}·${K("e2", "(−3)", "hp", "e")}·${K("x", Xi)}<sup>${K("e", "−3", "cp")}${K("m", "−1", "hk")}</sup></span>`, c: "<b>Potenzregel:</b> −3 nach vorne, Exponent minus 1" },
+          { h: `<span>${LD}${K("r", "−21", "hg", "c")}${K("x", Xi)}<sup>${K("e", "−4", "cg")}</sup></span>`, c: "7·(−3) = −21 und −3 − 1 = <b>−4</b>" },
+          { h: `<span>${LD}${K("r", "−", "cg")}${FR(K("c", "21", "cg", "r"), K("x", Xi) + SUP(K("e", "4", "cg")))}</span>`, c: "<b>Zurückschreiben</b> als Bruch: f′(x) = −21/x⁴" }
+        ]);
+        stageIn(b, "#st4", [
+          { h: `<span>${LF}${K("sq", OVL(Xi))}</span>`, c: "Gegeben: <b>f(x) = √x</b>" },
+          { h: `<span>${LF}${K("x", Xi, "", "sq")}<sup>${K("e", "½", "hp")}</sup></span>`, c: "<b>Umschreiben:</b> √x = x<sup>½</sup>" },
+          { h: `<span>${LD}${K("e2", "½", "hp", "e")}·${K("x", Xi)}<sup>${K("e", "½", "cp")}${K("m", "−1", "hk")}</sup></span>`, c: "<b>Potenzregel:</b> ½ nach vorne, Exponent minus 1" },
+          { h: `<span>${LD}${K("e2", "½", "cp")}·${K("x", Xi)}<sup>${K("e", "−½", "cg")}</sup></span>`, c: "½ − 1 = <b>−½</b>" },
+          { h: `<span>${LD}${FR(K("one", "1", "cg", "e2"), K("two", "2", "cg", "e2") + K("sq2", OVL(Xi), "cg", "x"))}</span>`, c: "Zurückschreiben: x<sup>−½</sup> = 1/√x, also <b>f′(x) = 1/(2√x)</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Ausmultiplizieren & Parameter",
+      guide: `<ol><li>Lies die zwei Tricks.</li><li>Spiele die Animation zum Parameter <i>t</i> ab.</li></ol>`,
+      html: `<div class="card"><h3>Trick 1: Erst ausmultiplizieren</h3>
+        Steht ein <b>Produkt aus Polynomen</b> da, kannst du zuerst ausmultiplizieren und dann mit der Potenzregel ableiten:
+        <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = </span>{{-1/8x(x^2-4x)}} = {{-1/8x^3+1/2x^2}}</div>
+        <div class="formula"><span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>) = </span>{{-3/8x^2+x}}</div>
+        <div class="muted">Später lernst du dafür auch die Produktregel. Ausmultiplizieren ist bei Polynomen oft schneller.</div></div>
+        <div class="card"><h3>Trick 2: Parameter wie Zahlen behandeln</h3>
+        Kommt neben <i>x</i> noch ein Buchstabe wie <i>t</i> oder <i>a</i> vor, ist das ein <b>Parameter</b>. Er wird beim Ableiten <b>wie eine Zahl</b> behandelt.</div>
+        <div id="st5"></div>
+        <div class="card merke"><div class="ttl">✅ Merke</div>
+        Abgeleitet wird immer nach <b><i>x</i></b>. Parameter sind feste Zahlen, die man nur noch nicht kennt.<br>
+        Ein Summand <b>ohne <i>x</i></b> (z. B. {{-t^2}} oder {{e^2}}) ist eine Konstante und fällt beim Ableiten weg.</div>`,
+      init(b) {
+        const f0 = (c) => `${K("a", "<i>t</i>", c)}${K("x1", Xi)}<sup>${K("e1", "3")}</sup>${K("o1", "&nbsp;+&nbsp;")}${K("b", "2<i>t</i>", c)}${K("x2", Xi)}<sup>${K("e2", "2")}</sup>${K("o2", "&nbsp;+&nbsp;")}${K("c", "(<i>t</i>+1)", c)}${K("x3", Xi)}${K("o3", "&nbsp;−&nbsp;")}${K("d", "<i>t</i><sup>2</sup>", c)}`;
+        stageIn(b, "#st5", [
+          { h: `<span>${LF}${f0("")}</span>`, c: "Gegeben: f(x) = tx³ + 2tx² + (t+1)x − t²" },
+          { nokeep: true, h: `<span>${LF}${f0("hk")}</span>`, c: "Alle <b>t</b>-Teile sind nur <b>Zahlen</b> (Faktoren)." },
+          { h: `<span>${LD}${K("e1", "3", "hp")}${K("a", "<i>t</i>", "ck")}${K("x1", Xi)}<sup>${K("f1", "2", "", "e1")}</sup>${K("o1", "&nbsp;+&nbsp;")}${K("e2", "2", "hp")}·${K("b", "2<i>t</i>", "ck")}${K("x2", Xi)}${K("o2", "&nbsp;+&nbsp;")}${K("c", "(<i>t</i>+1)", "ck")}${K("o3", "&nbsp;−&nbsp;")}${K("d", "0", "hk")}</span>`, c: "Potenzregel wie immer. (t+1)·x wird zu (t+1). <b>−t²</b> enthält kein x → 0." },
+          { h: `<span>${LD}${K("r1", "3<i>t</i>", "cg", "a")}${K("x1", Xi)}<sup>${K("f1", "2")}</sup>${K("o1", "&nbsp;+&nbsp;")}${K("r2", "4<i>t</i>", "cg", "b")}${K("x2", Xi)}${K("o2", "&nbsp;+&nbsp;")}${K("c", "<i>t</i> + 1", "cg")}</span>`, c: "Ergebnis: <b>f′(x) = 3tx² + 4tx + t + 1</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Grafisch ableiten",
+      guide: `<ol><li>Ziehe den Punkt P auf dem Schaubild (oder nutze den Regler) und beobachte die <span class="c-g">Tangente</span>.</li>
+        <li>Unten entsteht als <span class="c-p">Spur</span> das Schaubild der Ableitung <i>f</i><span class=pr>′</span>.</li>
+        <li>Achte auf die <span class="c-r">roten</span> Momente: Dort ist die Tangente waagrecht.</li><li>Probiere alle drei Funktionen aus.</li></ol>`,
+      html: `<div class="card">Die Ableitung <span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>₀)</span> gibt die <b>Steigung der Tangente</b> an das Schaubild von <i>f</i> an der Stelle <i>x</i>₀ an. Trägst du alle Steigungen auf, erhältst du das Schaubild von <i>f</i><span class=pr>′</span>.</div>
+        <div id="lab1"></div>
+        <div class="card merke"><div class="ttl">✅ Merke: Zusammenhang von f und f′</div>
+        <div class="scroll"><table class="t"><tr><th>Schaubild von <i>f</i></th><th>Schaubild von <i>f</i><span class=pr>′</span></th></tr>
+        <tr><td>steigt</td><td>liegt <b>oberhalb</b> der <i>x</i>-Achse (<span class="m"><i>f</i><span class=pr>′</span> > 0</span>)</td></tr>
+        <tr><td>fällt</td><td>liegt <b>unterhalb</b> der <i>x</i>-Achse (<span class="m"><i>f</i><span class=pr>′</span> < 0</span>)</td></tr>
+        <tr><td><b>Extremstelle</b> (Hoch-/Tiefpunkt), <b>waagrechte Tangente</b></td><td><b>Nullstelle</b> (<span class="m"><i>f</i><span class=pr>′</span>(<i>x</i>₀) = 0</span>)</td></tr>
+        <tr><td>Hochpunkt</td><td>Nullstelle mit VZW von <b>+ nach −</b></td></tr>
+        <tr><td>Tiefpunkt</td><td>Nullstelle mit VZW von <b>− nach +</b></td></tr></table></div></div>`,
+      init(b) {
+        tangentLab($("#lab1", b), {
+          deriv: true, step: 0.05,
+          fns: [
+            { name: "{{0.2x^3-2x+1}}", f: "0.2x^3-2x+1", fp: "0.6x^2-2", view: [-4.5, 4.5, -4.5, 5.5], range: [-4.2, 4.2], dview: [-3, 6], x0: -3 },
+            { name: "{{0.5x^3-1.5x}}", f: "0.5x^3-1.5x", fp: "1.5x^2-1.5", view: [-3.2, 3.2, -3.5, 3.5], range: [-2.6, 2.6], dview: [-2.5, 6], x0: -2.2 },
+            { name: "{{0.5x^4-2x^3+x^2+2x-0.5}}", f: "0.5x^4-2x^3+x^2+2x-0.5", fp: "2x^3-6x^2+2x+2", view: [-1.5, 3.5, -2.5, 4], range: [-1.1, 3.3], dview: [-6, 6], x0: -1 }
+          ]
+        });
+      }
+    }
+  ],
+  practice: [
+    {
+      t: "Grundlagen",
+      guide: `Leite mit Potenz-, Faktor- und Summenregel ab. Unter dem Eingabefeld siehst du deinen Term als Vorschau. <b>Tipp:</b> Brüche als <code>3/4x</code> eingeben.`,
+      tasks: [
+        { src: "x^7", ans: "7x^6", hint: "Potenzregel: 7 nach vorne, Exponent 7 − 1." },
+        { src: "3x^2+4", ans: "6x", hint: "Faktorregel für {{3x^2}}, und die 4 ist eine Konstante.", miss: [["6x+4", "Konstante Summanden fallen beim Ableiten weg."]] },
+        { src: "5x^2+4x-3", ans: "10x+4", hint: "Jeden Summanden einzeln ableiten. {{4x}} → 4." },
+        { src: "4", ans: "0", hint: "Das Schaubild ist eine waagrechte Gerade. Welche Steigung hat sie?" },
+        { src: "-3/2x^2+3/4x", ans: "-3x+3/4", hint: "{{-3/2*2}} = −3" },
+        { src: "x^5-2x^7", ans: "5x^4-14x^6", hint: "Faktorregel: {{2*7}} = 14" },
+        { src: "0.5x^4-2x^3+x^2+2x-0.5", ans: "2x^3-6x^2+2x+2", hint: "{{0.5*4}} = 2, {{2*3}} = 6, …" },
+        { src: "1/3x^6-1/2x^4+x", ans: "2x^5-2x^3+1", hint: "{{1/3*6}} = 2 und {{1/2*4}} = 2" }
+      ]
+    },
+    {
+      t: "Brüche & Wurzeln",
+      guide: `Schreibe zuerst als Potenz um (Notizzettel!). Dein Ergebnis darfst du als Potenz <b>oder</b> als Bruch eingeben, beides wird erkannt. Wurzel: Taste √ oder <code>x^(1/2)</code>.`,
+      tasks: [
+        { src: "1/x^2", ans: "-2/x^3", dom: [0.3, 3], hint: "{{1/x^2}} = {{x^(-2)}}" },
+        { src: "x+7/x+2", ans: "1-7/x^2", dom: [0.3, 3], hint: "{{7/x}} = {{7x^(-1)}}" },
+        { src: "2/x^3", ans: "-6/x^4", dom: [0.3, 3], hint: "{{2/x^3}} = {{2x^(-3)}}" },
+        { src: "2x-3sqrt(x)+1", ans: "2-3/(2sqrt(x))", dom: [0.2, 4], hint: "{{sqrt(x)}} = {{x^(1/2)}}, also {{-3x^(1/2)}} → {{-3*1/2x^(-1/2)}}" },
+        { q: "Bestimme die Ableitungsfunktion von <span class='m'><i>f</i>(<i>x</i>) = <sup>3</sup>√<i>x</i><sup>5</sup></span>", src: "x^(5/3)", ans: "5/3x^(2/3)", dom: [0.2, 3], hint: "<span class='m'><sup>3</sup>√<i>x</i><sup>5</sup></span> = {{x^(5/3)}}. Dann {{5/3-1}} = {{2/3}}." },
+        { src: "4/sqrt(x)", ans: "-2x^(-3/2)", dom: [0.2, 3], hint: "{{4/sqrt(x)}} = {{4x^(-1/2)}}" },
+        { src: "x^2+1/x", ans: "2x-1/x^2", dom: [0.3, 3], hint: "{{1/x}} = {{x^(-1)}}" },
+        { type: "mc", q: "Welche Umformung ist <b>falsch</b>?", o: ["{{1/x^4}} = {{x^(-4)}}", "{{sqrt(x)}} = {{x^(1/2)}}", "{{3/x}} = {{3x^(-1)}}", "{{1/(2x^2)}} = {{2x^(-2)}}"], a: 3, why: "Richtig wäre {{1/(2x^2)}} = {{1/2x^(-2)}}. Die 2 bleibt im Nenner." }
+      ]
+    },
+    {
+      t: "Ausmultiplizieren & Parameter",
+      guide: `Multipliziere Produkte von Polynomen zuerst aus. Parameter (<i>t</i>, <i>a</i>) behandelst du wie Zahlen, sie findest du in der zweiten Tastaturzeile.`,
+      tasks: [
+        { src: "-1/8x(x^2-4x)", ans: "-3/8x^2+x", hint: "Ausmultiplizieren: {{-1/8x^3+1/2x^2}}" },
+        { src: "x^2(3x-1)", ans: "9x^2-2x", hint: "{{x^2(3x-1)}} = {{3x^3-x^2}}" },
+        { src: "(2x+1)(x-3)", ans: "4x-5", hint: "Ausmultiplizieren: {{2x^2-6x+x-3}} = {{2x^2-5x-3}}" },
+        { src: "(x-2)^2", ans: "2x-4", hint: "Binomische Formel: {{(x-2)^2}} = {{x^2-4x+4}}" },
+        { src: "tx^3+2tx^2+(t+1)x-t^2", ans: "3tx^2+4tx+t+1", hint: "<i>t</i> wie eine Zahl behandeln. {{-t^2}} enthält kein <i>x</i>." },
+        { src: "2tx^2+3(t-1)x", ans: "4tx+3(t-1)", hint: "{{3(t-1)x}} ist „Zahl mal <i>x</i>“." },
+        { src: "ax^4+2ax^2-a", ans: "4ax^3+4ax", hint: "<i>a</i> ist ein Parameter, also eine feste Zahl." }
+      ]
+    },
+    {
+      t: "Grafisch ableiten",
+      guide: `Nutze den Zusammenhang „Extremstelle von <i>f</i> ⟷ Nullstelle von <i>f</i><span class=pr>′</span>“ und „<i>f</i> steigt ⟷ <i>f</i><span class=pr>′</span> > 0“. Tippe die passende Antwort an.`,
+      tasks: [
+        { type: "mcg", q: "Das grau gestrichelte Schaubild gehört zu {{0.5x^3-1.5x}}. Welches Schaubild gehört zur <b>Ableitung</b> <i>f</i><span class=pr>′</span>?", ref: "0.5x^3-1.5x", fns: ["1.5x^2-1.5", "-1.5x^2+1.5", "1.5x^2-4.5", "1.5x"], a: 0, view: [-3, 3, -4, 4], why: "Hoch- und Tiefpunkt von <i>f</i> liegen bei <i>x</i> = −1 und <i>x</i> = 1. Dort hat <i>f</i><span class=pr>′</span> Nullstellen. Außen steigt <i>f</i>, also ist <i>f</i><span class=pr>′</span> dort positiv.", wrongmsg: "Schau, wo <i>f</i> waagrechte Tangenten hat. Dort muss <i>f</i><span class=pr>′</span> die <i>x</i>-Achse treffen." },
+        { type: "nset", q: "An welchen Stellen hat das Schaubild von {{0.5x^3-1.5x}} eine <b>waagrechte Tangente</b>?", cols: ["<i>x</i> ="], sets: [[-1], [1]], hint: "Waagrecht heißt <span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) = 0</span>: {{1.5x^2-1.5}} = 0", sol: "{{1.5x^2-1.5}} = 0 ⟹ {{x^2}} = 1 ⟹ <i>x</i> = −1 oder <i>x</i> = 1" },
+        { type: "mc", q: "Das Schaubild von <i>f</i> hat bei <i>x</i> = 2 einen <b>Hochpunkt</b>. Was gilt für <i>f</i><span class=pr>′</span>?", o: ["<span class='m'><i>f</i><span class=pr>′</span>(2) = 0</span>, und <i>f</i><span class=pr>′</span> wechselt das Vorzeichen von + nach −", "<span class='m'><i>f</i><span class=pr>′</span>(2) = 0</span>, und <i>f</i><span class=pr>′</span> wechselt das Vorzeichen von − nach +", "<i>f</i><span class=pr>′</span> hat bei <i>x</i> = 2 einen Hochpunkt", "<span class='m'><i>f</i><span class=pr>′</span>(2) < 0</span>"], a: 0, why: "Vor dem Hochpunkt steigt <i>f</i> (<i>f</i><span class=pr>′</span> > 0), danach fällt <i>f</i> (<i>f</i><span class=pr>′</span> < 0)." },
+        { type: "mc", q: "Auf einem Intervall <b>fällt</b> das Schaubild von <i>f</i>. Dann verläuft dort das Schaubild von <i>f</i><span class=pr>′</span> …", o: ["unterhalb der <i>x</i>-Achse", "oberhalb der <i>x</i>-Achse", "ebenfalls fallend", "waagrecht"], a: 0, why: "Fallen heißt negative Steigung, also <span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) < 0</span>." },
+        { type: "mcg", q: "Das grau gestrichelte Schaubild gehört zu {{0.5x^4-2x^3+x^2+2x-0.5}}. Welches ist das Schaubild von <i>f</i><span class=pr>′</span>?", ref: "0.5x^4-2x^3+x^2+2x-0.5", fns: ["2x^3-6x^2+2x+2", "-(2x^3-6x^2+2x+2)", "2x^3-6x^2+2x+6", "0.5x^3-2x^2+x+2"], a: 0, view: [-1.5, 3.5, -5, 5], why: "<i>f</i> hat drei Extrempunkte, also hat <i>f</i><span class=pr>′</span> drei Nullstellen, genau an diesen Stellen (≈ −0,4; 1; 2,4)." }
+      ]
+    }
+  ]
+};
+
+/* ---------------- A2 natürliche Exponentialfunktion ---------------- */
+SECTIONS.efkt = {
+  id: "efkt", title: "Natürliche Exponentialfunktion", short: "e-Experte", icon: "📈", bg: "#dcfce7", size: "klein",
+  desc: "{{e^x}} ist ihre eigene Ableitung",
+  learn: [{
+    t: "e hoch x",
+    guide: `<ol><li>Ziehe den Punkt P und vergleiche den <b>Funktionswert</b> mit der <b>Tangentensteigung</b>.</li><li>Schau unten: Die Spur der Steigungen liegt genau auf dem Schaubild von e<sup><i>x</i></sup> selbst.</li></ol>`,
+    html: `<div class="card merke"><div class="ttl">✅ Merke</div>
+      <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = e<sup><i>x</i></sup> &nbsp;⟹&nbsp; <i>f</i><span class=pr>′</span>(<i>x</i>) = e<sup><i>x</i></sup></span></div>
+      Die natürliche Exponentialfunktion hat als Ableitung <b>sich selbst</b>: An jeder Stelle ist die Steigung genauso groß wie der Funktionswert. (e ≈ 2,718)</div>
+      <div id="lab2"></div>
+      <div class="card"><h3>Zusammen mit den anderen Regeln</h3>
+      <div class="scroll"><table class="t"><tr><th><i>f</i>(<i>x</i>)</th><th><i>f</i><span class=pr>′</span>(<i>x</i>)</th><th>Regel</th></tr>
+      <tr><td>{{3e^x}}</td><td>{{3e^x}}</td><td>Faktor bleibt stehen</td></tr>
+      <tr><td>{{e^x+x^2}}</td><td>{{e^x+2x}}</td><td>Summenregel</td></tr>
+      <tr><td>{{-e^x+5x}}</td><td>{{-e^x+5}}</td><td></td></tr>
+      <tr><td>{{e^2+3x}}</td><td>3</td><td><b>Achtung:</b> {{e^2}} ≈ 7,39 ist eine Zahl!</td></tr>
+      <tr><td>{{ex}}</td><td>e</td><td>wie {{2.72x}} → 2,72</td></tr></table></div></div>`,
+    init(b) {
+      tangentLab($("#lab2", b), {
+        deriv: true, step: 0.05, dtitle: "Spur der Steigungen (lila) und Schaubild von e<sup><i>x</i></sup> (grau)",
+        fns: [{ name: "{{e^x}}", f: "e^x", fp: "e^x", view: [-3, 2.4, -1, 9], range: [-2.8, 2.15], dview: [-1, 9], x0: 0 }],
+        readout: (x0, y0, m) => `Funktionswert <b class="c-b">f(${fmt(x0, 2)}) = ${fmt(y0, 3)}</b><br>Tangentensteigung <b class="c-g">m = ${fmt(m, 3)}</b><br>${Math.abs(x0) < 0.03 ? "Bei x = 0: f(0) = e⁰ = 1 und Steigung 1." : "Beide Werte sind gleich! ✔"}`,
+        extra: (ch) => { }
+      });
+    }
+  }],
+  practice: [{
+    t: "Übungen",
+    guide: `e<sup><i>x</i></sup> gibst du mit der Taste <b>e<sup>□</sup></b> ein (das setzt <code>e^(</code>). Die Klammer schließt sich am Ende automatisch.`,
+    tasks: [
+      { src: "e^x+x^3", ans: "e^x+3x^2" },
+      { src: "4e^x", ans: "4e^x", hint: "Faktorregel: Die 4 bleibt einfach stehen." },
+      { src: "-e^x+5x", ans: "-e^x+5" },
+      { src: "e^x/2-x^2", ans: "e^x/2-2x", hint: "{{e^x/2}} = {{1/2e^x}}" },
+      { type: "mc", q: "Was ist die Ableitung von {{e^2+3x}}?", o: ["3", "{{e^2+3}}", "{{2e+3}}", "{{2e^1+3}}"], a: 0, why: "{{e^2}} ≈ 7,39 ist eine Konstante (kein <i>x</i>!). Ihre Ableitung ist 0." },
+      { src: "ex+e^x", ans: "e+e^x", hint: "{{ex}} ist „Zahl mal <i>x</i>“ wie {{2.72x}}." },
+      { type: "num", q: "Wie groß ist die Steigung des Schaubilds von {{e^x}} an der Stelle <i>x</i> = 1? (2 Dezimalen)", fields: [{ l: "<span class='m'><i>f</i><span class=pr>′</span>(1) ≈</span>", a: Math.E }], sol: "<span class='m'><i>f</i><span class=pr>′</span>(1) = e<sup>1</sup> ≈ 2,72</span>" },
+      { type: "num", title: "x gesucht", q: "An welcher Stelle hat das Schaubild von {{e^x}} die Steigung 5? (2 Dezimalen)", fields: [{ l: "<i>x</i> ≈", a: Math.log(5) }], hint: "<span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) = 5</span> heißt {{e^x}} = 5. Logarithmieren: <i>x</i> = ln(5).", sol: "{{e^x}} = 5 ⟹ <i>x</i> = ln(5) ≈ <b>1,61</b>" },
+      { type: "num", title: "x gesucht", q: "An welcher Stelle hat das Schaubild von {{2e^x}} die Steigung 1? (2 Dezimalen)", fields: [{ l: "<i>x</i> ≈", a: Math.log(0.5) }], hint: "{{2e^x}} = 1 ⟹ {{e^x}} = 0,5", sol: "{{2e^x}} = 1 ⟹ {{e^x}} = 0,5 ⟹ <i>x</i> = ln(0,5) ≈ <b>−0,69</b>" }
+    ]
+  }]
+};
+
+/* ---------------- A3 trigonometrische Funktionen ---------------- */
+SECTIONS.trig = {
+  id: "trig", title: "Trigonometrische Funktionen", short: "Sinus-Surfer", icon: "🌊", bg: "#e0f2fe", size: "klein",
+  desc: "sin wird zu cos, cos wird zu −sin",
+  learn: [{
+    t: "sin & cos",
+    guide: `<ol><li>Lass den Punkt über die Sinuskurve wandern. Die <span class="c-p">Spur</span> unten ist die Ableitung.</li><li>Tippe im Kreislauf mehrmals auf „Ableiten“.</li></ol>`,
+    html: `<div class="card merke"><div class="ttl">✅ Merke</div>
+      <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = sin(<i>x</i>) ⟹ <i>f</i><span class=pr>′</span>(<i>x</i>) = cos(<i>x</i>)</span></div>
+      <div class="formula"><span class="m"><i>g</i>(<i>x</i>) = cos(<i>x</i>) ⟹ <i>g</i><span class=pr>′</span>(<i>x</i>) = −sin(<i>x</i>)</span></div>
+      Faktoren bleiben stehen: {{-3sin(x)}} → {{-3cos(x)}}, &nbsp; {{-pi*cos(x)}} → {{-pi*(-sin(x))}} = {{pi*sin(x)}}</div>
+      <div class="card hinweis"><div class="ttl">⚠️ Bogenmaß!</div>Beim Ableiten von sin und cos rechnest du immer im <b>Bogenmaß</b>. Stelle den Taschenrechner auf <b>RAD</b>. Konstanten wie {{sin(1.5)}} enthalten kein <i>x</i> → Ableitung 0.</div>
+      <div id="lab3"></div><div id="cyc"></div>`,
+    init(b) {
+      tangentLab($("#lab3", b), {
+        deriv: true, pi: true, xstep: Math.PI / 2, step: 0.05, dystep: 1, ystep: 1,
+        fns: [{ name: "{{sin(x)}}", f: "sin(x)", fp: "cos(x)", view: [-1.2, 7.2, -1.8, 1.8], range: [-1, 7], dview: [-1.8, 1.8], x0: 0 },
+              { name: "{{cos(x)}}", f: "cos(x)", fp: "-sin(x)", view: [-1.2, 7.2, -1.8, 1.8], range: [-1, 7], dview: [-1.8, 1.8], x0: 0 }],
+        H: 300, dH: 260
+      });
+      trigCycle($("#cyc", b));
+    }
+  }],
+  practice: [{
+    t: "Übungen",
+    guide: `sin und cos findest du auf der Mathe-Tastatur, π ebenfalls. Klammern setzen: <code>sin(x)</code>.`,
+    tasks: [
+      { src: "cos(x)", ans: "-sin(x)" },
+      { src: "-sin(x)", ans: "-cos(x)" },
+      { src: "sin(x)-cos(x)", ans: "cos(x)+sin(x)", hint: "{{-cos(x)}} → {{-(-sin(x))}}" },
+      { src: "-3sin(x)", ans: "-3cos(x)" },
+      { src: "-pi*cos(x)", ans: "pi*sin(x)", hint: "Minus mal minus …" },
+      { src: "cos(x)-1/pi*sin(x)", ans: "-sin(x)-1/pi*cos(x)" },
+      { src: "6e^x-5sin(x)", ans: "6e^x-5cos(x)" },
+      { type: "mc", q: "<span class='m'><i>f</i>(<i>x</i>) = 5cos(<i>x</i>) + sin(1,5)</span>. Was wird aus dem Summanden <span class='m'>sin(1,5)</span>?", o: ["0", "cos(1,5)", "−cos(1,5)", "1,5"], a: 0, why: "sin(1,5) ≈ 0,997 ist eine Zahl ohne <i>x</i>, also eine Konstante." },
+      { type: "num", q: "<span class='m'><i>f</i>(<i>x</i>) = 2sin(<i>x</i>) + 1</span>. Wie groß ist die Steigung an der Stelle <i>x</i> = 0?", fields: [{ l: "<span class='m'><i>f</i><span class=pr>′</span>(0) =</span>", a: 2 }], sol: "<span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) = 2cos(<i>x</i>)</span>, <span class='m'><i>f</i><span class=pr>′</span>(0) = 2·1 = 2</span>" },
+      { type: "num", title: "x gesucht", q: "<span class='m'><i>f</i>(<i>x</i>) = 2sin(<i>x</i>) + 1</span>. Bestimme eine Stelle <span class='m'><i>x</i> ∈ [0; 2π]</span>, an der das Schaubild die Steigung −1 hat. (2 Dezimalen oder exakt mit π)", fields: [{ l: "<i>x</i> ≈", a: 2 * Math.PI / 3, alt: [4 * Math.PI / 3] }], hint: "{{2cos(x)}} = −1 ⟹ {{cos(x)}} = −0,5. WTR im Bogenmaß: <span class='m'>cos<sup>−1</sup>(−0,5)</span>.", sol: "{{2cos(x)}} = −1 ⟹ {{cos(x)}} = −0,5 ⟹ <i>x</i> = {{2/3pi}} ≈ 2,09 (oder {{4/3pi}} ≈ 4,19)" }
+    ]
+  }]
+};
+
+</script>
+<script>
+"use strict";
+/* ---------------- A4 Kettenregel ---------------- */
+SECTIONS.kette = {
+  id: "kette", title: "Kettenregel", short: "Ketten-Knacker", icon: "🔗", bg: "#ffedd5", size: "ausführlich",
+  desc: "Verkettete Funktionen: äußere Ableitung mal innere Ableitung",
+  learn: [
+    {
+      t: "Kettenregel: Idee",
+      guide: `<ol><li>Lies das Problem.</li><li>Spiele die Animation ab: <span class="c-b">blau = innere Funktion</span>, <span class="c-o">orange = äußere Funktion</span>.</li><li>Lerne den Merkkasten.</li></ol>`,
+      html: `<div class="card"><h3>Das Problem</h3>
+        {{4x^2+3x}} kannst du mit der Summenregel ableiten. Aber {{(5x-4)^3}} willst du nicht erst mühsam ausmultiplizieren!
+        Hier ist eine Funktion <b>in eine andere eingesetzt</b>: Das ist eine <b>Verkettung</b>.
+        <div class="formula" style="font-size:1.35rem"><span class="box-o" style="border-color:#ea580c">(<span class="box-b" style="border-color:#2563eb;background:#dbeafe">5<i>x</i> − 4</span>)<sup>3</sup></span></div>
+        <div class="row" style="justify-content:center;gap:1rem"><span><span class="c-b">innere Funktion</span> {{u(x)}} = 5<i>x</i> − 4</span><span><span class="c-o">äußere Funktion</span> {{h(u)}} = <i>u</i><sup>3</sup></span></div></div>
+        <div id="st6"></div>
+        <div class="card merke"><div class="ttl">✅ Merke: Kettenregel</div>
+        <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = <span class="c-o"><i>h</i></span>(<span class="c-b"><i>u</i>(<i>x</i>)</span>) &nbsp;⟹&nbsp; <i>f</i><span class=pr>′</span>(<i>x</i>) = <span class="c-o"><i>h</i><span class=pr>′</span></span>(<span class="c-b"><i>u</i>(<i>x</i>)</span>) · <span class="c-b"><i>u</i><span class=pr>′</span>(<i>x</i>)</span></span></div>
+        <div style="text-align:center;font-weight:800;font-size:1.1rem">„äußere Ableitung mal innere Ableitung“</div>
+        <ol><li>Zerlegen: innere Funktion <i>u</i>(<i>x</i>) und äußere Funktion <i>h</i>(<i>u</i>) bestimmen.</li><li>Beide ableiten.</li><li>In die äußere Ableitung die innere Funktion wieder einsetzen und mit der inneren Ableitung multiplizieren.</li></ol></div>`,
+      init(b) {
+                stageIn(b, "#st6", [
+          { h: `<span>${LF}${K("ob", "(", "co")}${K("in", "5<i>x</i> − 4", "cb")}${K("cb2", ")", "co")}<sup>${K("e", "3", "co")}</sup></span>`, c: "Gegeben: <b>f(x) = (5x − 4)³</b>" },
+          { h: `<span>${K("lu", "<i>u</i>(<i>x</i>) =&nbsp;")}${K("u", "5<i>x</i> − 4", "hb", "in")}&nbsp;&nbsp;&nbsp;&nbsp;${K("lh", "<i>h</i>(<i>u</i>) =&nbsp;")}${K("hu", "<i>u</i>", "co", "ob")}<sup>${K("he", "3", "co", "e")}</sup></span>`, c: "<b>① Zerlegen:</b> innere Funktion u (blau) und äußere Funktion h (orange)" },
+          { h: `<span>${K("ldu", "<i>u</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("du", "5", "hb", "u")}&nbsp;&nbsp;&nbsp;&nbsp;${K("ldh", "<i>h</i><span class=pr>′</span>(<i>u</i>) =&nbsp;")}${K("h3", "3", "ho", "he")}${K("hu2", "<i>u</i>", "co", "hu")}<sup>${K("h2", "2", "co", "he")}</sup></span>`, c: "<b>② Beide ableiten:</b> u′(x) = 5 und h′(u) = 3u² (Potenzregel)" },
+          { h: `<span>${LD}${K("a3", "3", "co", "h3")}${K("ob", "(", "co", "hu2")}${K("in", "5<i>x</i> − 4", "hb", "u")}${K("cb2", ")", "co", "hu2")}<sup>${K("a2", "2", "co", "h2")}</sup>${K("dot", "&nbsp;·&nbsp;")}${K("a5", "5", "hb", "du")}</span>`, c: "<b>③ Zusammensetzen:</b> u(x) in h′(u) einsetzen, dann <b>mal</b> innere Ableitung u′(x)" },
+          { h: `<span>${LD}${K("r", "15", "hg", "a3")}${K("ob", "(", "co")}${K("in", "5<i>x</i> − 4", "cb")}${K("cb2", ")", "co")}<sup>${K("a2", "2", "co")}</sup></span>`, c: "Zahlen zusammenfassen: 3 · 5 = 15. <b>f′(x) = 15(5x − 4)²</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Kettenregel bei e, sin, cos",
+      guide: `<ol><li>Spiele beide Animationen ab.</li><li>Präge dir die Tabelle ein: Sie spart in Klassenarbeiten viel Zeit.</li></ol>`,
+      html: `<h3>Beispiel: e-Funktion</h3><div id="st7"></div><h3>Beispiel: Sinus</h3><div id="st8"></div>
+        <div class="card merke"><div class="ttl">✅ Merke: Kettenregel-Kurzformen</div>
+        <div class="scroll"><table class="t"><tr><th><i>f</i>(<i>x</i>)</th><th><i>f</i><span class=pr>′</span>(<i>x</i>)</th></tr>
+        <tr><td>{{e^(ax+b)}}</td><td>{{a*e^(ax+b)}}</td></tr>
+        <tr><td>{{sin(bx+c)}}</td><td>{{b*cos(bx+c)}}</td></tr>
+        <tr><td>{{cos(bx+c)}}</td><td>{{-b*sin(bx+c)}}</td></tr>
+        <tr><td>{{(ax+b)^n}}</td><td><span class="m"><i>n</i>·(<i>ax</i> + <i>b</i>)<sup><i>n</i>−1</sup>·<i>a</i></span></td></tr>
+        <tr><td><span class="m">e<sup><i>u</i>(<i>x</i>)</sup></span></td><td><span class="m">e<sup><i>u</i>(<i>x</i>)</sup> · <i>u</i><span class=pr>′</span>(<i>x</i>)</span></td></tr></table></div>
+        <p style="margin:.5rem 0 0">Beispiele: {{e^(-x)}} → {{-e^(-x)}} &nbsp;·&nbsp; {{1/2e^(5x-2)}} → {{5/2e^(5x-2)}} &nbsp;·&nbsp; {{-e^(-2x^2)}} → {{4xe^(-2x^2)}} &nbsp;·&nbsp; {{cos(pi*x-2)}} → {{-pi*sin(pi*x-2)}}</p></div>
+        <div class="card achtung"><div class="ttl">❌ Typischer Fehler</div>{{e^(3x)}} → {{e^(3x)}} ist <b>falsch</b>! Die innere Ableitung 3 fehlt: richtig ist {{3e^(3x)}}.</div>`,
+      init(b) {
+        stageIn(b, "#st7", [
+          { h: `<span>${LF}${K("e", "e", "co")}<sup>${K("in", "3<i>x</i>+1", "cb")}</sup></span>`, c: "Gegeben: <b>f(x) = e<sup>3x+1</sup></b>" },
+          { h: `<span>${K("lu", "<i>u</i>(<i>x</i>) =&nbsp;")}${K("u", "3<i>x</i>+1", "hb", "in")}&nbsp;&nbsp;&nbsp;&nbsp;${K("lh", "<i>h</i>(<i>u</i>) =&nbsp;")}${K("he", "e", "co", "e")}<sup>${K("hu", "<i>u</i>", "co")}</sup></span>`, c: "<b>① Zerlegen:</b> innen 3x + 1, außen e<sup>u</sup>" },
+          { h: `<span>${K("ldu", "<i>u</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("du", "3", "hb", "u")}&nbsp;&nbsp;&nbsp;&nbsp;${K("ldh", "<i>h</i><span class=pr>′</span>(<i>u</i>) =&nbsp;")}${K("hd", "e", "ho", "he")}<sup>${K("hu2", "<i>u</i>", "co", "hu")}</sup></span>`, c: "<b>② Ableiten:</b> u′(x) = 3 und h′(u) = e<sup>u</sup> (e<sup>u</sup> bleibt e<sup>u</sup>)" },
+          { h: `<span>${LD}${K("e", "e", "co", "hd")}<sup>${K("in", "3<i>x</i>+1", "hb", "u")}</sup>${K("dot", "&nbsp;·&nbsp;")}${K("d", "3", "hb", "du")}</span>`, c: "<b>③ Zusammensetzen:</b> u(x) einsetzen, <b>mal innere Ableitung 3</b>" },
+          { h: `<span>${LD}${K("d", "3", "hg")}${K("e", "e", "co")}<sup>${K("in", "3<i>x</i>+1", "cb")}</sup></span>`, c: "Faktor nach vorne: <b>f′(x) = 3e<sup>3x+1</sup></b>" }
+        ]);
+        stageIn(b, "#st8", [
+          { h: `<span>${LF}${K("s", "sin", "co")}${K("o", "(", "co")}${K("in", "4<i>x</i>", "cb")}${K("c", ")", "co")}</span>`, c: "Gegeben: <b>f(x) = sin(4x)</b>" },
+          { h: `<span>${K("lu", "<i>u</i>(<i>x</i>) =&nbsp;")}${K("u", "4<i>x</i>", "hb", "in")}&nbsp;&nbsp;&nbsp;&nbsp;${K("lh", "<i>h</i>(<i>u</i>) =&nbsp;")}${K("hs", "sin(<i>u</i>)", "co", "s")}</span>`, c: "<b>① Zerlegen:</b> innen 4x, außen sin(u)" },
+          { h: `<span>${K("ldu", "<i>u</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("du", "4", "hb", "u")}&nbsp;&nbsp;&nbsp;&nbsp;${K("ldh", "<i>h</i><span class=pr>′</span>(<i>u</i>) =&nbsp;")}${K("hc", "cos(<i>u</i>)", "ho", "hs")}</span>`, c: "<b>② Ableiten:</b> u′(x) = 4 und h′(u) = cos(u)" },
+          { h: `<span>${LD}${K("s", "cos", "co", "hc")}${K("o", "(", "co")}${K("in", "4<i>x</i>", "hb", "u")}${K("c", ")", "co")}${K("dot", "&nbsp;·&nbsp;")}${K("d", "4", "hb", "du")}</span>`, c: "<b>③ Zusammensetzen:</b> cos(4x) <b>mal innere Ableitung 4</b>" },
+          { h: `<span>${LD}${K("d", "4", "hg")}${K("s", "cos", "co")}${K("o", "(", "co")}${K("in", "4<i>x</i>", "cb")}${K("c", ")", "co")}</span>`, c: "<b>f′(x) = 4cos(4x)</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Wurzeln mit Kettenregel",
+      guide: `Spiele die Animation ab: Wurzel als Potenz schreiben, Kettenregel anwenden, zurückschreiben.`,
+      html: `<div id="st9"></div>
+        <div class="card merke"><div class="ttl">✅ Merke</div>
+        {{sqrt(u(x))}} = <span class="m">(<i>u</i>(<i>x</i>))<sup>½</sup></span> ⟹ Ableitung <span class="m"><span class="fr"><span><i>u</i><span class=pr>′</span>(<i>x</i>)</span><span>2√<i>u</i>(<i>x</i>)</span></span></span><br>
+        Beispiel: {{sqrt(x^2+1)}} → {{2x/(2sqrt(x^2+1))}} = {{x/sqrt(x^2+1)}}</div>`,
+      init(b) {
+                stageIn(b, "#st9", [
+          { h: `<span>${LF}${K("sq", OVL("<i>x</i><sup>2</sup>+1"), "")}</span>`, c: "Gegeben: <b>f(x) = √(x² + 1)</b>" },
+          { h: `<span>${LF}${K("o", "(", "co", "sq")}${K("in", "<i>x</i><sup>2</sup>+1", "cb")}${K("c", ")", "co")}<sup>${K("e", "½", "co")}</sup></span>`, c: "Umschreiben: √(…) = (…)<sup>½</sup>" },
+          { h: `<span>${K("lu", "<i>u</i>(<i>x</i>) =&nbsp;")}${K("u", "<i>x</i><sup>2</sup>+1", "hb", "in")}&nbsp;&nbsp;&nbsp;&nbsp;${K("lh", "<i>h</i>(<i>u</i>) =&nbsp;")}${K("hu", "<i>u</i>", "co")}<sup>${K("he", "½", "co", "e")}</sup></span>`, c: "<b>① Zerlegen:</b> innen x² + 1, außen u<sup>½</sup>" },
+          { h: `<span>${K("ldu", "<i>u</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("du", "2<i>x</i>", "hb", "u")}&nbsp;&nbsp;&nbsp;&nbsp;${K("ldh", "<i>h</i><span class=pr>′</span>(<i>u</i>) =&nbsp;")}${K("hf", "½", "ho", "he")}${K("hu2", "<i>u</i>", "co", "hu")}<sup>${K("he2", "−½", "co", "he")}</sup></span>`, c: "<b>② Ableiten:</b> u′(x) = 2x und h′(u) = ½u<sup>−½</sup> (Potenzregel)" },
+          { h: `<span>${LD}${K("a", "½", "co", "hf")}${K("o", "(", "co", "hu2")}${K("in", "<i>x</i><sup>2</sup>+1", "hb", "u")}${K("c", ")", "co", "hu2")}<sup>${K("e2", "−½", "co", "he2")}</sup>${K("dot", "&nbsp;·&nbsp;")}${K("d", "2<i>x</i>", "hb", "du")}</span>`, c: "<b>③ Zusammensetzen:</b> äußere Ableitung mal innere Ableitung" },
+          { h: `<span>${LD}${FR(K("d", "<i>x</i>", "cb"), K("sq2", OVL("<i>x</i><sup>2</sup>+1"), "cg", "in"))}</span>`, c: "Hoch −½ heißt „1 durch Wurzel“, ½·2x = x: <b>f′(x) = x / √(x² + 1)</b>" }
+        ]);
+      }
+    }
+  ],
+  practice: [
+    {
+      t: "Ketten-Bausteine",
+      guide: `Zerlege die Funktion in <b>innere</b> und <b>äußere</b> Funktion, leite beide ab und setze zusammen. Für die äußere Funktion nutzt du die Variable <b><i>u</i></b> (zweite Tastaturzeile). Jede sinnvolle Zerlegung wird akzeptiert.`,
+      tasks: [
+        { type: "build", mode: "chain", q: "Leite mit der Kettenregel ab: <span class='m'><i>f</i>(<i>x</i>) = </span>{{2/9(3x+5)^9}}", src: "2/9(3x+5)^9", dom: [-2, -1], hint: "{{u(x)}} = {{3x+5}}, {{h(u)}} = {{2/9u^9}}", sol: "<i>u</i> = 3<i>x</i>+5, <i>h</i>(<i>u</i>) = {{2/9u^9}}, <i>u</i><span class=pr>′</span> = 3, <i>h</i><span class=pr>′</span>(<i>u</i>) = {{2u^8}} ⟹ <span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>) = </span>{{2(3x+5)^8*3}} = {{6(3x+5)^8}}" },
+        { type: "build", mode: "chain", q: "<span class='m'><i>g</i>(<i>x</i>) = </span>{{e^(-x)}}", src: "e^(-x)", hint: "Innen steht {{-x}}.", sol: "<i>u</i> = −<i>x</i>, <i>h</i>(<i>u</i>) = e<sup><i>u</i></sup>, <i>u</i><span class=pr>′</span> = −1, <i>h</i><span class=pr>′</span> = e<sup><i>u</i></sup> ⟹ {{-e^(-x)}}" },
+        { type: "build", mode: "chain", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{3(x^2-1)^4}}", src: "3(x^2-1)^4", hint: "{{h(u)}} = {{3u^4}}", sol: "<i>u</i> = {{x^2-1}}, <i>h</i> = {{3u^4}}, <i>u</i><span class=pr>′</span> = 2<i>x</i>, <i>h</i><span class=pr>′</span> = {{12u^3}} ⟹ {{12(x^2-1)^3*2x}} = {{24x(x^2-1)^3}}" },
+        { type: "build", mode: "chain", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{-2sin(3x)}}", src: "-2sin(3x)", hint: "{{h(u)}} = {{-2sin(u)}}", sol: "<i>u</i> = 3<i>x</i>, <i>h</i> = {{-2sin(u)}}, <i>u</i><span class=pr>′</span> = 3, <i>h</i><span class=pr>′</span> = {{-2cos(u)}} ⟹ {{-6cos(3x)}}" },
+        { type: "build", mode: "chain", q: "<span class='m'><i>k</i>(<i>x</i>) = </span>{{-e^(-2x^2)}}", src: "-e^(-2x^2)", hint: "Innen: {{-2x^2}}, Ableitung {{-4x}}", sol: "<i>u</i> = {{-2x^2}}, <i>h</i> = {{-e^u}}, <i>u</i><span class=pr>′</span> = {{-4x}}, <i>h</i><span class=pr>′</span> = {{-e^u}} ⟹ {{4xe^(-2x^2)}}" },
+        { type: "build", mode: "chain", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{sqrt(x^2+1)}}", src: "sqrt(x^2+1)", hint: "{{h(u)}} = {{sqrt(u)}} = {{u^(1/2)}}", sol: "<i>u</i> = {{x^2+1}}, <i>h</i> = {{u^(1/2)}}, <i>u</i><span class=pr>′</span> = 2<i>x</i>, <i>h</i><span class=pr>′</span> = {{1/2u^(-1/2)}} ⟹ {{x/sqrt(x^2+1)}}", dom: [0.2, 2] }
+      ]
+    },
+    {
+      t: "Kettenregel direkt",
+      guide: `Jetzt ohne Bausteine: Leite direkt ab. Denk an die <b>innere Ableitung</b>! Wenn sie fehlt, sagt dir die App Bescheid.`,
+      tasks: [
+        { src: "e^(-4x)-e^(4x)", ans: "-4e^(-4x)-4e^(4x)" },
+        { src: "250e^(0.015x)", ans: "3.75e^(0.015x)", inner: "0.015" },
+        { src: "7e^(2x-3)+4", ans: "14e^(2x-3)", inner: "2" },
+        { src: "-1/2e^(-0.5x-1)+2", ans: "1/4e^(-0.5x-1)", inner: "-0.5" },
+        { src: "4sin(5x-3)", ans: "20cos(5x-3)", inner: "5" },
+        { src: "3cos(4(x-2))", ans: "-12sin(4(x-2))", inner: "4" },
+        { src: "(3x+1)^4", ans: "12(3x+1)^3", inner: "3" },
+        { src: "3(x^2-1)^4+2x", ans: "24x(x^2-1)^3+2" },
+        { src: "-2sin(3x)-4x", ans: "-6cos(3x)-4" },
+        { src: "4x-e^(1-tx)", ans: "4+te^(1-tx)", hint: "<i>t</i> ist ein Parameter. Innere Ableitung von {{1-tx}} ist {{-t}}." },
+        { src: "sqrt(4x+1)", ans: "2/sqrt(4x+1)", dom: [0, 3], hint: "{{(4x+1)^(1/2)}} → {{1/2(4x+1)^(-1/2)*4}}" },
+        { src: "3/2e^(-5x^2-3x)", ans: "3/2e^(-5x^2-3x)(-10x-3)", dom: [-1, 0.5], hint: "Innere Ableitung: {{-10x-3}}" }
+      ]
+    }
+  ]
+};
+
+/* ---------------- A5 Produktregel ---------------- */
+SECTIONS.produkt = {
+  id: "produkt", title: "Produktregel", short: "Produkt-Profi", icon: "✖️", bg: "#fce7f3", size: "ausführlich",
+  desc: "Produkte zweier x-Terme: <span class='m'><i>u</i><span class=pr>′</span><i>v</i> + <i>uv</i><span class=pr>′</span></span>, und: Welche Regel brauche ich?",
+  learn: [
+    {
+      t: "Produktregel",
+      guide: `<ol><li>Spiele die Animation ab: <span class="c-b">u blau</span>, <span class="c-o">v orange</span>.</li><li>Merke dir das Muster „<i>u</i><span class=pr>′</span><i>v</i> + <i>uv</i><span class=pr>′</span>“.</li><li>Schau dir das zweite Beispiel mit Ausklammern an.</li></ol>`,
+      html: `<div class="card">Bei {{2xsin(x)}} oder {{e^x(x-2)^2}} werden <b>zwei Funktionsterme mit <i>x</i> multipliziert</b>. Dafür brauchst du die Produktregel.</div>
+        <div id="st10"></div>
+        <div class="card merke"><div class="ttl">✅ Merke: Produktregel</div>
+        <div class="formula"><span class="m"><i>f</i>(<i>x</i>) = <span class="c-b"><i>u</i>(<i>x</i>)</span> · <span class="c-o"><i>v</i>(<i>x</i>)</span> ⟹ <i>f</i><span class=pr>′</span>(<i>x</i>) = <span class="c-b"><i>u</i><span class=pr>′</span>(<i>x</i>)</span>·<span class="c-o"><i>v</i>(<i>x</i>)</span> + <span class="c-b"><i>u</i>(<i>x</i>)</span>·<span class="c-o"><i>v</i><span class=pr>′</span>(<i>x</i>)</span></span></div>
+        <div style="text-align:center">Einmal <i>u</i> ableiten (<i>v</i> bleibt), einmal <i>v</i> ableiten (<i>u</i> bleibt), dann addieren.</div></div>
+        <div class="card"><h3>Beispiel 2: <span class="m"><i>g</i>(<i>x</i>) = e<sup><i>x</i></sup>(<i>x</i> − 2)<sup>2</sup></span></h3>
+        <span class="c-b"><i>u</i> = e<sup><i>x</i></sup>, <i>u</i><span class=pr>′</span> = e<sup><i>x</i></sup></span> &nbsp; <span class="c-o"><i>v</i> = (<i>x</i>−2)<sup>2</sup>, <i>v</i><span class=pr>′</span> = 2(<i>x</i>−2)</span> (Kettenregel!)
+        <div class="formula"><span class="m"><i>g</i><span class=pr>′</span>(<i>x</i>) = </span>{{e^x(x-2)^2+e^x*2(x-2)}}</div>
+        <div class="formula">= {{e^x(x-2)*((x-2)+2)}} = {{x(x-2)e^x}}</div>
+        <div class="muted">Tipp: <b>e<sup><i>x</i></sup> ausklammern</b> macht das Ergebnis kurz und übersichtlich.</div></div>`,
+      init(b) {
+        stageIn(b, "#st10", [
+          { h: `<span>${LF}${K("u", "2<i>x</i>", "cb")}${K("dot", "·")}${K("v", "sin(<i>x</i>)", "co")}</span>`, c: "Gegeben: <b>f(x) = 2x · sin(x)</b>" },
+          { h: `<span>${K("lu", "<i>u</i>(<i>x</i>) =&nbsp;")}${K("uu", "2<i>x</i>", "hb", "u")}&nbsp;&nbsp;&nbsp;&nbsp;${K("lv", "<i>v</i>(<i>x</i>) =&nbsp;")}${K("vv", "sin(<i>x</i>)", "ho", "v")}</span>`, c: "<b>① Zerlegen:</b> u(x) = 2x (blau), v(x) = sin(x) (orange)" },
+          { h: `<span>${K("ldu", "<i>u</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("du", "2", "hb", "uu")}&nbsp;&nbsp;&nbsp;&nbsp;${K("ldv", "<i>v</i><span class=pr>′</span>(<i>x</i>) =&nbsp;")}${K("dv", "cos(<i>x</i>)", "ho", "vv")}</span>`, c: "<b>② Beide ableiten:</b> u′(x) = 2, v′(x) = cos(x)" },
+          { h: `<span>${LD}${K("p1", "2", "hb", "du")}${K("d1", "·")}${K("p2", "sin(<i>x</i>)", "co", "vv")}${K("pl", "&nbsp;+&nbsp;")}${K("p3", "2<i>x</i>", "cb", "uu")}${K("d2", "·")}${K("p4", "cos(<i>x</i>)", "ho", "dv")}</span>`, c: "<b>③ u′·v + u·v′</b>: links ist u abgeleitet, rechts v" },
+          { h: `<span>${LD}${K("k", "2", "hg", "p1")}${K("o", "(")}${K("p2", "sin(<i>x</i>)", "co")}${K("pl", "&nbsp;+&nbsp;")}${K("p3", "<i>x</i>", "cb")}&#8202;${K("p4", "cos(<i>x</i>)", "co")}${K("c", ")")}</span>`, c: "Wer mag, klammert 2 aus: <b>f′(x) = 2(sin(x) + x cos(x))</b>" }
+        ]);
+      }
+    },
+    {
+      t: "Welche Regel?",
+      guide: `Überlege bei jedem Term: Was wird <b>zuletzt</b> gerechnet? (Rechenbaum!) Ein <b>Produkt aus zwei <i>x</i>-Termen</b> → Produktregel. Steht eine Funktion <b>in</b> einer anderen → Kettenregel.`,
+      html: `<div class="card"><div class="scroll"><table class="t"><tr><th>zuletzt gerechnet …</th><th>Regel</th><th>Beispiel</th></tr>
+        <tr><td>Summe / Differenz</td><td>Summenregel</td><td>{{x^3+e^x}}</td></tr>
+        <tr><td>Zahl · Term</td><td>Faktorregel</td><td>{{5sin(x)}}</td></tr>
+        <tr><td><i>x</i>-Term · <i>x</i>-Term</td><td><b>Produktregel</b></td><td>{{x^2e^x}}</td></tr>
+        <tr><td>Funktion von einer Funktion</td><td><b>Kettenregel</b></td><td>{{e^(2x)}}, {{(3x+1)^5}}, {{sin(x^2)}}</td></tr></table></div>
+        <div class="muted" style="margin-top:.4rem">Bei {{xe^(2x)}} brauchst du <b>beide</b>: Produktregel und für {{e^(2x)}} die Kettenregel.</div></div>`,
+      tasks: [
+        { type: "cls", q: "Tippe an, welche Regel(n) du zum Ableiten brauchst. Wenn keine der beiden nötig ist, tippe nichts an.", cats: ["Produktregel", "Kettenregel"],
+          items: [["{{x^2e^x}}", 0], ["{{(3x+1)^5}}", 1], ["{{e^(2x)}}", 1], ["{{(x^3-2)sin(x)}}", 0], ["{{sin(4x^2)}}", 1], ["{{5xe^x}}", 0], ["{{ex+2x^2}}", []], ["{{sqrt(x^2+1)}}", 1], ["{{xcos(x)}}", 0], ["{{xe^(2x)}}", [0, 1]], ["{{3sin(x)}}", []]],
+          hint: "{{5xe^x}}: Die 5 ist nur ein Faktor, aber <i>x</i> und {{e^x}} sind zwei <i>x</i>-Terme → Produkt.", sol: "Produktregel: {{x^2e^x}}, {{(x^3-2)sin(x)}}, {{5xe^x}}, {{xcos(x)}}, {{xe^(2x)}}<br>Kettenregel: {{(3x+1)^5}}, {{e^(2x)}}, {{sin(4x^2)}}, {{sqrt(x^2+1)}}, {{xe^(2x)}}<br>keine: {{ex+2x^2}}, {{3sin(x)}}" }
+      ]
+    }
+  ],
+  practice: [
+    {
+      t: "Produkt-Bausteine",
+      guide: `Bestimme <i>u</i>, <i>v</i> und ihre Ableitungen. Dann setze nach <b><i>u</i><span class=pr>′</span><i>v</i> + <i>uv</i><span class=pr>′</span></b> zusammen. (Für <i>f</i><span class=pr>′</span> ist jede richtige Form erlaubt, du musst nicht vereinfachen.)`,
+      tasks: [
+        { type: "build", mode: "prod", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{x^2e^x}}", src: "x^2e^x", sol: "<i>u</i> = <i>x</i>², <i>v</i> = e<sup><i>x</i></sup>, <i>u</i><span class=pr>′</span> = 2<i>x</i>, <i>v</i><span class=pr>′</span> = e<sup><i>x</i></sup> ⟹ {{2xe^x+x^2e^x}} = {{(x^2+2x)e^x}}" },
+        { type: "build", mode: "prod", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{(x^3-2)sin(x)}}", src: "(x^3-2)sin(x)", sol: "{{3x^2sin(x)+(x^3-2)cos(x)}}" },
+        { type: "build", mode: "prod", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{xcos(x)}}", src: "xcos(x)", sol: "{{1*cos(x)+x*(-sin(x))}} = {{cos(x)-xsin(x)}}" },
+        { type: "build", mode: "prod", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{(x-3)e^(2x)}}", src: "(x-3)e^(2x)", hint: "{{v(x)}} = {{e^(2x)}} → Kettenregel: <span class='m'><i>v</i><span class=pr>′</span>(<i>x</i>)</span> = {{2e^(2x)}}", sol: "{{1*e^(2x)+(x-3)*2e^(2x)}} = {{(2x-5)e^(2x)}}" },
+        { type: "build", mode: "prod", q: "<span class='m'><i>f</i>(<i>x</i>) = </span>{{8xsin(3x)}}", src: "8xsin(3x)", hint: "{{u(x)}} = {{8x}}, {{v(x)}} = {{sin(3x)}}", sol: "{{8sin(3x)+8x*3cos(3x)}} = {{8sin(3x)+24xcos(3x)}}" }
+      ]
+    },
+    {
+      t: "Produktregel direkt",
+      guide: `Leite direkt ab. Jede richtige Form zählt, ausklammern ist erlaubt, aber nicht nötig.`,
+      tasks: [
+        { src: "xsin(x)", ans: "sin(x)+xcos(x)" },
+        { src: "x^2e^x", ans: "(x^2+2x)e^x" },
+        { src: "5xe^x", ans: "5e^x(1+x)" },
+        { src: "(x-3)e^(2x)", ans: "(2x-5)e^(2x)" },
+        { src: "cos(x)e^(4x)", ans: "e^(4x)(4cos(x)-sin(x))" },
+        { src: "e^x(x-2)^2", ans: "x(x-2)e^x" },
+        { src: "(x+1)e^(-x)", ans: "-xe^(-x)" },
+        { src: "e^xsin(x)", ans: "e^x(sin(x)+cos(x))" }
+      ]
+    },
+    {
+      t: "Mix",
+      guide: `Alles gemischt: Entscheide selbst, welche Regel du brauchst. Gut zur Vorbereitung auf die Klassenarbeit.`,
+      tasks: [
+        { src: "x^2+e^(2x)", ans: "2x+2e^(2x)" },
+        { src: "xe^(2x)", ans: "e^(2x)(1+2x)", hint: "Produktregel, und für {{e^(2x)}} die Kettenregel." },
+        { src: "sin(x^2)", ans: "2xcos(x^2)", inner: "2x" },
+        { src: "(2x+1)^3+x^2", ans: "6(2x+1)^2+2x" },
+        { src: "3x^2e^(-x)", ans: "e^(-x)(6x-3x^2)" },
+        { src: "cos(2x)+5", ans: "-2sin(2x)" },
+        { src: "1/(2x+1)", ans: "-2/(2x+1)^2", dom: [0, 3], hint: "{{1/(2x+1)}} = {{(2x+1)^(-1)}}" },
+        { src: "1/2e^4-3x-5cos(pi(x-3))", ans: "-3+5pi*sin(pi(x-3))", hint: "{{1/2e^4}} ist eine Konstante. Innere Ableitung von {{pi(x-3)}} ist π." }
+      ]
+    }
+  ]
+};
+</script>
+<script>
+"use strict";
+const APP_INFO = { title: "Ableitungsregeln", sub: "Differentialrechnung · Trainer 1", others: [
+  { name: "Verständnis & Anwendung", href: "M_Ableitung_Anwendung.html", icon: "🔭" },
+  { name: "Ich-kann-Liste KA 2", href: "M_Ich_kann_Liste_KA2.html", icon: "📝" }] };
+assignIds(); storeTotals(); initKbd(); render();
+</script>
+</body>
+</html>

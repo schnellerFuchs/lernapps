@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ich-kann-Liste · Klassenarbeit Nr. 2 · Differentialrechnung</title>
+<style>
+:root{--ink:#1f2933;--line:#3a3a3a;--sec:#dce9f6;--head:#e9ecef;--ok:#2e7d32;--mid:#e0a100;--no:#c62828;--accent:#1565c0;--bg:#eef2f6;--cross:#0d2a6b;--blue:#2563eb;--green:#16a34a;--orange:#ea580c;--purple:#7c3aed}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit}
+.wrap{max-width:1020px;margin:0 auto;padding:12px}
+.sheet{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:16px}
+.kopf{display:grid;grid-template-columns:2fr 1fr;border:1.5px solid var(--line);margin-bottom:14px}
+.kopf>div{padding:8px 12px}
+.kopf .l{background:var(--head);border-right:1.5px solid var(--line)}
+.kopf .l b{font-size:1.1rem;display:block}
+.kopf .r label{display:flex;gap:6px;align-items:baseline;font-weight:700;margin:2px 0}
+.kopf input{font:inherit;font-weight:400;border:none;border-bottom:1.5px solid #999;width:100%;min-width:0;padding:1px 3px;background:transparent;border-radius:0}
+.kopf input:focus{outline:none;border-bottom-color:var(--accent)}
+h1{font-size:1.3rem;text-align:center;text-decoration:underline;text-underline-offset:4px;margin:6px 0 12px}
+.hints{display:grid;gap:8px;margin:10px 0}
+.hint{border-radius:10px;padding:9px 13px;font-size:.93rem;border-left:6px solid}
+.hint.how{background:#eef4fb;border-color:var(--accent)}
+.hint.save{background:#e8f5e9;border-color:var(--ok)}
+.hint.yellow{background:#fffbe6;border-color:#f2c200}
+.hint ul{margin:4px 0 0;padding-left:20px}
+/* Dashboard */
+.dash{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:700px){.dash{grid-template-columns:1fr}}
+.card{background:#f8fafc;border:1px solid #dde4ec;border-radius:12px;padding:10px 13px}
+.ptitle{font-weight:800;margin-bottom:6px}
+.bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#e5e7eb}
+.bar>div{height:100%;transition:width .5s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bdg{border:1.5px solid #d1d5db;border-radius:99px;padding:2px 9px;font-size:.8rem;background:#fff;color:#9ca3af}
+.bdg.got{border-color:#f59e0b;background:#fffbeb;color:#92400e;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:.9rem;text-decoration:none;color:var(--ink);display:inline-block}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sm{padding:3px 9px;font-size:.82rem;border-radius:8px}
+/* Tabelle */
+table.ik{border-collapse:collapse;width:100%;table-layout:fixed}
+table.ik th,table.ik td{border:1.5px solid var(--line);padding:6px 8px;vertical-align:middle}
+table.ik thead th{background:var(--head);font-size:.85rem;text-align:center}
+table.ik thead th.inh{font-size:1.15rem;text-align:center}
+col.c1{width:auto}col.c2{width:22%}col.c3{width:9%}
+tr.sec td{background:var(--sec);font-weight:800;font-style:italic;font-size:1.05rem}
+tr.topic td{background:#f6f8fb;font-weight:700}
+tr.topic .cnt{float:right;font-weight:600;font-size:.82rem;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:99px;padding:0 8px}
+tr.topic .cnt.full{background:#dcfce7;border-color:#86efac;color:#166534}
+tr.topic .mat{font-weight:400;font-size:.85rem;color:#334155}
+tr.topic.red td:first-child,tr.topic.red .mat{color:#c62828}
+td.st{font-size:.96rem}
+td.st .acts{margin-top:4px;display:flex;flex-wrap:wrap;gap:5px}
+td.matc{font-size:.82rem;color:#334155}
+.tp{display:inline-block;margin-top:3px;font-size:.75rem;border-radius:99px;padding:0 7px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+td.x{text-align:center;cursor:pointer;position:relative;height:58px;user-select:none;-webkit-user-select:none}
+td.x:hover{background:#f1f5f9}
+td.x .mk{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:2rem;color:var(--cross);line-height:1;display:inline-block}
+td.x.on .mk{animation:pop .45s}
+td.x.s.on{background:#e8f5e9}td.x.u.on{background:#fff8e1}td.x.n.on{background:#ffebee}
+.thumb{font-size:1.6rem;display:block;line-height:1.1}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg);opacity:0}60%{transform:scale(1.3)}100%{transform:none}}
+b.op{color:#0d47a1}
+.m{font-family:"Cambria Math","Times New Roman",Georgia,serif;white-space:nowrap}
+.m i{font-style:italic}.m sup{font-size:.72em;line-height:0;vertical-align:.62em}
+.pr{margin-left:.16em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.95em}
+.fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .15em;line-height:1.15}.fr>span:last-child{padding:0 .15em;line-height:1.15}
+.sq>span{border-top:1.3px solid currentColor;padding:0 .1em;margin-left:.05em}
+svg.chart{width:100%;height:auto;display:block;border-radius:10px}
+/* Modal */
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:#fff;border-radius:18px;max-width:560px;width:100%;padding:16px;max-height:92vh;overflow:auto;animation:pop .35s}
+.modal h3{margin:0 0 6px}
+.opts{display:grid;gap:7px;margin:10px 0}
+.opt{border:2px solid #cbd5e1;background:#fff;border-radius:11px;padding:9px 11px;text-align:left;cursor:pointer;font-size:1rem}
+.opt.right{border-color:var(--ok);background:#dcfce7}.opt.wrong{border-color:var(--no);background:#fee2e2}
+.fb{font-weight:700;margin:6px 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--no)}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:95;background:linear-gradient(135deg,#f59e0b,#facc15);color:#3b2300;font-weight:900;font-size:1.2rem;padding:.4rem 1.1rem;border-radius:99px;box-shadow:0 6px 20px rgba(245,158,11,.5);animation:fl 1.8s forwards;pointer-events:none;white-space:nowrap}
+@keyframes fl{0%{opacity:0;top:22%}15%{opacity:1;top:18%}80%{opacity:1}100%{opacity:0;top:12%}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.merke{background:#f0fdf4;border-left:5px solid var(--ok);border-radius:10px;padding:8px 11px;margin:8px 0}
+.foot{text-align:center;color:#64748b;font-size:.8rem;margin:14px 0 4px}
+/* Druck */
+.pmark{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt}
+  .wrap{max-width:none;padding:0}.sheet{box-shadow:none;padding:0}
+  .no-print,.acts,.tp,tr.topic .cnt{display:none!important}
+  td.x{height:auto}td.x .mk{font-size:18pt}
+  td.x.on{background:none!important}
+  body.print-empty td.x .mk{visibility:hidden}
+  tr{break-inside:avoid;page-break-inside:avoid}tr.sec,tr.topic{break-after:avoid;page-break-after:avoid}
+  .kopf input{border:none}
+  #confetti,.modalbg,.toast{display:none!important}
+  .tblwrap{overflow:visible!important}
+  table.ik{width:99.5%}
+  table.ik th,table.ik td{padding:4px 6px}
+}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="sheet" id="sheet"></div></div>
+<canvas id="confetti"></canvas>
+<script>
+"use strict";
+/* =====================================================================
+   Kern: Hilfsfunktionen, Termparser, Satz, Diagramme, Animationsbühne
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return "–";
+  const f = Math.pow(10, d);
+  let s = (Math.round(x * f) / f).toFixed(d);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  if (s === "-0") s = "0";
+  return s.replace(".", ",").replace("-", "−");
+}
+function hashStr(s) { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; }
+function seededShuffle(arr, seed) {
+  const a = arr.slice(); let s = seed || 1;
+  for (let i = a.length - 1; i > 0; i--) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------------- Termparser ---------------- */
+const FUNCS = ["sqrt", "sin", "cos", "tan", "ln", "exp"];
+function tokenize(src) {
+  let s = String(src);
+  s = s.replace(/[−–]/g, "-").replace(/[·×∙⋅]/g, "*").replace(/:/g, "/").replace(/²/g, "^2").replace(/³/g, "^3")
+       .replace(/\[/g, "(").replace(/\]/g, ")").replace(/π/g, "pi").replace(/√/g, "sqrt").replace(/′|'/g, "'");
+  s = s.replace(/^\s*[a-zA-Z]{1,2}'*\s*\(\s*[a-z]\s*\)\s*=/, ""); // "f'(x) =" am Anfang entfernen
+  s = s.replace(/^\s*y\s*=/, "");
+  if (/'/.test(s)) throw Error("Strich ′ ist im Term nicht erlaubt");
+  const T = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (/[0-9.,]/.test(c)) {
+      let j = i; while (j < s.length && /[0-9.,]/.test(s[j])) j++;
+      const raw = s.slice(i, j).replace(",", ".");
+      if ((raw.match(/\./g) || []).length > 1 || raw === ".") throw Error("Zahl „" + s.slice(i, j) + "“ ist ungültig");
+      T.push({ k: "n", v: parseFloat(raw) }); i = j; continue;
+    }
+    if (/[a-zA-Z]/.test(c)) {
+      let m = null;
+      for (const f of ["sqrt", "sin", "cos", "tan", "ln", "exp", "pi"]) if (s.startsWith(f, i)) { m = f; break; }
+      if (m) { T.push(m === "pi" ? { k: "c", v: Math.PI, n: "π" } : { k: "f", n: m }); i += m.length; continue; }
+      if (c === "e") { T.push({ k: "c", v: Math.E, n: "e" }); i++; continue; }
+      T.push({ k: "v", n: c }); i++; continue;
+    }
+    if ("+-*/^()".includes(c)) { T.push({ k: c }); i++; continue; }
+    throw Error("Unbekanntes Zeichen „" + c + "“");
+  }
+  let open = 0; for (const t of T) { if (t.k === "(") open++; if (t.k === ")") open--; if (open < 0) throw Error("Zu viele „)“"); }
+  while (open-- > 0) T.push({ k: ")" });
+  return T;
+}
+function parse(str) {
+  const T = tokenize(str); let p = 0;
+  if (!T.length) throw Error("Noch leer");
+  const peek = () => T[p], eat = k => (T[p] && T[p].k === k) ? (p++, true) : false;
+  const startsAtom = tk => tk && (tk.k === "n" || tk.k === "v" || tk.k === "c" || tk.k === "f" || tk.k === "(");
+  function expr() { let a = term(); while (peek() && (peek().k === "+" || peek().k === "-")) { const op = T[p++].k; a = { t: "b", op, a, b: term() }; } return a; }
+  function term() {
+    let a = unary();
+    for (;;) {
+      const tk = peek();
+      if (tk && (tk.k === "*" || tk.k === "/")) { p++; a = { t: "b", op: tk.k, a, b: unary() }; }
+      else if (startsAtom(tk)) a = { t: "b", op: "*", a, b: power(), imp: true };
+      else break;
+    }
+    return a;
+  }
+  function unary() { if (eat("-")) return { t: "neg", a: unary() }; if (eat("+")) return unary(); return power(); }
+  function power() { const b = atom(); if (eat("^")) return { t: "b", op: "^", a: b, b: unary() }; return b; }
+  function atom() {
+    const tk = T[p++];
+    if (!tk) throw Error("Term ist unvollständig");
+    if (tk.k === "n") return { t: "n", v: tk.v };
+    if (tk.k === "c") return { t: "c", v: tk.v, n: tk.n };
+    if (tk.k === "v") return { t: "v", n: tk.n };
+    if (tk.k === "f") { if (!peek()) throw Error(tk.n + " braucht ein Argument"); const a = (peek().k === "(") ? atom() : power(); return { t: "f", n: tk.n, a }; }
+    if (tk.k === "(") { if (peek() && peek().k === ")") throw Error("Leere Klammer"); const e = expr(); if (!eat(")")) throw Error("Klammer „)“ fehlt"); return { t: "p", a: e }; }
+    throw Error("„" + (tk.k === "^" ? "^" : tk.k) + "“ steht an falscher Stelle");
+  }
+  const r = expr();
+  if (p < T.length) throw Error("„" + T[p].k + "“ steht an falscher Stelle");
+  return r;
+}
+function varsOf(n, set = new Set()) { if (!n) return set; if (n.t === "v") set.add(n.n); ["a", "b"].forEach(k => n[k] && typeof n[k] === "object" && varsOf(n[k], set)); return set; }
+const FN_IMPL = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, exp: Math.exp };
+function compileAST(n) {
+  switch (n.t) {
+    case "n": case "c": { const v = n.v; return () => v; }
+    case "v": { const k = n.n; return E => E[k]; }
+    case "p": return compileAST(n.a);
+    case "neg": { const f = compileAST(n.a); return E => -f(E); }
+    case "f": { const f = compileAST(n.a), F = FN_IMPL[n.n]; return E => F(f(E)); }
+    case "b": {
+      const a = compileAST(n.a), b = compileAST(n.b);
+      switch (n.op) {
+        case "+": return E => a(E) + b(E);
+        case "-": return E => a(E) - b(E);
+        case "*": return E => a(E) * b(E);
+        case "/": return E => a(E) / b(E);
+        case "^": return E => Math.pow(a(E), b(E));
+      }
+    }
+  }
+  throw Error("?");
+}
+const CACHE = new Map();
+function fnOf(str, v = "x") {
+  const key = v + "|" + str;
+  if (!CACHE.has(key)) { const f = compileAST(parse(str)); CACHE.set(key, x => f({ t: 1, a: 1, x, [v]: x })); }
+  return CACHE.get(key);
+}
+function evalNum(str) { const ast = parse(str); const vs = varsOf(ast); if (vs.size) throw Error("Bitte nur eine Zahl eingeben"); return compileAST(ast)({}); }
+
+/* ---------------- Schöner Formelsatz ---------------- */
+function fmtN(v) {
+  if (Math.abs(v - Math.round(v)) < 1e-12) return String(Math.round(v));
+  return fmt(v, 6);
+}
+const strip = n => n.t === "p" ? n.a : n;
+function startsWithDigit(n) { while (n) { if (n.t === "n") return true; if (n.t === "b" && n.op !== "/") n = n.a; else return false; } return false; }
+function P(n) {
+  switch (n.t) {
+    case "n": return fmtN(n.v);
+    case "c": return n.n;
+    case "v": return "<i>" + n.n + "</i>";
+    case "p": return "(" + P(n.a) + ")";
+    case "neg": { const a = n.a; const inner = (a.t === "b" && (a.op === "+" || a.op === "-")) ? "(" + P(a) + ")" : P(a); return "−" + inner; }
+    case "f": if (n.n === "sqrt") return '<span class="sq">√<span>' + P(strip(n.a)) + "</span></span>"; return n.n + "(" + P(strip(n.a)) + ")";
+    case "b": {
+      const A = n.a, B = n.b;
+      const wrapNeg = x => x.t === "neg" ? "(" + P(x) + ")" : P(x);
+      if (n.op === "+") return P(A) + " + " + wrapNeg(B);
+      if (n.op === "-") return P(A) + " − " + wrapNeg(B);
+      if (n.op === "/") {
+        if (A.t === "neg") return "−" + '<span class="fr"><span>' + P(strip(A.a)) + "</span><span>" + P(strip(B)) + "</span></span>";
+        return '<span class="fr"><span>' + P(strip(A)) + "</span><span>" + P(strip(B)) + "</span></span>";
+      }
+      if (n.op === "*") {
+        const left = (A.t === "b" && (A.op === "+" || A.op === "-")) ? "(" + P(A) + ")" : P(A);
+        let right = (B.t === "b" && (B.op === "+" || B.op === "-")) ? "(" + P(B) + ")" : wrapNeg(B);
+        let sep;
+        if (startsWithDigit(B) || B.t === "neg") sep = "·";
+        else if (!n.imp && A.t !== "n" && !(A.t === "b" && A.op === "/")) sep = "·";
+        else if (B.t === "f") sep = "&#8202;";
+        else sep = "";
+        return left + sep + right;
+      }
+      if (n.op === "^") {
+        const base = (A.t === "n" || A.t === "v" || A.t === "c" || A.t === "p") ? P(A) : "(" + P(A) + ")";
+        return base + "<sup>" + P(strip(B)) + "</sup>";
+      }
+    }
+  }
+  return "?";
+}
+function pp(str) { try { return '<span class="m">' + P(parse(str)) + "</span>"; } catch (e) { return '<span class="m">' + str + "</span>"; } }
+/* Vorlagen: {{term}} wird zu schönem Formelsatz */
+function T(s) { return String(s).replace(/\{\{(.+?)\}\}/g, (_, e) => pp(e)); }
+
+/* ---------------- Termvergleich ---------------- */
+function samplePoints(dom, n = 14) {
+  const [a, b] = dom || [-2.6, 2.9]; const pts = [];
+  for (let k = 0; k < n; k++) pts.push(a + (b - a) * ((k * 0.6180339887 + 0.1173) % 1));
+  return pts;
+}
+const PARAM_VALS = [1.37, -0.83, 2.21, 0.59, -1.6, 3.1];
+function envFor(v, x, k) { return { [v]: x, x, u: x, t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6] }; }
+function close(a, b, tol = 1e-6) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)); }
+/* vergleicht Term s mit Referenzfunktion ref(env) */
+function sameFn(userF, refF, v = "x", dom) {
+  let valid = 0;
+  for (const [k, x] of samplePoints(dom).entries()) {
+    const E = envFor(v, x, k); const r = refF(E); if (!isFinite(r)) continue;
+    const u = userF(E); if (!isFinite(u)) return false;
+    if (!close(u, r)) return false; valid++;
+  }
+  return valid >= 4;
+}
+function numDeriv(F, v = "x") { const hh = 1e-5; return E => { const E1 = Object.assign({}, E), E2 = Object.assign({}, E); E1[v] += hh; E2[v] -= hh; if (v === "x") { E1.u = E1.x; E2.u = E2.x; } return (F(E1) - F(E2)) / (2 * hh); }; }
+function sameFnLoose(userF, refF, v, dom) {
+  let valid = 0;
+  for (const [k, x] of samplePoints(dom).entries()) {
+    const E = envFor(v, x, k); const r = refF(E); if (!isFinite(r) || Math.abs(r) > 1e6) continue;
+    const u = userF(E); if (!isFinite(u)) return false;
+    if (!close(u, r, 2e-4)) return false; valid++;
+  }
+  return valid >= 4;
+}
+
+/* ---------------- Diagramme (SVG) ---------------- */
+const COL = { blue: "#2563eb", orange: "#ea580c", green: "#16a34a", purple: "#7c3aed", red: "#dc2626", pink: "#db2777", grey: "#94a3b8", ink: "#1e293b", teal: "#0d9488" };
+const HALO = "paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round";
+let clipN = 0;
+function niceStep(range) { const raw = range / 8, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+class Chart {
+  constructor(svg, o) {
+    this.svg = svg; this.W = 640; this.H = 420; this.pad = 6;
+    Object.assign(this, o || {});
+    svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
+    svg.classList.add("chart");
+    this.cid = "clp" + (clipN++);
+  }
+  setDomain(x0, x1, y0, y1) { this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; return this; }
+  sx(x) { return this.pad + (x - this.x0) / (this.x1 - this.x0) * (this.W - 2 * this.pad); }
+  sy(y) { return this.H - this.pad - (y - this.y0) / (this.y1 - this.y0) * (this.H - 2 * this.pad); }
+  ix(px) { return this.x0 + (px - this.pad) / (this.W - 2 * this.pad) * (this.x1 - this.x0); }
+  iy(py) { return this.y0 + (this.H - this.pad - py) / (this.H - 2 * this.pad) * (this.y1 - this.y0); }
+  cl(v) { return Math.max(-4000, Math.min(4000, v)); }
+  begin() {
+    const s = this.svg; s.innerHTML = "";
+    const defs = el("defs", {}, s), cp = el("clipPath", { id: this.cid }, defs);
+    el("rect", { x: 0, y: 0, width: this.W, height: this.H }, cp);
+    const mk = el("marker", { id: this.cid + "a", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#334155" }, mk);
+    this.bg = el("g", {}, s);
+    el("rect", { x: 0, y: 0, width: this.W, height: this.H, fill: "#fff", rx: 10 }, this.bg);
+    const xs = this.xstep || niceStep(this.x1 - this.x0), ys = this.ystep || niceStep(this.y1 - this.y0);
+    const ox = Math.min(Math.max(0, this.x0), this.x1), oy = Math.min(Math.max(0, this.y0), this.y1);
+    const X0 = this.sx(ox), Y0 = this.sy(oy);
+    const lab = this.xlabels || ((x) => fmt(x, 2));
+    for (let x = Math.ceil(this.x0 / xs - 1e-9) * xs; x <= this.x1 + 1e-9; x += xs) {
+      const px = this.sx(x);
+      el("line", { x1: px, x2: px, y1: 0, y2: this.H, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      if (Math.abs(x) > 1e-9 && px > 14 && px < this.W - 24) el("text", { x: px, y: Math.min(this.H - 6, Y0 + 17), "text-anchor": "middle", "font-size": 14, fill: "#475569", style: HALO }, this.bg).textContent = lab(x);
+    }
+    for (let y = Math.ceil(this.y0 / ys - 1e-9) * ys; y <= this.y1 + 1e-9; y += ys) {
+      const py = this.sy(y);
+      el("line", { x1: 0, x2: this.W, y1: py, y2: py, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      if (Math.abs(y) > 1e-9 && py > 18 && py < this.H - 8) el("text", { x: X0 - 6 < 30 ? X0 + 6 : X0 - 6, y: py + 5, "text-anchor": X0 - 6 < 30 ? "start" : "end", "font-size": 14, fill: "#475569", style: HALO }, this.bg).textContent = fmt(y, 2);
+    }
+    el("line", { x1: 0, x2: this.W - 2, y1: Y0, y2: Y0, stroke: "#334155", "stroke-width": 1.7, "marker-end": `url(#${this.cid}a)` }, this.bg);
+    el("line", { x1: X0, x2: X0, y1: this.H, y2: 2, stroke: "#334155", "stroke-width": 1.7, "marker-end": `url(#${this.cid}a)` }, this.bg);
+    el("text", { x: this.W - 8, y: Y0 - 8, "text-anchor": "end", "font-size": 16, "font-style": "italic", fill: "#334155" }, this.bg).textContent = this.xname || "x";
+    el("text", { x: X0 + 9, y: 17, "font-size": 16, "font-style": "italic", fill: "#334155" }, this.bg).textContent = this.yname || "y";
+    this.g = el("g", { "clip-path": `url(#${this.cid})` }, s);
+    this.fg = el("g", {}, s);
+    return this;
+  }
+  inside(x, y) { return x >= this.x0 && x <= this.x1 && y >= this.y0 && y <= this.y1; }
+  fn(f, attrs, a, b) {
+    a = Math.max(a === undefined ? this.x0 : a, this.x0); b = Math.min(b === undefined ? this.x1 : b, this.x1);
+    if (b <= a) return;
+    const n = 500; let d = "", pen = false; const span = this.y1 - this.y0;
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n, y = f(x);
+      if (!isFinite(y) || y > this.y1 + 3 * span || y < this.y0 - 3 * span) { pen = false; continue; }
+      d += (pen ? "L" : "M") + this.sx(x).toFixed(1) + "," + this.cl(this.sy(y)).toFixed(1); pen = true;
+    }
+    return el("path", Object.assign({ d, fill: "none", stroke: COL.blue, "stroke-width": 3.4, "stroke-linejoin": "round", "stroke-linecap": "round" }, attrs), this.g);
+  }
+  line(xa, ya, xb, yb, attrs) { return el("line", Object.assign({ x1: this.sx(xa), y1: this.cl(this.sy(ya)), x2: this.sx(xb), y2: this.cl(this.sy(yb)), stroke: COL.ink, "stroke-width": 2 }, attrs), this.g); }
+  infLine(x, y, m, attrs) { const w = this.x1 - this.x0, xa = this.x0 - w, xb = this.x1 + w; return this.line(xa, y + m * (xa - x), xb, y + m * (xb - x), attrs); }
+  dot(x, y, color, r = 7) { if (!this.inside(x, y)) return; return el("circle", { cx: this.sx(x), cy: this.sy(y), r, fill: color, stroke: "#fff", "stroke-width": 2.2 }, this.fg); }
+  label(x, y, str, attrs, dx = 0, dy = 0) {
+    const px = Math.max(4, Math.min(this.W - 4, this.sx(x) + dx)), py = Math.max(16, Math.min(this.H - 6, this.sy(y) + dy));
+    const t = el("text", Object.assign({ x: px, y: py, "font-size": 16, "font-weight": 700, style: HALO }, attrs), this.fg); t.textContent = str; return t;
+  }
+  pxText(px, py, str, attrs) { const t = el("text", Object.assign({ x: px, y: py, "font-size": 16, "font-weight": 700, style: HALO }, attrs), this.fg); t.textContent = str; return t; }
+  triangle(xa, ya, xb, yb, color, fill, tx, ty) {
+    const A = [this.sx(xa), this.sy(ya)], C = [this.sx(xb), this.sy(ya)], B = [this.sx(xb), this.sy(yb)];
+    el("polygon", { points: [A, C, B].map(p => p.map(v => this.cl(v)).join(",")).join(" "), fill, stroke: "none" }, this.g);
+    el("line", { x1: A[0], y1: A[1], x2: C[0], y2: C[1], stroke: color, "stroke-width": 2.5 }, this.g);
+    el("line", { x1: C[0], y1: this.cl(C[1]), x2: B[0], y2: this.cl(B[1]), stroke: color, "stroke-width": 2.5 }, this.g);
+    if (tx && Math.abs(C[0] - A[0]) > 30) this.pxText((A[0] + C[0]) / 2, A[1] + (yb >= ya ? 20 : -8), tx, { "text-anchor": "middle", fill: color, "font-size": 14 });
+    if (ty && Math.abs(B[1] - C[1]) > 20) this.pxText(C[0] + 7, (C[1] + B[1]) / 2 + 5, ty, { fill: color, "font-size": 14 });
+  }
+  enableDrag(cb) {
+    const s = this.svg; let down = false;
+    const hnd = e => { const r = s.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width * this.W, py = (e.clientY - r.top) / r.height * this.H; cb(this.ix(px), this.iy(py), e.type); };
+    s.addEventListener("pointerdown", e => { down = true; try { s.setPointerCapture(e.pointerId); } catch (_) {} hnd(e); e.preventDefault(); });
+    s.addEventListener("pointermove", e => { if (down) hnd(e); });
+    const up = () => { down = false; }; s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
+  }
+}
+function svgEl(cls) { const s = document.createElementNS(NS, "svg"); if (cls) s.setAttribute("class", cls); return s; }
+const PI_LABELS = x => { const k = Math.round(x / (Math.PI / 2)); if (Math.abs(x - k * Math.PI / 2) > 1e-6) return fmt(x, 1); const m = { "-4": "−2π", "-3": "−3π/2", "-2": "−π", "-1": "−π/2", "1": "π/2", "2": "π", "3": "3π/2", "4": "2π", "5": "5π/2", "6": "3π" }; return m[k] || fmt(x, 1); };
+
+/* ---------------- Animationsbühne mit „Magic Move“ ---------------- */
+/* frames: [{h: HTML, c: Untertitel}] – Elemente mit class="k" data-k="name" wandern zwischen den Bildern.
+   data-f="name" lässt ein neues Element an der Position von name starten. */
+function magicMove(box, html, old) {
+  box.innerHTML = html;
+  if (typeof box.animate !== "function") return;
+  $$(".k", box).forEach(e => {
+    const key = e.dataset.f || e.dataset.k, r0 = old[key];
+    if (r0) {
+      const r1 = e.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 950, easing: "cubic-bezier(.45,0,.2,1)" });
+    } else e.animate([{ opacity: 0, transform: "translateY(-14px) scale(1.3)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: 380, easing: "ease-out", fill: "backwards" });
+  });
+}
+/* Bisherige Schritte bleiben als Zeilen stehen (frame.nokeep = nur Zwischenbild, wird nicht gesammelt) */
+function histHTML(h) { return h.replace(/ data-k="/g, ' data-h="').replace(/ data-f="[^"]*"/g, "").replace(/\bk h([bogpk])\b/g, "k c$1"); }
+function Stage(host, frames, opts = {}) {
+  const st = h("div", "stage");
+  st.innerHTML = `<div class="scr"><div class="hist"></div><div class="cur"></div></div><div class="cap"></div><div class="bar"><button title="Neustart">⟲</button><button title="zurück">◀</button><button class="play">▶ Abspielen</button><button title="weiter">▶</button></div><div class="dots"></div>`;
+  host.appendChild(st);
+  const hist = $(".hist", st), cur = $(".cur", st), cap = $(".cap", st), [bRe, bPrev, bPlay, bNext] = $$(".bar button", st), dots = $(".dots", st);
+  frames.forEach(() => dots.appendChild(h("i")));
+  let i = -1, timer = null;
+  function go(n, instant) {
+    n = Math.max(0, Math.min(frames.length - 1, n)); i = n;
+    const old = {};
+    $$("[data-h]", hist).forEach(e => { old[e.dataset.h] = e.getBoundingClientRect(); });
+    $$("[data-k]", cur).forEach(e => { old[e.dataset.k] = e.getBoundingClientRect(); });
+    hist.innerHTML = frames.slice(0, n).filter(f => !f.nokeep).map(f => `<div class="row1">${histHTML(f.h)}</div>`).join("");
+    if (instant) cur.innerHTML = frames[n].h; else magicMove(cur, frames[n].h, old);
+    cap.innerHTML = frames[n].c || "";
+    $$("i", dots).forEach((d, k) => d.classList.toggle("on", k <= n));
+    if (n === frames.length - 1) stop(true);
+  }
+  function stop(done) { clearInterval(timer); timer = null; bPlay.textContent = done ? "⟲ Nochmal" : "▶ Abspielen"; }
+  function play() {
+    if (timer) { stop(); return; }
+    if (i >= frames.length - 1) go(0, true);
+    bPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => { if (i >= frames.length - 1) stop(true); else go(i + 1); }, opts.speed || 3000);
+  }
+  bPlay.onclick = play; bNext.onclick = () => { stop(); go(i + 1); }; bPrev.onclick = () => { stop(); go(i - 1); }; bRe.onclick = () => { stop(); go(0, true); };
+  go(0, true);
+  return { go, play };
+}
+/* kleine Helfer für Bühnen-Bausteine */
+const K = (key, html, cls = "", from) => `<span class="k ${cls}" data-k="${key}"${from ? ` data-f="${from}"` : ""}>${html}</span>`;
+const OP = s => `<span class="op">${s}</span>`;
+</script>
+<script>
+"use strict";
+/* =====================================================================
+   Ich-kann-Liste Klassenarbeit Nr. 2 (Differentialrechnung)
+   ===================================================================== */
+const P_ = "<span class=pr>′</span>";
+const Mm = s => `<span class="m">${s}</span>`;
+const fpx_ = (n = "f", v = "x") => Mm(`<i>${n}</i>${P_}(<i>${v}</i>)`);
+const TA = (route, label, sec) => ({ href: "M_Ableitungsregeln.html#/A/" + route, label, sec });
+const TB = (route, label, sec) => ({ href: "M_Ableitung_Anwendung.html#/B/" + route, label, sec });
+
+const LIST = [
+  { sec: "Verketten und Verknüpfen von Funktionen" },
+  { id: "t1", title: "Verknüpfung trigonometrischer Funktionen", mat: "OneNote 02.1 · Buch S. 66 bis 69 (ohne gelb)", items: [
+    { id: "t1a", t: "… bei Verknüpfungen wie {{f(x)}} = {{x*sin(x)}} oder {{g(x)}} = {{sin(x)+2}} die Schnittpunkte mit den Koordinatenachsen <b class=op>bestimmen</b>.",
+      ex: `<b>y-Achse:</b> <i>x</i> = 0 einsetzen ⟹ S<sub>y</sub>(0 | <i>f</i>(0)).<br><b>x-Achse:</b> <i>f</i>(<i>x</i>) = 0 lösen. Bei einem <b>Produkt</b> hilft der Satz vom Nullprodukt:<div class="merke">{{x*sin(x)}} = 0 ⟺ <i>x</i> = 0 oder {{sin(x)}} = 0 ⟺ <i>x</i> = <i>k</i>·π</div>Bei Summen wie {{sin(x)+0.5x}} geht das oft nur grafisch oder mit dem WTR.`,
+      plot: { view: [-1, 7, -5, 3], fns: ["x*sin(x)"] },
+      qs: [{ q: "Wo schneidet das Schaubild von {{g(x)}} = {{sin(x)+2}} die <i>y</i>-Achse?", o: ["S(0 | 2)", "S(0 | 0)", "S(2 | 0)", "S(π | 2)"], a: 0, why: "{{g(0)}} = sin(0) + 2 = 2" },
+           { q: "Welche Nullstellen hat {{f(x)}} = {{x*sin(x)}} im Intervall [0; 2π]?", o: ["0, π und 2π", "nur 0", "π/2 und 3π/2", "keine"], a: 0, why: "Satz vom Nullprodukt: <i>x</i> = 0 oder sin(<i>x</i>) = 0, also <i>x</i> = 0, π, 2π." }] },
+    { id: "t1b", t: "… die Symmetrie des Schaubilds <b class=op>untersuchen</b>.",
+      ex: `<div class="merke">Achsensymmetrie zur <i>y</i>-Achse: {{f(-x)}} = {{f(x)}}<br>Punktsymmetrie zum Ursprung: {{f(-x)}} = {{-f(x)}}</div>Bausteine: sin(<i>x</i>) und <i>x</i> sind punktsymmetrisch, cos(<i>x</i>) und <i>x</i>² achsensymmetrisch.<br>Summe zweier punktsymmetrischer Teile ⟹ punktsymmetrisch (z. B. {{x+sin(x)}}).<br>Produkt zweier punktsymmetrischer Teile ⟹ achsensymmetrisch (z. B. {{x*sin(x)}}).`,
+      qs: [{ q: "Welche Symmetrie hat das Schaubild von {{f(x)}} = {{x+sin(x)}}?", o: ["punktsymmetrisch zum Ursprung", "achsensymmetrisch zur <i>y</i>-Achse", "keine einfache Symmetrie", "achsensymmetrisch zur <i>x</i>-Achse"], a: 0, why: "{{f(-x)}} = −<i>x</i> + sin(−<i>x</i>) = −<i>x</i> − sin(<i>x</i>) = {{-f(x)}}" },
+           { q: "Welche Symmetrie hat das Schaubild von {{f(x)}} = {{x*sin(x)}}?", o: ["achsensymmetrisch zur <i>y</i>-Achse", "punktsymmetrisch zum Ursprung", "keine einfache Symmetrie", "punktsymmetrisch zu (π | 0)"], a: 0, why: "(−<i>x</i>)·sin(−<i>x</i>) = (−<i>x</i>)·(−sin(<i>x</i>)) = <i>x</i>·sin(<i>x</i>)" }] },
+    { id: "t1c", t: "… den globalen Verlauf <b class=op>beschreiben</b>.",
+      ex: `Bei {{f(x)}} = {{0.5x+sin(x)}} schwingt das Schaubild um die Gerade <i>y</i> = 0,5<i>x</i>. Für große |<i>x</i>| bestimmt der lineare Teil den Verlauf: <b>von links unten nach rechts oben</b>. Der Sinus-Teil bleibt zwischen −1 und 1.`,
+      plot: { view: [-7, 7, -5, 5], fns: ["0.5x+sin(x)"], dashed: ["0.5x"] },
+      qs: [{ q: "Wie verläuft das Schaubild von {{f(x)}} = {{-x+2sin(x)}} global?", o: ["von links oben nach rechts unten", "von links unten nach rechts oben", "es schwingt um die <i>x</i>-Achse", "von links oben nach rechts oben"], a: 0, why: "Der lineare Teil −<i>x</i> bestimmt den Verlauf, 2sin(<i>x</i>) wackelt nur um höchstens 2." }] },
+    { id: "t1d", t: "… Schaubilder mithilfe der <b>Ordinatenaddition</b> <b class=op>zeichnen</b>.", red: true,
+      ex: `<ol style="margin:4px 0;padding-left:20px"><li>Beide Teilschaubilder zeichnen, z. B. <i>g</i>(<i>x</i>) = sin(<i>x</i>) und <i>h</i>(<i>x</i>) = 0,5<i>x</i>.</li><li>An vielen Stellen die <i>y</i>-Werte (Ordinaten) addieren, Strecken abtragen.</li><li>Tipp: Wo ein Summand 0 ist, liegt der Punkt auf dem anderen Schaubild.</li></ol>`,
+      plot: { view: [-1, 7, -2, 4.5], fns: ["sin(x)+0.5x"], thin: ["sin(x)", "0.5x"] },
+      qs: [{ q: "Ordinatenaddition von {{g(x)}} = {{sin(x)}} und {{h(x)}} = {{0.5x}}: Welcher Wert gilt für <i>f</i>(π)?", o: ["0,5π ≈ 1,57", "0", "1", "π"], a: 0, why: "sin(π) = 0, also liegt der Punkt auf der Geraden: <i>f</i>(π) = 0,5π." }] }
+  ] },
+  { id: "t2", title: "Verknüpfung von Exponentialfunktionen", mat: "OneNote 02.2 · Buch S. 66 bis 69 (ohne gelb)", items: [
+    { id: "t2a", t: "… gemeinsame Punkte mit den Koordinatenachsen <b class=op>bestimmen</b> und dabei Berührpunkte (doppelte Nullstellen) erkennen.",
+      ex: `{{e^x}} wird <b>nie 0</b>. Bei einem Produkt wie {{f(x)}} = {{(x-1)^2e^x}} kommen die Nullstellen also nur vom anderen Faktor:<div class="merke">(<i>x</i> − 1)² = 0 ⟹ <i>x</i> = 1 ist eine <b>doppelte</b> Nullstelle ⟹ K <b>berührt</b> die <i>x</i>-Achse.</div>`,
+      plot: { view: [-4, 2.5, -1, 4], fns: ["(x-1)^2e^x"] },
+      qs: [{ q: "Welche Nullstellen hat {{f(x)}} = {{(x+2)e^x}}?", o: ["<i>x</i> = −2 (Schnittpunkt)", "<i>x</i> = −2 und <i>x</i> = 0", "keine, weil e<sup><i>x</i></sup> nie 0 ist", "<i>x</i> = 2"], a: 0, why: "e<sup><i>x</i></sup> ≠ 0, also nur <i>x</i> + 2 = 0." },
+           { q: "{{f(x)}} = {{(x-3)^2e^(0.5x)}} hat bei <i>x</i> = 3 …", o: ["einen Berührpunkt mit der <i>x</i>-Achse", "einen Schnittpunkt mit Vorzeichenwechsel", "keinen gemeinsamen Punkt mit der <i>x</i>-Achse", "eine senkrechte Asymptote"], a: 0, why: "Doppelte Nullstelle ⟹ Berühren." }] },
+    { id: "t2b", t: "… bei Summen wie {{f(x)}} = {{e^x+x}} die schiefe Asymptote <b class=op>erkennen</b> und <b class=op>angeben</b>.",
+      ex: `Für <i>x</i> → −∞ geht {{e^x}} → 0. Dann gilt {{f(x)}} ≈ <i>x</i>.<div class="merke">Schiefe Asymptote: <i>y</i> = <i>x</i> (für <i>x</i> → −∞)</div>Bei {{e^(-x)}} ist es umgekehrt: {{e^(-x)}} → 0 für <i>x</i> → +∞.`,
+      plot: { view: [-5, 3, -5, 6], fns: ["e^x+x"], dashed: ["x"] },
+      qs: [{ q: "Welche Asymptote hat {{f(x)}} = {{e^(-x)+2x-1}} für <i>x</i> → +∞?", o: ["<i>y</i> = 2<i>x</i> − 1", "<i>y</i> = 2<i>x</i>", "<i>y</i> = −1", "keine"], a: 0, why: "{{e^(-x)}} → 0 für <i>x</i> → +∞, übrig bleibt 2<i>x</i> − 1." }] },
+    { id: "t2c", t: "… den globalen Verlauf <b class=op>beschreiben</b>.",
+      ex: `Für <i>x</i> → +∞ wächst {{e^x}} schneller als jede Potenz und bestimmt den Verlauf. Für <i>x</i> → −∞ ist {{e^x}} ≈ 0, dann bestimmt der andere Summand den Verlauf.<br>Beispiel {{f(x)}} = {{e^x-x}}: rechts {{e^x}} → +∞, links −<i>x</i> → +∞ ⟹ <b>von links oben nach rechts oben</b>.`,
+      plot: { view: [-4, 3, -1, 6], fns: ["e^x-x"] },
+      qs: [{ q: "Wie verläuft das Schaubild von {{f(x)}} = {{e^x-x}} global?", o: ["von links oben nach rechts oben", "von links unten nach rechts oben", "von links oben nach rechts unten", "es nähert sich rechts der <i>x</i>-Achse"], a: 0 }] }
+  ] },
+  { id: "t3", title: "Verknüpfung bei weiteren Typen", mat: "OneNote 02.3 · Buch S. 66 bis 69 (ohne gelb)", items: [
+    { id: "t3a", t: "… wiederholen, wie die Schaubilder von {{1/x}} und {{1/x^2}} = {{x^(-2)}} aussehen, und sie <b class=op>skizzieren</b>.",
+      ex: `<b>{{1/x}}</b>: Hyperbel im 1. und 3. Quadranten, punktsymmetrisch zum Ursprung.<br><b>{{1/x^2}}</b>: beide Äste oberhalb der <i>x</i>-Achse, achsensymmetrisch zur <i>y</i>-Achse.<div class="merke">Beide haben die Asymptoten <i>x</i> = 0 (senkrecht) und <i>y</i> = 0 (waagrecht).</div>`,
+      plot: { view: [-4, 4, -4, 4], fns: ["1/x"], fns2: ["1/x^2"] },
+      qs: [{ q: "Welche Aussage gilt für das Schaubild von {{1/x^2}}?", o: ["achsensymmetrisch zur <i>y</i>-Achse, nur positive Funktionswerte", "punktsymmetrisch, Äste im 1. und 3. Quadranten", "schneidet die <i>x</i>-Achse bei <i>x</i> = 0", "es ist eine Gerade"], a: 0 }] }
+  ] },
+  { id: "t4", title: "Verkettung von Funktionen", mat: "OneNote 02.4 · Buch S. 70/71 (ohne gelb)", items: [
+    { id: "t4a", t: "… bei einer Verkettung die innere und die äußere Funktion <b class=op>bestimmen</b>.", link: TA("kette/l/0", "Trainer: Kettenregel-Idee", "kette"),
+      ex: `{{f(x)}} = {{h(u(x))}}: Die <b>innere</b> Funktion <i>u</i> wird zuerst berechnet, ihr Ergebnis wird in die <b>äußere</b> Funktion <i>h</i> eingesetzt.<div class="merke">{{(5x-4)^3}}: innen <i>u</i>(<i>x</i>) = 5<i>x</i> − 4, außen <i>h</i>(<i>u</i>) = <i>u</i>³<br>{{e^(3x-1)}}: innen <i>u</i>(<i>x</i>) = 3<i>x</i> − 1, außen <i>h</i>(<i>u</i>) = e<sup><i>u</i></sup></div>`,
+      qs: [{ q: "Was ist bei {{f(x)}} = {{e^(3x-1)}} die <b>innere</b> Funktion?", o: ["<i>u</i>(<i>x</i>) = 3<i>x</i> − 1", "<i>u</i>(<i>x</i>) = e<sup><i>x</i></sup>", "<i>u</i>(<i>x</i>) = 3<i>x</i>", "<i>u</i>(<i>x</i>) = e"], a: 0 },
+           { q: "Was ist bei {{f(x)}} = {{(x^2+1)^4}} die <b>äußere</b> Funktion?", o: ["<i>h</i>(<i>u</i>) = <i>u</i>⁴", "<i>h</i>(<i>u</i>) = <i>u</i>² + 1", "<i>h</i>(<i>u</i>) = 4<i>u</i>", "<i>h</i>(<i>u</i>) = <i>x</i>⁴"], a: 0 }] },
+    { id: "t4b", t: "… Funktionen in Anwendungsaufgaben <b class=op>verketten</b>.",
+      ex: `Beispiel: Der Radius eines Ölflecks wächst mit {{r(t)}} = 2<i>t</i>, die Fläche ist {{A(r)}} = π<i>r</i>². Die Fläche in Abhängigkeit von der Zeit erhält man durch Einsetzen:<div class="merke"><i>A</i>(<i>r</i>(<i>t</i>)) = π·(2<i>t</i>)² = 4π<i>t</i>²</div>`,
+      qs: [{ q: "<i>u</i>(<i>x</i>) = 2<i>x</i> + 1 und <i>h</i>(<i>u</i>) = <i>u</i>². Was ist <i>h</i>(<i>u</i>(<i>x</i>))?", o: ["(2<i>x</i> + 1)²", "2<i>x</i>² + 1", "2<i>x</i>² + 2", "(2<i>x</i>)² + 1"], a: 0 },
+           { q: "Radius {{r(t)}} = 2<i>t</i>, Fläche {{A(r)}} = π<i>r</i>². Wie groß ist die Fläche nach <i>t</i> = 3?", o: ["36π", "6π", "12π", "9π"], a: 0, why: "<i>r</i>(3) = 6, <i>A</i>(6) = 36π" }] }
+  ] },
+  { sec: "Polynomfunktionen" },
+  { id: "t5", title: "Ableitungsregeln (Eingangsklasse)", mat: "OneNote 03.1 · Übungen S. 91", items: [
+    { id: "t5a", t: "… die Ableitung von Funktionen wie {{f(x)}} = {{2x^3}} mit Potenz-, Faktor- und Summenregel <b class=op>bestimmen</b>.", link: TA("potenz/u/0", "Trainer: Grundlagen", "potenz"),
+      ex: `<div class="merke">{{x^n}} ⟹ <i>n</i>·<i>x</i><sup><i>n</i>−1</sup> &nbsp; (Exponent nach vorne, dann minus 1)</div>Faktoren bleiben stehen, Summen einzeln ableiten, Konstanten fallen weg.`,
+      qs: [{ q: "{{f(x)}} = {{2x^3}}. Was ist " + fpx_() + "?", o: ["{{6x^2}}", "{{2x^2}}", "{{6x^3}}", "{{3x^2}}"], a: 0 }] },
+    { id: "t5b", t: "… bei Brüchen wie {{g(x)}} = {{2/x^3}} durch Umschreiben ({{2x^(-3)}}) die Ableitung <b class=op>bestimmen</b>.", link: TA("potenz/u/1", "Trainer: Brüche & Wurzeln", "potenz"),
+      ex: `<div class="merke">{{2/x^3}} = {{2x^(-3)}} ⟹ {{-6x^(-4)}} = {{-6/x^4}}</div>Der Exponent wird „negativer“: −3 − 1 = −4.`,
+      qs: [{ q: "{{g(x)}} = {{2/x^3}}. Was ist " + fpx_("g") + "?", o: ["{{-6/x^4}}", "{{6/x^2}}", "{{-6/x^2}}", "{{2/(3x^2)}}"], a: 0 }] },
+    { id: "t5c", t: "… bei Wurzeln wie <span class=m><i>h</i>(<i>x</i>) = <sup>3</sup>√<i>x</i><sup>5</sup></span> = {{x^(5/3)}} die Ableitung <b class=op>bestimmen</b>.", link: TA("potenz/u/1", "Trainer: Brüche & Wurzeln", "potenz"),
+      ex: `<div class="merke"><span class=m><sup><i>m</i></sup>√<i>x</i><sup><i>n</i></sup></span> = <span class=m><i>x</i><sup><i>n</i>/<i>m</i></sup></span>, also <span class=m><sup>3</sup>√<i>x</i><sup>5</sup></span> = {{x^(5/3)}} ⟹ {{5/3x^(2/3)}}</div>`,
+      qs: [{ q: "Was ist die Ableitung von {{x^(5/3)}}?", o: ["{{5/3x^(2/3)}}", "{{5/3x^(8/3)}}", "{{3/5x^(2/3)}}", "{{5x^(2/3)}}"], a: 0, why: "5/3 − 1 = 2/3" }] },
+    { id: "t5d", t: "… bei Funktionen mit Parametern wie {{k(x)}} = {{2tx^2+3(t-1)x}} die Ableitung <b class=op>bestimmen</b>.", link: TA("potenz/u/2", "Trainer: Parameter", "potenz"),
+      ex: `Der Parameter <i>t</i> wird <b>wie eine Zahl</b> behandelt. Abgeleitet wird nach <i>x</i>.<div class="merke">{{2tx^2+3(t-1)x}} ⟹ {{4tx+3(t-1)}}</div>`,
+      qs: [{ q: "{{k(x)}} = {{2tx^2+3(t-1)x}}. Was ist " + fpx_("k") + "?", o: ["{{4tx+3(t-1)}}", "{{4tx+3}}", "{{2x^2+3x}}", "{{4tx+3(t-1)x}}"], a: 0 }] }
+  ] },
+  { id: "t6", title: "Ableitungsregeln für e<sup>x</sup> und trigonometrische Funktionen", mat: "OneNote 03.2 · Übungen S. 91", items: [
+    { id: "t6a", t: "… die Ableitung der natürlichen Exponentialfunktion {{f(x)}} = {{e^x}} <b class=op>angeben</b> und anwenden.", link: TA("efkt/u/0", "Trainer: e-Funktion", "efkt"),
+      ex: `<div class="merke">{{e^x}} ⟹ {{e^x}} &nbsp; (die e-Funktion ist ihre eigene Ableitung)</div>Achtung: {{e^2}} ist eine Zahl ⟹ Ableitung 0.`,
+      qs: [{ q: "{{f(x)}} = {{3e^x+x^2}}. Was ist " + fpx_() + "?", o: ["{{3e^x+2x}}", "{{3xe^(x-1)+2x}}", "{{3e^x+x}}", "{{e^x+2x}}"], a: 0 }] },
+    { id: "t6b", t: "… die Ableitungen von sin und cos <b class=op>angeben</b> und anwenden.", link: TA("trig/u/0", "Trainer: sin & cos", "trig"),
+      ex: `<div class="merke">sin(<i>x</i>) ⟹ cos(<i>x</i>) &nbsp;&nbsp; cos(<i>x</i>) ⟹ −sin(<i>x</i>)</div>Kreislauf: sin → cos → −sin → −cos → sin`,
+      qs: [{ q: "{{f(x)}} = {{2sin(x)-cos(x)}}. Was ist " + fpx_() + "?", o: ["{{2cos(x)+sin(x)}}", "{{2cos(x)-sin(x)}}", "{{-2cos(x)+sin(x)}}", "{{2cos(x)+cos(x)}}"], a: 0 }] }
+  ] },
+  { id: "t7", title: "Kettenregel", mat: "OneNote 03.3 · Buch S. 92 bis 94", items: [
+    { id: "t7a", t: "… die Ableitung verketteter Funktionen mit der Kettenregel <b class=op>bestimmen</b>.", link: TA("kette/u/1", "Trainer: Kettenregel", "kette"),
+      ex: `<div class="merke"><span class=m><i>f</i>(<i>x</i>) = <i>h</i>(<i>u</i>(<i>x</i>)) ⟹ <i>f</i>${P_}(<i>x</i>) = <i>h</i>${P_}(<i>u</i>(<i>x</i>))·<i>u</i>${P_}(<i>x</i>)</span><br><b>„äußere Ableitung mal innere Ableitung“</b></div>{{(5x-4)^3}} ⟹ {{3(5x-4)^2*5}} = {{15(5x-4)^2}}`,
+      qs: [{ q: "{{f(x)}} = {{(5x-4)^3}}. Was ist " + fpx_() + "?", o: ["{{15(5x-4)^2}}", "{{3(5x-4)^2}}", "{{15(5x-4)^3}}", "{{5(5x-4)^2}}"], a: 0 },
+           { q: "{{f(x)}} = {{e^(2x)}}. Was ist " + fpx_() + "?", o: ["{{2e^(2x)}}", "{{e^(2x)}}", "{{2xe^(2x-1)}}", "{{e^2}}"], a: 0, why: "Innere Ableitung 2 nicht vergessen!" }] }
+  ] },
+  { id: "t8", title: "Produktregel", mat: "OneNote 03.4 · Buch S. 96 bis 99 (ohne gelb)", items: [
+    { id: "t8a", t: "… die Ableitung von Produkten mit der Produktregel <b class=op>bestimmen</b>.", link: TA("produkt/u/1", "Trainer: Produktregel", "produkt"),
+      ex: `<div class="merke"><span class=m><i>f</i> = <i>u</i>·<i>v</i> ⟹ <i>f</i>${P_} = <i>u</i>${P_}·<i>v</i> + <i>u</i>·<i>v</i>${P_}</span></div>{{xe^x}} ⟹ {{1*e^x+x*e^x}} = {{(x+1)e^x}}`,
+      qs: [{ q: "{{f(x)}} = {{xe^x}}. Was ist " + fpx_() + "?", o: ["{{(x+1)e^x}}", "{{e^x}}", "{{xe^x}}", "{{x*e^(x-1)}}"], a: 0 }] },
+    { id: "t8b", t: "… <b class=op>entscheiden</b>, ob die Produktregel, die Kettenregel oder beide nötig sind.", link: TA("produkt/l/1", "Trainer: Welche Regel?", "produkt"),
+      ex: `Was wird <b>zuletzt</b> gerechnet? <i>x</i>-Term mal <i>x</i>-Term ⟹ Produktregel. Funktion in einer Funktion ⟹ Kettenregel.<br>{{xe^(2x)}} braucht <b>beide</b>.`,
+      qs: [{ q: "Welche Regel(n) brauchst du für {{xe^(2x)}}?", o: ["Produktregel und Kettenregel", "nur Produktregel", "nur Kettenregel", "nur Faktorregel"], a: 0 },
+           { q: "Welche Regel brauchst du für {{5sin(x)}}?", o: ["nur die Faktorregel", "Produktregel", "Kettenregel", "Produkt- und Kettenregel"], a: 0, why: "5 ist nur eine Zahl, kein <i>x</i>-Term." }] }
+  ] },
+  { id: "t9", title: "Verständnis der ersten Ableitung " + Mm(`<i>f</i>${P_}(<i>x</i>₀)`), mat: "OneNote 03.5.1 und 03.5.2", items: [
+    { id: "t9a", t: "… " + Mm(`<i>f</i>${P_}(<i>x</i>₀)`) + " als Steigung der Tangente an das Schaubild an der Stelle <i>x</i>₀ <b class=op>interpretieren</b>.", link: TB("tang/l/0", "Trainer: Tangentensteigung", "tang"),
+      ex: `<div class="merke">${Mm(`<i>m</i><sub>t</sub> = <i>f</i>${P_}(<i>x</i>₀)`)}: Die Ableitung an der Stelle <i>x</i>₀ ist die Steigung der Tangente im Punkt P(<i>x</i>₀ | <i>f</i>(<i>x</i>₀)).</div>`,
+      plot: { view: [-3, 3, -2, 5], fns: ["x^2"], tangent: [1, 1, 2] },
+      qs: [{ q: Mm(`<i>f</i>${P_}(2) = 4`) + " bedeutet:", o: ["Die Tangente an K im Punkt P(2 | <i>f</i>(2)) hat die Steigung 4.", "Der Punkt (2 | 4) liegt auf K.", "<i>f</i>(4) = 2", "Die Tangente schneidet die <i>y</i>-Achse bei 4."], a: 0 }] },
+    { id: "t9b", t: "… " + Mm(`<i>f</i>${P_}(<i>x</i>₀)`) + " als Steigung des Schaubilds an der Stelle <i>x</i>₀ <b class=op>interpretieren</b>.", link: TB("tang/u/1", "Trainer: Stelle gesucht", "tang"),
+      ex: `${Mm(`<i>f</i>${P_}(<i>x</i>₀) > 0`)}: K steigt. ${Mm(`<i>f</i>${P_}(<i>x</i>₀) < 0`)}: K fällt. ${Mm(`<i>f</i>${P_}(<i>x</i>₀) = 0`)}: waagrechte Tangente.`,
+      qs: [{ q: Mm(`<i>f</i>${P_}(1) < 0`) + ". Was folgt daraus?", o: ["K fällt an der Stelle 1.", "K liegt bei <i>x</i> = 1 unter der <i>x</i>-Achse.", "<i>f</i>(1) < 0", "K hat bei <i>x</i> = 1 einen Tiefpunkt."], a: 0 }] },
+    { id: "t9c", t: "… " + Mm(`<i>f</i>${P_}(<i>x</i>₀)`) + " als momentane Änderungsrate (z. B. Geschwindigkeit) <b class=op>interpretieren</b>.", link: TB("rate/l/0", "Trainer: Änderungsrate", "rate"),
+      ex: `<div class="merke">Ist <i>f</i>(<i>x</i>) ein Bestand (z. B. Weg), dann ist ${Mm(`<i>f</i>${P_}(<i>x</i>₀)`)} die momentane Änderungsrate (z. B. Geschwindigkeit).</div><b>Zwischen</b> zwei Zeitpunkten (Durchschnitt) ⟹ Differenzenquotient. <b>Zu einem</b> Zeitpunkt ⟹ Ableitung.`,
+      qs: [{ q: "<i>s</i>(<i>t</i>) ist der Weg in m, <i>t</i> in s. Was bedeutet " + Mm(`<i>s</i>${P_}(5) = 12`) + "?", o: ["Nach 5 s beträgt die Momentangeschwindigkeit 12 m/s.", "Nach 5 s sind 12 m zurückgelegt.", "In den ersten 5 s beträgt die Durchschnittsgeschwindigkeit 12 m/s.", "Nach 12 s beträgt die Geschwindigkeit 5 m/s."], a: 0 },
+           { q: "Womit berechnest du die <b>Durchschnitts</b>geschwindigkeit zwischen 2 s und 6 s?", o: [Mm(`<span class="fr"><span><i>s</i>(6) − <i>s</i>(2)</span><span>4</span></span>`), Mm(`<i>s</i>${P_}(4)`), Mm(`<i>s</i>(6) − <i>s</i>(2)`), Mm(`<i>s</i>${P_}(6) − <i>s</i>${P_}(2)`)], a: 0, why: "Durchschnitt zwischen zwei Zeitpunkten ⟹ Differenzenquotient." }] }
+  ] },
+  { id: "t10", title: "Tangentengleichung", mat: "OneNote 03.6 · Buch S. 100 bis 103", items: [
+    { id: "t10a", t: "… die Gleichung der Tangente an K in einem Punkt <b class=op>aufstellen</b>.", link: TB("tgl/u/0", "Trainer: Tangente aufstellen", "tgl"),
+      ex: `<ol style="margin:4px 0;padding-left:20px"><li><i>m</i> = ${Mm(`<i>f</i>${P_}(<i>x</i>₀)`)}</li><li><i>y</i>₀ = <i>f</i>(<i>x</i>₀)</li><li>in <i>y</i> = <i>mx</i> + <i>c</i> einsetzen, <i>c</i> berechnen</li></ol>`,
+      qs: [{ q: "Tangente an {{f(x)}} = {{x^2}} im Punkt P(1 | 1)?", o: ["<i>y</i> = 2<i>x</i> − 1", "<i>y</i> = 2<i>x</i> + 1", "<i>y</i> = <i>x</i>", "<i>y</i> = 2<i>x</i>"], a: 0, why: "<i>m</i> = <i>f</i>′(1) = 2; 1 = 2·1 + <i>c</i> ⟹ <i>c</i> = −1" }] },
+    { id: "t10b", t: "… Anwendungsaufgaben zu Tangenten <b class=op>lösen</b> (z. B. parallele Tangenten, Winkelhalbierende).", link: TB("par/u/0", "Trainer: parallele Tangenten", "par"),
+      ex: `Parallel ⟹ gleiche Steigung: ${Mm(`<i>f</i>${P_}(<i>x</i>) = <i>m</i><sub><i>g</i></sub>`)} lösen.<br>1. Winkelhalbierende <i>y</i> = <i>x</i> (<i>m</i> = 1), 2. Winkelhalbierende <i>y</i> = −<i>x</i> (<i>m</i> = −1).`,
+      qs: [{ q: "An welcher Stelle ist die Tangente an {{f(x)}} = {{x^2}} parallel zur 1. Winkelhalbierenden?", o: ["<i>x</i> = 0,5", "<i>x</i> = 1", "<i>x</i> = 0", "<i>x</i> = 2"], a: 0, why: "2<i>x</i> = 1 ⟹ <i>x</i> = 0,5" }] }
+  ] },
+  { id: "t11", title: "Test", mat: "Buch S. 104 · Lösungen hinten", red: true, items: [
+    { id: "t11a", t: "… den Test im Buch S. 104 <b class=op>bearbeiten</b> und meine Lösungen mit den Lösungen hinten im Buch vergleichen.", link: TB("test/u/0", "Trainer: Test", "test"),
+      ex: `Bearbeite den Test erst ohne Hilfe, kontrolliere dann mit den Lösungen hinten im Buch. Was nicht klappt, übst du im passenden Abschnitt der Trainer-Apps.`,
+      qs: [{ q: "Testfrage: {{f(x)}} = {{7e^(2x-3)+4}}. Was ist " + fpx_() + "?", o: ["{{14e^(2x-3)}}", "{{7e^(2x-3)}}", "{{14e^(2x-3)+4}}", "{{7e^(2x-3)*2x}}"], a: 0 }] }
+  ] }
+];
+
+/* ---------------- Speicher ---------------- */
+const KEY = "ichkann_KA2_v1";
+let ST = { marks: {}, name: "", klasse: "", datum: "", streak: 0, best: 0, badges: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) ST = Object.assign(ST, s); } catch (e) {}
+let canStore = true;
+function saveST() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { canStore = false; } }
+function trainerProg(sec) {
+  try { const s = JSON.parse(localStorage.getItem("ableitungsTrainer_v1")); if (!s) return null; const done = Object.keys(s.solved || {}).filter(k => k.startsWith(sec + "-")).length; const total = (s.totals || {})[sec]; return total ? { done, total } : null; } catch (e) { return null; }
+}
+const ALL = LIST.filter(x => x.items).flatMap(tp => tp.items.map(it => Object.assign(it, { topic: tp })));
+
+/* ---------------- Konfetti & Toast ---------------- */
+let parts = [];
+function confetti(x, y, n = 40) {
+  const cv = $("#confetti"), d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d;
+  const cols = ["#f59e0b", "#2563eb", "#16a34a", "#db2777", "#7c3aed", "#facc15"];
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 3 + Math.random() * 7; parts.push({ x: x * d, y: y * d, vx: Math.cos(a) * v * d, vy: (Math.sin(a) * v - 6) * d, r: (3 + Math.random() * 4) * d, c: cols[i % 6], l: 100 }); }
+  if (parts.length === n) requestAnimationFrame(step);
+}
+function step() {
+  const cv = $("#confetti"), c = cv.getContext("2d"), d = devicePixelRatio || 1; c.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.l > 0); for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .32 * d; p.l--; c.globalAlpha = Math.min(1, p.l / 30); c.fillStyle = p.c; c.fillRect(p.x, p.y, p.r * 2, p.r); }
+  if (parts.length) requestAnimationFrame(step); else c.clearRect(0, 0, cv.width, cv.height);
+}
+function toast(t) { const e = h("div", "toast", t); document.body.appendChild(e); setTimeout(() => e.remove(), 1900); }
+function modal(html, ready) {
+  const bg = h("div", "modalbg"), m = h("div", "modal", html); bg.appendChild(m); document.body.appendChild(bg);
+  const close = () => bg.remove(); bg.addEventListener("click", e => { if (e.target === bg) close(); });
+  $$("[data-close]", m).forEach(b => b.onclick = close); if (ready) ready(m, close); return close;
+}
+function plotInto(host, p) {
+  const sv = svgEl(); host.appendChild(sv); const ch = new Chart(sv, { H: 300, xlabels: p.view[1] - p.view[0] > 6 && p.fns.some(f => /sin|cos/.test(f)) ? PI_LABELS : undefined, xstep: p.fns.some(f => /sin|cos/.test(f)) && !p.fns.some(f => /1\/x/.test(f)) ? Math.PI / 2 : undefined });
+  ch.setDomain(...p.view).begin();
+  (p.thin || []).forEach(f => ch.fn(fnOf(f), { stroke: "#94a3b8", "stroke-width": 2 }));
+  (p.dashed || []).forEach(f => ch.fn(fnOf(f), { stroke: COL.orange, "stroke-width": 2.2, "stroke-dasharray": "7 5" }));
+  p.fns.forEach(f => ch.fn(fnOf(f)));
+  (p.fns2 || []).forEach(f => ch.fn(fnOf(f), { stroke: COL.purple }));
+  if (p.tangent) { const [x, y, m] = p.tangent; ch.infLine(x, y, m, { stroke: COL.green, "stroke-width": 2.6 }); ch.dot(x, y, COL.green); }
+}
+
+/* ---------------- Aktionen ---------------- */
+function explain(it) {
+  modal(`<h3>💡 Erklärung</h3><div style="color:#475569;font-size:.92rem;margin-bottom:6px">${T(it.t)}</div>${T(it.ex)}<div class="plotbox"></div>
+    <div class="btns">${it.link ? `<a class="btn p" href="${it.link.href}">🎯 ${it.link.label}</a>` : ""}<button class="btn" data-close>Schließen</button></div>`,
+    m => { if (it.plot) plotInto($(".plotbox", m), it.plot); });
+}
+function practice(it) {
+  if (it.link) { location.href = it.link.href; return; }
+  modal(`<h3>🎯 Üben</h3><p>Zu diesem Punkt gibt es (noch) keinen Trainer. Übe mit:</p><div class="merke"><b>${it.topic.mat}</b></div><p class="muted" style="font-size:.9rem">„ohne gelb“: Die gelben Seiten und Aufgaben im Buch gehören zum erhöhten Anforderungsniveau (5-Stünder) und sind für dich nicht nötig.</p><div class="btns"><button class="btn p" data-q>Testfrage beantworten</button><button class="btn" data-close>Schließen</button></div>`,
+    (m, close) => { $("[data-q]", m).onclick = () => { close(); quiz(it); }; });
+}
+function quiz(it, tryNo = 0) {
+  const q = it.qs[(tryNo + (ST.marks[it.id] ? 1 : 0)) % it.qs.length];
+  const order = q.o.map((_, i) => i).sort(() => Math.random() - .5);
+  modal(`<h3>👍 Kannst du das sicher?</h3><div style="color:#475569;font-size:.9rem">Beantworte die Frage richtig, dann wird dein Kreuz bei „Das kann ich sicher“ gesetzt.</div>
+    <p style="font-size:1.05rem;margin:.7rem 0 .3rem"><b>${T(q.q)}</b></p><div class="opts"></div><div class="fb"></div>
+    <div class="btns" data-after style="display:none"></div><div class="btns"><button class="btn" data-close>Abbrechen</button></div>`,
+    (m, close) => {
+      const box = $(".opts", m), fb = $(".fb", m), after = $("[data-after]", m);
+      let done = false;
+      order.forEach(i => {
+        const b = h("button", "opt", T(q.o[i])); box.appendChild(b);
+        b.onclick = () => {
+          if (done) return; done = true;
+          if (i === q.a) {
+            b.classList.add("right"); fb.className = "fb ok"; fb.innerHTML = "✔ Richtig! " + (q.why ? `<span style="font-weight:500">${T(q.why)}</span>` : "");
+            ST.streak++; ST.best = Math.max(ST.best, ST.streak);
+            setMark(it, "s", true);
+            const r = b.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top, 50);
+            toast(ST.streak >= 3 ? `🔥 ${ST.streak} richtig in Folge!` : "👍 Kreuz gesetzt!");
+            setTimeout(close, 1400);
+          } else {
+            b.classList.add("wrong"); $$(".opt", box)[order.indexOf(q.a)].classList.add("right");
+            fb.className = "fb bad"; fb.innerHTML = "✘ Leider falsch. " + (q.why ? `<span style="font-weight:500">${T(q.why)}</span>` : "");
+            ST.streak = 0; saveST();
+            after.style.display = "flex";
+            after.innerHTML = `<button class="btn" data-ex>💡 Erklärung ansehen</button>${it.qs.length > 1 ? '<button class="btn p" data-again>Andere Frage</button>' : '<button class="btn p" data-again>Nochmal</button>'}<button class="btn" data-unsure>Als „unsicher“ ankreuzen</button>`;
+            $("[data-ex]", after).onclick = () => { close(); explain(it); };
+            $("[data-again]", after).onclick = () => { close(); quiz(it, tryNo + 1); };
+            $("[data-unsure]", after).onclick = () => { close(); setMark(it, "u"); };
+          }
+        };
+      });
+    });
+}
+function setMark(it, v, fromQuiz) {
+  const before = topicDone(it.topic);
+  if (ST.marks[it.id] === v && !fromQuiz) delete ST.marks[it.id]; else ST.marks[it.id] = v;
+  saveST(); renderTable(); renderDash();
+  if (!before && topicDone(it.topic)) {
+    ST.badges[it.topic.id] = Date.now(); saveST(); renderDash();
+    setTimeout(() => { for (let k = 0; k < 4; k++) setTimeout(() => confetti(innerWidth * (.2 + .6 * Math.random()), innerHeight * .3, 60), k * 200); toast("🏅 Thema geschafft: " + it.topic.title.replace(/<[^>]+>/g, "")); }, 300);
+  }
+  if (ALL.every(x => ST.marks[x.id] === "s") && !ST.badges.all) { ST.badges.all = Date.now(); saveST(); setTimeout(() => modal(`<div style="text-align:center;font-size:4rem">👑</div><h3 style="text-align:center">Klassenarbeit-ready!</h3><p style="text-align:center">Du hast alle Punkte der Ich-kann-Liste sicher beantwortet. Stark!</p><div class="btns" style="justify-content:center"><button class="btn p" data-close>Weiter</button></div>`), 1500); }
+  if (v !== "s" && !fromQuiz && ST.marks[it.id]) setTimeout(() => modal(`<h3>${v === "u" ? "🤔 Unsicher" : "👎 Noch nicht"}</h3><p>Kein Problem! So kommst du weiter:</p><div class="btns"><button class="btn" data-ex>💡 Erklärung</button><button class="btn p" data-pr>🎯 Üben</button><button class="btn" data-close>Später</button></div>`, (m, close) => { $("[data-ex]", m).onclick = () => { close(); explain(it); }; $("[data-pr]", m).onclick = () => { close(); practice(it); }; }), 250);
+}
+const topicDone = tp => tp.items.every(i => ST.marks[i.id] === "s");
+
+/* ---------------- Darstellung ---------------- */
+function renderTable() {
+  const tb = $("#ikBody"); tb.innerHTML = "";
+  LIST.forEach(row => {
+    if (row.sec) { tb.insertAdjacentHTML("beforeend", `<tr class="sec"><td colspan="5">${row.sec}</td></tr>`); return; }
+    const n = row.items.filter(i => ST.marks[i.id] === "s").length;
+    tb.insertAdjacentHTML("beforeend", `<tr class="topic${row.red ? " red" : ""}"><td colspan="5">${row.title} <span class="cnt ${n === row.items.length ? "full" : ""}">✓ ${n}/${row.items.length} sicher</span><br><span class="mat">${row.mat}</span></td></tr>`);
+    row.items.forEach(it => {
+      const tr = document.createElement("tr");
+      const tp = it.link ? trainerProg(it.link.sec) : null;
+      tr.innerHTML = `<td class="st"${it.red ? ' style="color:#c62828"' : ""}>${T(it.t)}<div class="acts no-print"><button class="btn sm" data-a="ex">💡 Erklärung</button><button class="btn sm" data-a="pr">🎯 Üben</button></div></td>
+        <td class="matc">${row.mat}${it.link ? `<br><span class="tp">${it.link.label}${tp ? ` · ${tp.done}/${tp.total} ✓` : ""}</span>` : ""}</td>` +
+        ["s", "u", "n"].map(v => `<td class="x ${v}${ST.marks[it.id] === v ? " on" : ""}" data-v="${v}" title="${v === "s" ? "Das kann ich sicher (mit Testfrage)" : v === "u" ? "Hier bin ich mir unsicher" : "Das kann ich gar nicht"}"><span class="mk">${ST.marks[it.id] === v ? "✗" : ""}</span></td>`).join("");
+      $('[data-a="ex"]', tr).onclick = () => explain(it);
+      $('[data-a="pr"]', tr).onclick = () => practice(it);
+      $$("td.x", tr).forEach(td => td.onclick = () => { const v = td.dataset.v; if (v === "s" && ST.marks[it.id] !== "s") quiz(it); else setMark(it, v); });
+      tb.appendChild(tr);
+    });
+  });
+}
+function renderDash() {
+  const c = { s: 0, u: 0, n: 0 }; ALL.forEach(i => { if (ST.marks[i.id]) c[ST.marks[i.id]]++; }); const N = ALL.length, open = N - c.s - c.u - c.n;
+  const topics = LIST.filter(x => x.items);
+  $("#dash").innerHTML = `<div class="card"><div class="ptitle">📊 Mein Stand: ${c.s} von ${N} sicher</div>
+      <div class="bar"><div style="width:${100 * c.s / N}%;background:var(--ok)"></div><div style="width:${100 * c.u / N}%;background:var(--mid)"></div><div style="width:${100 * c.n / N}%;background:var(--no)"></div></div>
+      <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sicher ${c.s}</span><span><span class="dot" style="background:var(--mid)"></span>unsicher ${c.u}</span><span><span class="dot" style="background:var(--no)"></span>gar nicht ${c.n}</span><span><span class="dot" style="background:#e5e7eb"></span>offen ${open}</span><span>🔥 Serie ${ST.streak} (beste ${ST.best})</span></div>
+      <div class="btns no-print"><button class="btn" id="prE">🖨️ Leere Liste drucken</button><button class="btn" id="prM">🖨️ Mit meinen Kreuzen drucken</button><button class="btn" id="rst">↺ Zurücksetzen</button></div></div>
+    <div class="card"><div class="ptitle">🏅 Abzeichen</div><div class="badges">${topics.map(t => `<span class="bdg ${ST.badges[t.id] ? "got" : ""}">${ST.badges[t.id] ? "🏅" : "○"} ${t.title.replace(/<sup>x<\/sup>/g, "ˣ").replace(/<[^>]+>/g, "").replace("Verknüpfung ", "").replace(" von Funktionen", "")}</span>`).join("")}<span class="bdg ${ST.badges.all ? "got" : ""}">👑 Klassenarbeit-ready</span></div></div>`;
+  $("#prE").onclick = () => { document.body.classList.add("print-empty"); print(); setTimeout(() => document.body.classList.remove("print-empty"), 500); };
+  $("#prM").onclick = () => print();
+  $("#rst").onclick = () => modal(`<h3>Alle Kreuze löschen?</h3><div class="btns"><button class="btn p" data-y>Ja, löschen</button><button class="btn" data-close>Abbrechen</button></div>`, (m, close) => { $("[data-y]", m).onclick = () => { ST.marks = {}; ST.badges = {}; ST.streak = 0; saveST(); close(); renderTable(); renderDash(); }; });
+}
+function build() {
+  $("#sheet").innerHTML = `
+    <div class="kopf"><div class="l"><b>Klassenarbeit Nr. 2 am 15.12.2026</b>Ich-kann-Liste · Differentialrechnung</div>
+      <div class="r"><label>Name: <input id="fName"></label><label>Klasse: <input id="fKlasse"></label><label>Datum: <input id="fDatum"></label></div></div>
+    <h1>Ich-kann-Liste für die Klassenarbeit Nr. 2 am 15.12.2026</h1>
+    <div class="hints no-print">
+      <div class="hint how"><b>So funktioniert die Liste:</b><ul>
+        <li>Tippe in einer Zeile auf <b>👍 Das kann ich sicher</b>: Es erscheint eine kurze Testfrage. Erst wenn du sie richtig beantwortest, wird das Kreuz gesetzt.</li>
+        <li><b>🤔 unsicher</b> und <b>👎 gar nicht</b> kreuzt du direkt an. Danach bekommst du eine <b>💡 Erklärung</b> und einen Link zum <b>🎯 Üben</b> in den Trainer-Apps.</li>
+        <li>Nochmal auf ein Kreuz tippen löscht es.</li></ul></div>
+      <div class="hint yellow">📒 <b>„ohne gelb“</b>: Die gelben Seiten und Aufgaben im Buch gehören zum erhöhten Anforderungsniveau (5-Stünder). Die brauchst du nicht.</div>
+      <div class="hint save">💾 <b>Speichern:</b> Öffne die Liste über den <b>Link in Safari</b> (am besten „Teilen → Zum Home-Bildschirm“), dann bleiben deine Kreuze gespeichert. Zur Sicherheit kannst du sie mit <b>🖨️ Mit meinen Kreuzen drucken</b> als PDF in OneNote ablegen.<span id="noStore"></span></div>
+    </div>
+    <div class="dash no-print" id="dash"></div>
+    <div class="tblwrap" style="overflow-x:auto"><table class="ik"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c3"><col class="c3"></colgroup>
+      <thead><tr><th class="inh">INHALT – ICH KANN …</th><th>Material</th><th><span class="thumb">👍</span>Das kann ich sicher</th><th><span class="thumb">🤔</span>Hier bin ich mir unsicher</th><th><span class="thumb">👎</span>Das kann ich gar nicht</th></tr></thead>
+      <tbody id="ikBody"></tbody></table></div>
+    <div class="foot no-print">Ich-kann-Liste · Differentialrechnung · Trainer: <a href="M_Ableitungsregeln.html">🧮 Ableitungsregeln</a> · <a href="M_Ableitung_Anwendung.html">🔭 Verständnis & Anwendung</a></div>`;
+  [["fName", "name"], ["fKlasse", "klasse"], ["fDatum", "datum"]].forEach(([id, k]) => { const i = $("#" + id); i.value = ST[k] || ""; i.oninput = () => { ST[k] = i.value; saveST(); }; });
+  saveST(); if (!canStore) $("#noStore").innerHTML = " <b style='color:#c62828'>Achtung: Hier kann gerade nicht gespeichert werden!</b>";
+  renderDash(); renderTable();
+}
+build();
+</script>
+</body>
+</html>
