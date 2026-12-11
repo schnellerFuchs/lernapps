@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Deutsche Bundestag – Lesehilfe &amp; Ergebnissicherung</title>
+<style>
+:root{
+  --fs:18px;
+  --bg:#f4f6f9; --card:#ffffff; --ink:#1d2430; --muted:#5b6575; --line:#dde2ea;
+  --pri:#1f4e8c; --pri-soft:#e6eef9; --acc:#f2b705; --ok:#1e8a4c; --ok-soft:#e3f5ea;
+  --bad:#c0392b; --bad-soft:#fbe7e5; --mark:#fff176; --speak:#bfe3ff;
+  --cdu:#222222; --afd:#2aa3dc; --spd:#e3000f; --gruene:#2c9b3b; --linke:#be3075;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:110px}
+button{font:inherit;cursor:pointer}
+header.top{background:var(--pri);color:#fff;padding:.8rem 1rem .4rem}
+header.top h1{margin:0;font-size:1.35rem;line-height:1.25}
+header.top p{margin:.15rem 0 .5rem;opacity:.85;font-size:.85rem}
+nav.tabs{display:flex;gap:.3rem;flex-wrap:wrap;background:var(--pri);padding:0 .8rem;position:sticky;top:0;z-index:20}
+nav.tabs button{background:transparent;border:0;color:#dfe8f6;padding:.55rem .8rem;border-radius:.6rem .6rem 0 0;font-size:.9rem;font-weight:600}
+nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--pri)}
+nav.tabs button:hover{color:#fff}
+nav.tabs button[aria-selected="true"]:hover{color:var(--pri)}
+main{max-width:1050px;margin:0 auto;padding:1rem}
+section.tab{display:none}
+section.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{color:var(--pri);margin:.2rem 0 .6rem;font-size:1.3rem}
+h3{margin:.2rem 0 .4rem;font-size:1.05rem}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.35rem .85rem;font-size:.85rem;color:var(--ink);display:inline-flex;align-items:center;gap:.35rem}
+.btn:hover{border-color:var(--pri);color:var(--pri)}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.pri:hover{background:#173d70;color:#fff}
+.btn.small{padding:.2rem .6rem;font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:.35rem .8rem;font-size:.85rem;color:var(--muted)}
+.seg button.on{background:var(--pri);color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;position:sticky;top:2.6rem;z-index:15;background:var(--bg);padding:.5rem 0;border-bottom:1px solid var(--line);margin-bottom:.8rem}
+.toolbar .grp{display:flex;gap:.4rem;align-items:center}
+.hint{font-size:.82rem;color:var(--muted)}
+.modehint{font-size:.82rem;color:var(--muted);background:var(--pri-soft);border-radius:10px;padding:.4rem .7rem;margin-bottom:.8rem}
+/* Lesetext */
+.reader{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.4rem;max-width:44rem}
+.reader.easy{font-size:1.06rem;line-height:1.85}
+.reader h2{margin-top:0}
+.para{position:relative;margin:0 0 1rem;padding-left:2.4rem}
+.para .pplay{position:absolute;left:0;top:.15rem;width:1.8rem;height:1.8rem;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--pri);font-size:.75rem;display:flex;align-items:center;justify-content:center}
+.para .pplay:hover{background:var(--pri);color:#fff}
+.para.quote{font-style:italic;font-weight:600;background:var(--pri-soft);border-radius:10px;padding:.6rem .8rem .6rem 2.8rem}
+.para.quote .pplay{left:.5rem;top:.6rem}
+.para.flash{animation:flash 2.2s ease}
+@keyframes flash{0%,60%{background:#ffe9a8}100%{background:transparent}}
+.s{border-radius:4px;transition:background .2s}
+.s.marked{background:var(--mark);box-shadow:0 2px 0 #e0c200}
+.s.speaking{background:var(--speak)!important;box-shadow:0 0 0 2px #7cc2f5}
+body.mode-mark .s{cursor:pointer}
+body.mode-mark .s:hover{background:#fff9c4}
+body.mode-say .s{cursor:pointer}
+body.mode-say .s:hover{background:#e3f2fd}
+.term{border-bottom:2px dotted var(--pri);color:#16407a;cursor:help;background:none;padding:0}
+body.mode-mark .term, body.mode-say .term{cursor:inherit;border-bottom-color:#b9c7dc}
+.term:focus{outline:2px solid var(--acc)}
+.bul{display:block;padding-left:1.1rem;text-indent:-1.1rem}
+input.gap{width:6.5rem;border:0;border-bottom:2px solid var(--pri);background:#f7faff;font:inherit;padding:0 .2rem;text-align:center;border-radius:4px 4px 0 0}
+input.gap.num{width:3rem}
+input.gap.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.gap.bad{border-color:var(--bad);background:var(--bad-soft)}
+del{color:#8a8a8a}
+.src{font-size:.75rem;color:var(--muted);margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}
+/* Popover */
+#pop{position:absolute;z-index:50;max-width:22rem;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:.8rem 1rem;display:none;font-size:.92rem;line-height:1.5}
+#pop h4{margin:0 0 .3rem;color:var(--pri);font-size:1rem}
+#pop .ex{color:var(--muted);font-size:.85rem;margin-top:.3rem}
+#pop .row{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
+/* Glossar */
+.gl-search{width:100%;padding:.6rem .9rem;border:1px solid var(--line);border-radius:999px;font:inherit;margin-bottom:.6rem}
+.letters{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.8rem}
+.letters button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:.1rem .45rem;font-size:.8rem}
+.gl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.7rem}
+.gl-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem}
+.gl-item h4{margin:0 0 .25rem;color:var(--pri);display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1rem}
+.gl-item p{margin:0;font-size:.9rem}
+.gl-item .ex{color:var(--muted);font-size:.82rem;margin-top:.25rem}
+.gl-item.flash{animation:flash 2.2s ease}
+/* Schaubild */
+.schema{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:.8rem}
+.schema .full{grid-column:1/-1}
+.field{background:#fff;border:2px solid #c9d3e2;border-radius:12px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.4rem}
+.field.flash{animation:flash 2.2s ease}
+.field .fh{display:flex;align-items:center;gap:.45rem;font-weight:700;color:var(--pri)}
+.field .fh .ico{font-size:1.3rem}
+.field textarea{width:100%;min-height:5.5rem;border:1px dashed #b7c3d6;border-radius:8px;padding:.45rem .55rem;font:inherit;font-size:.88rem;resize:vertical;background:#fbfcfe}
+.field .fbtns{display:flex;gap:.35rem;flex-wrap:wrap}
+.field .tip,.field .sol{display:none;font-size:.86rem;border-radius:8px;padding:.5rem .65rem}
+.field .tip{background:#fff8e1;border:1px solid #f3dc8a}
+.field .sol{background:var(--ok-soft);border:1px solid #9fd5b4}
+.field .tip.show,.field .sol.show{display:block}
+.field .sol ul{margin:.2rem 0;padding-left:1.1rem}
+.arrow-down{grid-column:1/-1;text-align:left;padding-left:4.5rem;font-size:2rem;color:#4a86d6;line-height:1}
+.vs{display:flex;align-items:center;justify-content:center;font-size:2rem;color:#4a86d6}
+.coalrow{display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;grid-column:1/-1}
+.parl-wrap{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.parl-wrap svg{max-width:330px;width:100%}
+.seatsel{display:grid;grid-template-columns:auto 1fr auto;gap:.3rem .5rem;align-items:center;font-size:.88rem}
+.seatsel select{font:inherit;font-size:.85rem;padding:.15rem .3rem;border-radius:6px;border:1px solid var(--line)}
+.seatsel .res{font-size:.95rem}
+.coal-calc{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:#fbfcfe;font-size:.88rem}
+.coal-calc label{display:flex;align-items:center;gap:.4rem;margin:.15rem 0}
+.coal-calc .dot{width:.8rem;height:.8rem;border-radius:50%;display:inline-block}
+.bar{height:16px;background:#e6e9ef;border-radius:8px;position:relative;margin:.4rem 0;overflow:hidden}
+.bar .fill{height:100%;background:var(--pri);width:0;transition:width .3s}
+.bar .need{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad);left:50.16%}
+.section-title{grid-column:1/-1;font-weight:700;margin:.6rem 0 0;color:var(--ink);text-decoration:underline}
+/* Quiz */
+.qcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.3rem}
+.qmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+.badge{display:inline-block;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:600}
+.progress{height:8px;background:#e6e9ef;border-radius:4px;overflow:hidden;margin-bottom:.8rem}
+.progress div{height:100%;background:var(--acc);transition:width .3s}
+.qtext{font-size:1.1rem;font-weight:600;margin:.3rem 0 .8rem}
+.opts{display:flex;flex-direction:column;gap:.5rem}
+.opt{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:.6rem .8rem;font-size:.95rem;display:flex;gap:.6rem;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--pri);background:var(--pri-soft)}
+.opt .l{font-weight:700;color:var(--pri);min-width:1.2rem}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.feedback{margin-top:.8rem;border-radius:10px;padding:.7rem .9rem;font-size:.92rem;display:none}
+.feedback.ok{display:block;background:var(--ok-soft);border:1px solid #9fd5b4}
+.feedback.bad{display:block;background:var(--bad-soft);border:1px solid #efb1aa}
+.qnav{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem}
+.result-list{list-style:none;padding:0;margin:.5rem 0}
+.result-list li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line);font-size:.92rem}
+/* Start */
+.tasks{counter-reset:t;list-style:none;padding:0;margin:0}
+.tasks li{counter-increment:t;display:flex;gap:.7rem;align-items:flex-start;margin:.5rem 0}
+.tasks li::before{content:counter(t);background:var(--pri);color:#fff;border-radius:50%;min-width:1.7rem;height:1.7rem;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.helpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.helpgrid div{background:var(--pri-soft);border-radius:10px;padding:.6rem .8rem;font-size:.88rem}
+.helpgrid b{display:block;color:var(--pri)}
+details{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem;background:#fff;margin-top:.5rem}
+summary{cursor:pointer;font-weight:600;color:var(--pri)}
+/* Player */
+#player{position:fixed;left:0;right:0;bottom:0;background:#14233b;color:#fff;z-index:40;padding:.5rem .8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+#player button{background:#25406a;border:0;color:#fff;border-radius:999px;width:2.4rem;height:2.4rem;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
+#player button:hover{background:#3a5f96}
+#player button.big{width:2.9rem;height:2.9rem;background:var(--acc);color:#14233b;font-size:1.15rem}
+#player .info{font-size:.8rem;opacity:.85;min-width:9rem;max-width:18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player label{font-size:.78rem;display:flex;align-items:center;gap:.35rem;opacity:.9}
+#player select{max-width:12rem;font-size:.78rem;border-radius:6px;padding:.15rem}
+#player input[type=range]{width:6rem}
+.nosupport{background:#fff3cd;border:1px solid #f0d27a;border-radius:10px;padding:.6rem .8rem;font-size:.88rem;display:none}
+@media (max-width:760px){
+  .schema{grid-template-columns:1fr}
+  .coalrow{grid-template-columns:1fr}
+  .vs{transform:rotate(90deg)}
+  .toolbar{top:2.4rem}
+  .para{padding-left:2.1rem}
+  #player .info{display:none}
+}
+@media print{
+  nav.tabs,#player,.toolbar,.fbtns,header.top p,.noprint{display:none!important}
+  body{background:#fff;padding:0}
+  section.tab{display:none!important}
+  section.tab.active{display:block!important}
+  .field textarea{border:1px solid #999;min-height:4rem}
+  .field .sol.show{display:block}
+}
+</style>
+</head>
+<body class="mode-read">
+<header class="top">
+  <h1>🏛️ Der Deutsche Bundestag</h1>
+  <p>Partizipation und politischer Entscheidungsprozess – Aufgaben des Bundestags · Lesehilfe, Glossar, Schaubild &amp; Quiz</p>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="start" aria-selected="true">🏠 Start</button>
+  <button role="tab" data-tab="t1" aria-selected="false">📄 Text 1: Zusammensetzung</button>
+  <button role="tab" data-tab="t2" aria-selected="false">📄 Text 2: Aufgaben</button>
+  <button role="tab" data-tab="schema" aria-selected="false">📋 Schaubild</button>
+  <button role="tab" data-tab="glossar" aria-selected="false">📚 Glossar</button>
+  <button role="tab" data-tab="quiz" aria-selected="false">❓ Quiz</button>
+</nav>
+
+<main>
+<!-- START -->
+<section class="tab active" id="tab-start">
+  <div class="card">
+    <h2>Arbeitsaufträge</h2>
+    <ol class="tasks">
+      <li><div>Lesen Sie den Text <b>„Zusammensetzung des Dt. Bundestags“</b> und unterstreichen Sie wichtige Informationen.<br><button class="btn small" data-go="t1">📄 Zu Text 1</button></div></li>
+      <li><div>Vervollständigen Sie mithilfe der Informationen das <b>Schaubild</b> soweit wie möglich (oberer Teil).<br><button class="btn small" data-go="schema">📋 Zum Schaubild</button></div></li>
+      <li><div>Lesen Sie den Text <b>„Aufgaben des dt. Bundestags“</b> und unterstreichen Sie wichtige Funktionen.<br><button class="btn small" data-go="t2">📄 Zu Text 2</button></div></li>
+      <li><div>Vervollständigen Sie mithilfe der Informationen das <b>Schaubild</b> soweit wie möglich (Aufgaben des Bundestags).<br><button class="btn small" data-go="schema">📋 Zum Schaubild</button></div></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>So hilft dir diese Seite</h2>
+    <div class="helpgrid">
+      <div><b>🔊 Vorlesen</b>Drücke ▶ vor einem Absatz oder „Alles vorlesen“. Unten kannst du Tempo und Stimme einstellen.</div>
+      <div><b>🟰 Einfache Sprache</b>Jeder Text gibt es auch in einfacher Sprache: kurze Sätze, einfache Wörter.</div>
+      <div><b>📚 Wörter erklären</b>Unterstrichene Wörter kannst du anklicken. Dann siehst du eine Erklärung.</div>
+      <div><b>🖍 Markieren</b>Wähle „Markieren“ und klicke auf wichtige Sätze. So „unterstreichst“ du am Bildschirm.</div>
+      <div><b>📋 Schaubild</b>Schreibe deine Ergebnisse in die Felder. Tipps und Musterlösungen helfen dir.</div>
+      <div><b>❓ Quiz</b>Teste, ob du die Texte verstanden hast. Das Quiz zeigt dir, welche Felder du wiederholen solltest.</div>
+    </div>
+    <div class="nosupport" id="nosupport">⚠️ Dein Browser kann leider nicht vorlesen oder hat keine deutsche Stimme. Probiere Chrome, Edge oder Safari. Unter Windows: Einstellungen → Zeit und Sprache → Sprache → Deutsch → Sprachausgabe installieren.</div>
+  </div>
+  <div class="card">
+    <h2>🎬 Einstieg: „Warum ist der Plenarsaal oft so leer?“</h2>
+    <p>Der Bundestag beantwortet diese Frage in einem kurzen Video. Schau es dir an – oder überlege zuerst selbst: Arbeiten die Abgeordneten zu wenig?</p>
+    <p><a class="btn pri" href="https://www.instagram.com/reel/DJ4Xg6sMUGF/" target="_blank" rel="noopener">▶ Video auf Instagram öffnen</a></p>
+    <details>
+      <summary>Antwort anzeigen (steht in Text 2)</summary>
+      <p>Der Bundestag ist vor allem ein <b>„arbeitendes“ Parlament</b> (Arbeitsparlament). Die wichtige Arbeit an den Gesetzen passiert in den <b>Ausschüssen</b> und in den Arbeitsgruppen der Fraktionen. Im Plenum werden die Ergebnisse vorgestellt und es wird abgestimmt. Ein leerer Plenarsaal bedeutet also nicht, dass die Abgeordneten Ferien machen.</p>
+      <button class="btn small" data-jump="t2:3">📖 Stelle in Text 2 lesen</button>
+    </details>
+  </div>
+</section>
+
+<!-- TEXT 1 -->
+<section class="tab" id="tab-t1"></section>
+<!-- TEXT 2 -->
+<section class="tab" id="tab-t2"></section>
+
+<!-- SCHAUBILD -->
+<section class="tab" id="tab-schema">
+  <div class="card noprint">
+    <h2>📋 Schaubild „Der Deutsche Bundestag“</h2>
+    <p class="hint" style="margin:0">Schreibe in jedes Feld Stichworte aus den Texten. <b>💡 Tipp</b> zeigt dir, wo du im Text suchen musst. <b>✔ Lösung</b> zeigt eine Musterlösung – vergleiche sie mit deinen Notizen. Deine Notizen bleiben in diesem Browser gespeichert.</p>
+    <div style="margin-top:.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn" id="printBtn">🖨 Schaubild drucken</button>
+      <button class="btn" id="clearNotes">🗑 Alle Notizen löschen</button>
+    </div>
+  </div>
+  <div class="schema" id="schemaGrid"></div>
+</section>
+
+<!-- GLOSSAR -->
+<section class="tab" id="tab-glossar">
+  <div class="card">
+    <h2>📚 Glossar – schwierige Wörter einfach erklärt</h2>
+    <input type="search" class="gl-search" id="glSearch" placeholder="🔎 Wort suchen, z. B. „Fraktion“ …">
+    <div class="letters" id="glLetters"></div>
+    <div class="gl-list" id="glList"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="tab" id="tab-quiz">
+  <div id="quizBox"></div>
+</section>
+</main>
+
+<div id="pop" role="dialog" aria-live="polite"></div>
+
+<div id="player" aria-label="Vorlese-Steuerung">
+  <button id="pPrev" title="Satz zurück">⏮</button>
+  <button id="pPlay" class="big" title="Abspielen / Pause">▶</button>
+  <button id="pNext" title="Satz vor">⏭</button>
+  <button id="pStop" title="Stopp">⏹</button>
+  <span class="info" id="pInfo">Vorlesen: wähle einen Text</span>
+  <label>Tempo <input type="range" id="pRate" min="0.5" max="1.4" step="0.05" value="0.9"><span id="pRateVal">0.9×</span></label>
+  <label>Stimme <select id="pVoice"></select></label>
+</div>
+
+<script>
+"use strict";
+/* =========================================================
+   DATEN: Glossar
+   ========================================================= */
+const GLOSSAR = {
+  grundgesetz:{t:"Grundgesetz (GG)",d:"Die Verfassung von Deutschland. Hier stehen die wichtigsten Regeln für den Staat und die Grundrechte der Menschen.",e:"Artikel 20 GG: „Alle Staatsgewalt geht vom Volke aus.“"},
+  verfassung:{t:"Verfassung",d:"Das wichtigste Gesetz eines Staates. In Deutschland heißt die Verfassung „Grundgesetz“."},
+  staatsgewalt:{t:"Staatsgewalt",d:"Die Macht des Staates: Gesetze machen, Gesetze ausführen und Recht sprechen."},
+  repraesentativ:{t:"repräsentative Demokratie",d:"Eine Demokratie, in der das Volk Vertreter wählt. Diese Vertreter (die Abgeordneten) entscheiden dann für das Volk.",e:"Gegenteil: direkte Demokratie – das Volk stimmt selbst über Gesetze ab."},
+  parlament:{t:"Parlament",d:"Die Volksvertretung. Hier sitzen die gewählten Abgeordneten. Das Parlament beschließt Gesetze.",e:"Das Parlament in Deutschland ist der Bundestag."},
+  wahlvolk:{t:"Wahlvolk",d:"Alle Bürgerinnen und Bürger, die wählen dürfen. Bei der Bundestagswahl: alle Deutschen ab 18 Jahren."},
+  bundestagswahl:{t:"Bundestagswahl",d:"Die Wahl der Abgeordneten des Bundestags. Sie findet normalerweise alle 4 Jahre statt."},
+  abgeordnete:{t:"Abgeordnete / Abgeordneter",d:"Eine Person, die vom Volk ins Parlament gewählt wurde. Sie vertritt dort die Bürgerinnen und Bürger.",e:"Der 21. Bundestag hat 630 Abgeordnete."},
+  bundestag:{t:"Bundestag",d:"Das Parlament von Deutschland. Er beschließt Gesetze, wählt den Bundeskanzler und kontrolliert die Regierung."},
+  reichstag:{t:"Reichstagsgebäude",d:"Das Gebäude in Berlin, in dem der Bundestag arbeitet. Bekannt ist die gläserne Kuppel auf dem Dach."},
+  freiesmandat:{t:"freies Mandat",d:"Mandat = Auftrag. Abgeordnete sind frei: Niemand darf ihnen Befehle geben. Sie sind nur ihrem Gewissen verpflichtet und arbeiten für das ganze Volk.",e:"Steht in Artikel 38 des Grundgesetzes."},
+  imperativ:{t:"imperatives Mandat",d:"Das Gegenteil vom freien Mandat: Abgeordnete müssten genau das tun, was ihre Wähler oder ihre Partei befehlen. In Deutschland gibt es das nicht."},
+  weisung:{t:"Weisung",d:"Ein Befehl oder eine Anordnung, die man befolgen muss.",e:"Abgeordnete sind „keinen Weisungen unterworfen“ = niemand darf ihnen befehlen."},
+  gewissen:{t:"Gewissen",d:"Das innere Gefühl dafür, was richtig und was falsch ist."},
+  partei:{t:"Partei",d:"Eine Gruppe von Menschen mit ähnlichen politischen Zielen. Parteien stellen sich zur Wahl.",e:"z. B. CDU, CSU, SPD, AfD, Bündnis 90/Die Grünen, Die Linke"},
+  fraktion:{t:"Fraktion",d:"Alle Abgeordneten einer Partei (oder von zwei Parteien, die eng zusammenarbeiten) bilden im Bundestag eine Fraktion. Für eine Fraktion braucht man mindestens 5 % der Abgeordneten.",e:"CDU und CSU bilden zusammen eine Fraktion: „CDU/CSU“."},
+  mindeststaerke:{t:"Mindeststärke",d:"Die kleinste Zahl von Abgeordneten, die man für eine Fraktion braucht: 5 % aller Abgeordneten (im 21. Bundestag also 32)."},
+  initiative:{t:"Initiative",d:"Ein Vorschlag, mit dem man etwas in Gang bringt, z. B. ein neues Gesetz.",e:"Gesetzesinitiative = Vorschlag für ein Gesetz."},
+  gesetzentwurf:{t:"Gesetzentwurf / Gesetzesvorlage",d:"Ein Vorschlag für ein neues Gesetz. Er wird im Bundestag beraten und dann abgestimmt."},
+  anfragen:{t:"Große und Kleine Anfrage",d:"Schriftliche Fragen von Abgeordneten an die Bundesregierung. Die Regierung muss antworten. Über Antworten auf Große Anfragen kann im Bundestag debattiert werden.",e:"Ein wichtiges Mittel zur Kontrolle der Regierung."},
+  praesidium:{t:"Präsidium",d:"Die Leitung des Bundestags: die Bundestagspräsidentin oder der Bundestagspräsident und die Stellvertreter."},
+  fraktionsvorsitz:{t:"Fraktionsvorsitzende(r)",d:"Die Chefin oder der Chef einer Fraktion. Fraktionsvorsitzende sind sehr einflussreich."},
+  sachverstaendige:{t:"Sachverständige",d:"Fachleute, Experten. Sie kennen sich mit einem Thema besonders gut aus."},
+  fraktionsdisziplin:{t:"Fraktionsdisziplin",d:"Die Erwartung, dass alle Abgeordneten einer Fraktion gleich abstimmen. Sie ist nicht gesetzlich vorgeschrieben, aber in der Praxis sehr wichtig."},
+  gewissenskonflikt:{t:"Gewissenskonflikt",d:"Man soll etwas tun, das man selbst für falsch hält. Man weiß nicht, wie man sich entscheiden soll.",e:"Die Fraktion will „Ja“, aber die Abgeordnete denkt „Nein“."},
+  regierung:{t:"Bundesregierung",d:"Die Bundeskanzlerin / der Bundeskanzler und die Bundesministerinnen und Bundesminister. Sie führen das Land und setzen die Gesetze um."},
+  kanzler:{t:"Bundeskanzler / Bundeskanzlerin",d:"Der Chef oder die Chefin der Bundesregierung. Wird vom Bundestag gewählt und bestimmt die Richtlinien der Politik.",e:"Seit Mai 2025: Friedrich Merz (CDU)."},
+  minister:{t:"Bundesminister / Bundesministerin",d:"Mitglied der Bundesregierung. Leitet ein Ministerium, also einen Bereich, z. B. Finanzen, Verteidigung oder Bildung."},
+  legislative:{t:"Legislative",d:"Die gesetzgebende Gewalt. Sie macht die Gesetze. In Deutschland vor allem der Bundestag (mit dem Bundesrat)."},
+  exekutive:{t:"Exekutive",d:"Die ausführende Gewalt. Sie setzt die Gesetze um. Dazu gehören die Regierung und die Verwaltung (z. B. Polizei, Behörden)."},
+  judikative:{t:"Judikative",d:"Die rechtsprechende Gewalt: die Gerichte. Sie entscheiden, ob Gesetze eingehalten werden."},
+  gewaltenteilung:{t:"Gewaltenteilung",d:"Die Staatsgewalt wird auf drei Bereiche aufgeteilt: Legislative, Exekutive und Judikative. So kann niemand zu viel Macht bekommen."},
+  koalition:{t:"Koalition",d:"Ein Bündnis von mehreren Parteien oder Fraktionen, die zusammen regieren. Sie brauchen gemeinsam die Mehrheit im Bundestag.",e:"Seit 2025: Koalition aus CDU/CSU und SPD."},
+  koalitionsvertrag:{t:"Koalitionsvertrag",d:"Ein Vertrag zwischen den Koalitionsparteien. Darin steht, welche Politik sie gemeinsam machen wollen und wer welches Ministerium bekommt."},
+  opposition:{t:"Opposition",d:"Alle Parteien im Parlament, die nicht zur Regierung gehören. Sie kontrollieren und kritisieren die Regierung und machen eigene Vorschläge.",e:"Im 21. Bundestag: AfD, Bündnis 90/Die Grünen, Die Linke."},
+  parldemokratie:{t:"parlamentarische Demokratie",d:"Eine Demokratie, in der das Parlament im Mittelpunkt steht: Das Parlament wählt die Regierung und kann sie auch wieder abwählen."},
+  praesident:{t:"Bundespräsident / Bundespräsidentin",d:"Das Staatsoberhaupt von Deutschland. Wird von der Bundesversammlung für 5 Jahre gewählt. Schlägt dem Bundestag den Kanzlerkandidaten vor."},
+  misstrauensvotum:{t:"konstruktives Misstrauensvotum",d:"Der Bundestag kann den Bundeskanzler nur abwählen, wenn er gleichzeitig mit absoluter Mehrheit einen neuen Kanzler wählt. „Konstruktiv“ heißt: Es gibt sofort eine neue Lösung.",e:"Erfolgreich nur einmal: 1982 wurde Helmut Kohl so Bundeskanzler."},
+  absolutemehrheit:{t:"absolute Mehrheit",d:"Mehr als die Hälfte aller Mitglieder. Im 21. Bundestag (630 Abgeordnete) sind das mindestens 316 Stimmen."},
+  weimar:{t:"Weimarer Republik",d:"Die erste Demokratie in Deutschland (1918–1933). Regierungen konnten leicht gestürzt werden. Das machte die Politik unsicher."},
+  bverfg:{t:"Bundesverfassungsgericht",d:"Das höchste Gericht in Deutschland (in Karlsruhe). Es prüft, ob Gesetze und Handlungen des Staates zum Grundgesetz passen."},
+  bundesrat:{t:"Bundesrat",d:"Die Vertretung der 16 Bundesländer. Er wirkt bei der Gesetzgebung des Bundes mit."},
+  rechnungshof:{t:"Bundesrechnungshof",d:"Eine Behörde, die kontrolliert, ob der Staat das Geld richtig und sparsam ausgibt."},
+  bundesversammlung:{t:"Bundesversammlung",d:"Sie wählt den Bundespräsidenten. Sie besteht aus allen Bundestagsabgeordneten und genauso vielen Vertretern aus den Bundesländern."},
+  eu:{t:"Europäische Union (EU)",d:"Ein Zusammenschluss von 27 Staaten in Europa. Für manche Themen macht die EU die Gesetze, nicht der Bundestag.",e:"Kompetenz = Zuständigkeit."},
+  ausschuss:{t:"Ausschuss",d:"Eine kleine Arbeitsgruppe im Bundestag mit Abgeordneten aus allen Fraktionen. Ein Ausschuss ist für ein Fachgebiet zuständig und berät dort die Gesetzentwürfe genau.",e:"z. B. Haushaltsausschuss, Verteidigungsausschuss"},
+  arbeitsparlament:{t:"Arbeitsparlament",d:"Ein Parlament, in dem die meiste Arbeit in Ausschüssen passiert, nicht in großen Reden. Gegenteil: Redeparlament (z. B. Großbritannien)."},
+  plenum:{t:"Plenum",d:"Die Versammlung aller Abgeordneten im großen Sitzungssaal. Hier wird öffentlich debattiert und abgestimmt."},
+  plenarsaal:{t:"Plenarsaal",d:"Der große Sitzungssaal des Bundestags im Reichstagsgebäude."},
+  zustimmung:{t:"zustimmungsbedürftiges Gesetz",d:"Ein Gesetz, bei dem der Bundesrat zustimmen muss. Sagt der Bundesrat Nein, kommt das Gesetz nicht zustande. Vor allem, wenn die Bundesländer betroffen sind."},
+  einspruch:{t:"Einspruch(sgesetz)",d:"Bei diesen Gesetzen kann der Bundesrat nur widersprechen (Einspruch einlegen). Der Bundestag kann den Einspruch mit seiner Mehrheit überstimmen."},
+  verabschieden:{t:"verabschieden (ein Gesetz)",d:"Ein Gesetz endgültig beschließen."},
+  fragestunde:{t:"Fragestunde / Aktuelle Stunde",d:"Fragestunde: Abgeordnete stellen der Regierung im Plenum Fragen. Aktuelle Stunde: kurze Debatte über ein aktuelles Thema."},
+  untersuchungsausschuss:{t:"Untersuchungsausschuss",d:"Ein besonderer Ausschuss, der politische Fehler oder Skandale aufklärt. Er kann Zeugen befragen und Beweise sammeln. Schon ein Viertel der Abgeordneten kann ihn verlangen."},
+  skandal:{t:"Skandal",d:"Ein Ereignis, über das sich viele Menschen empören, z. B. weil Politiker etwas Verbotenes oder Falsches getan haben."},
+  machtmissbrauch:{t:"Machtmissbrauch",d:"Jemand nutzt seine Macht falsch oder unfair aus, z. B. für sich selbst statt für das Volk."},
+  alternative:{t:"Alternative",d:"Eine andere Möglichkeit, ein anderer Vorschlag."},
+  debatte:{t:"Debatte / Plenardebatte",d:"Eine Diskussion im Bundestag, bei der Abgeordnete Reden halten und ihre Meinung begründen."},
+  willensbildung:{t:"Willensbildung",d:"Meinungsbildung: Menschen bilden sich eine eigene Meinung zu politischen Fragen, z. B. für die nächste Wahl."},
+  artikulation:{t:"Artikulation / artikulieren",d:"Etwas deutlich aussprechen. Im Bundestag: Die Meinungen und Wünsche der Bürger werden ausgesprochen."},
+  repraesentieren:{t:"repräsentieren",d:"Jemanden vertreten; für jemanden sprechen und handeln."},
+  wahlkreis:{t:"Wahlkreis",d:"Ein Gebiet in Deutschland, in dem die Menschen eine Abgeordnete / einen Abgeordneten direkt wählen. Es gibt 299 Wahlkreise."},
+  umfrage:{t:"Meinungsumfrage",d:"Viele Menschen werden nach ihrer Meinung gefragt. So sieht man, was die Bevölkerung denkt.",e:"„Sonntagsfrage“: Wen würden Sie wählen, wenn am Sonntag Wahl wäre?"},
+  landtagswahl:{t:"Landtagswahl / Kommunalwahl",d:"Landtagswahl: Wahl des Parlaments eines Bundeslandes. Kommunalwahl: Wahl in der Stadt oder Gemeinde (z. B. Gemeinderat)."},
+  legislaturperiode:{t:"Legislaturperiode",d:"Die Zeit zwischen zwei Wahlen, in der ein Parlament arbeitet. Beim Bundestag: 4 Jahre."}
+};
+
+/* =========================================================
+   DATEN: Texte
+   Markup: [[Anzeige|key]] Glossarwort · **fett** · ~~durchgestrichen~~
+           {{gap:id}} Lücke · §§ Aufzählungspunkt · ¶ Zeilenumbruch
+   ========================================================= */
+const TEXTS = {
+ t1:{
+  title:"Zusammensetzung des Deutschen Bundestages",
+  source:"Quellen u. a.: Horst Pötzsch: Zeitbilder: Die deutsche Demokratie. Bonn 2009, BpB; Fakten Deutscher Bundestag. Deutscher Bundestag, Referat Öffentlichkeitsarbeit, Berlin 2016; ZDF tivi (12.04.2017).",
+  original:[
+   {q:1,x:"**Artikel 20 [[Grundgesetz (GG)|grundgesetz]]** ¶(2) Alle [[Staatsgewalt|staatsgewalt]] geht vom Volke aus. Sie wird vom Volke in Wahlen und Abstimmungen und durch besondere Organe der Gesetzgebung, der vollziehenden Gewalt und der Rechtsprechung ausgeübt."},
+   {x:"Art. 20 Abs. 2 GG legt für die Staatsordnung der Bundesrepublik Deutschland den Grundsatz der [[repräsentativen Demokratie|repraesentativ]] fest. Das Volk übt die Staatsgewalt nicht direkt aus, sondern überträgt sie auf die [[Parlamente|parlament]]. Bei der [[Bundestagswahl|bundestagswahl]] wählen die Bürger/innen **([[Wahlvolk|wahlvolk]])** demnach Politiker/innen als ihre Vertreter/innen. Die Wahl erfolgt alle vier Jahre und jede/r Deutsche, der mindestens 18 Jahre alt ist, darf bei der Bundestagswahl mit abstimmen."},
+   {x:"Die vom Wahlvolk gewählten Politiker/innen werden **[[Abgeordnete|abgeordnete]]** genannt und sitzen im [[Bundestag|bundestag]], der sich im [[Reichstagsgebäude|reichstag]] in Berlin befindet. Abgeordnete sind die nach den Vorschriften der [[Verfassung|verfassung]] von den Bürger/innen gewählten Mitglieder eines Parlaments. Sie sind dem Wohle des ganzen Volkes verpflichtet und keinen [[Weisungen|weisung]] unterworfen, sie üben ein sog. **[[freies Mandat|freiesmandat]]** (= Auftrag) aus. Die Abgeordneten gehören in der Regel immer einer [[Partei|partei]] an. Das Gegenteil zum freien Mandat wäre ein [[imperatives Mandat|imperativ]], bei dem der einzelne Abgeordnete dem Wählerwillen unterworfen wäre."},
+   {x:"Die Parteien bilden im Bundestag sogenannte **[[Fraktionen|fraktion]]**. In einer Fraktion haben die Abgeordneten gleiche oder ähnliche politische Ideen und gehören derselben Partei an. So gehören alle Abgeordneten von Partei A auch der Fraktion A im Bundestag an. Im aktuellen (21.) Bundestag gibt es {{gap:anzahl}} (Zahl) Fraktionen: CDU/CSU, {{gap:p1}}, BÜNDNIS 90/DIE GRÜNEN, ~~FDP~~, AfD und {{gap:p2}}."},
+   {x:"Die Fraktionen organisieren und steuern die Arbeit im Parlament. Nur Fraktionen oder so viele Abgeordnete, wie es der [[Mindeststärke|mindeststaerke]] einer Fraktion entspricht, sind zu [[Initiativen|initiative]] berechtigt. Beispielsweise können sie [[Gesetzesvorlagen|gesetzentwurf]] einbringen oder [[**Große** und **Kleine Anfragen**|anfragen]] beim [[Präsidium|praesidium]] einreichen. Diese Bestimmung verhindert, dass einzelne Abgeordnete mit einer Vielzahl von Anträgen oder Anfragen die Arbeit des Parlaments lahmlegen. Die Fraktionen selbst sind straff organisiert. An ihrer Spitze steht der/die [[Fraktionsvorsitzende|fraktionsvorsitz]], zum Vorstand gehören seine Stellvertreter/innen und die Parlamentarischen Geschäftsführer/innen. Die Fraktionsvorsitzenden sind die einflussreichsten Abgeordneten. Die Fülle der Politikbereiche erfordert eine Arbeitsteilung in der Fraktion. Einzelne Abgeordnete spezialisieren sich auf bestimmte Sachgebiete. In Arbeitskreisen und Arbeitsgruppen beraten diese [[Sachverständigen|sachverstaendige]] Gesetzesentwürfe und andere Anträge und bereiten die Entscheidungen vor. Die Fraktion folgt in der Regel den Vorschlägen ihrer Sachverständigen."},
+   {x:"Das vorhin erwähnte freie Mandat ist eine Idealvorstellung. Die Praxis zeigt, dass Abgeordnete immer vielfältigen Einflüssen ausgesetzt sind. Besonders wichtig ist der Einfluss ihrer Partei. Als Einzelner kann ein Abgeordneter nämlich wenig erreichen. Einfluss gewinnen Abgeordnete erst durch ihre Fraktion. Diese fordern daher oft **[[Fraktionsdisziplin|fraktionsdisziplin]]**, vor allem bei wichtigen Abstimmungen. Für Abgeordnete kann das mitunter zu [[Gewissenskonflikten|gewissenskonflikt]] führen."},
+   {x:"Die Fraktion mit den meisten Abgeordneten stellt die **[[Regierung|regierung]]**. Die Bundesregierung besteht aus der [[Bundeskanzlerin oder dem Bundeskanzler|kanzler]] und den [[Bundesminister/innen|minister]]. Was die Mehrheit im Bundestag, die [[Legislative|legislative]], will, setzt sie als Spitze der [[Exekutive|exekutive]] in praktische politische Maßnahmen um. Zugleich hat sie als die politische Führung Deutschlands die Aufgabe, selbständig Initiativen zu ergreifen, politische Ziele zu setzen, die Gesamtentwicklung des Landes zu steuern und langfristig zu planen. Alle bisherigen Bundesregierungen sind Koalitionsregierungen gewesen. Das heißt, mehrere Fraktionen schlossen ein Bündnis ([[Koalition|koalition]]) und legten in einem [[Koalitionsvertrag|koalitionsvertrag]] fest, welche Regierungspolitik sie in Zukunft verfolgen wollten. Wie viele Minister/innen sie dann in die Bundesregierung entsandten, hing von ihrer Stärke im Parlament ab."},
+   {x:"Neben der Regierung gibt es im Bundestag eine **[[Opposition|opposition]]**. Das Wort Opposition bedeutet Widerstand oder Widerspruch. In der Politik bedeutet es, eine andere Meinung als die Regierung zu haben. Im Bundestag nennt man diejenigen Parteien Opposition, die nicht zur Regierungskoalition gehören. Die Aufgabe der Opposition ist es, die Regierung zu kontrollieren, zu kritisieren und bei den politischen Diskussionen eigene Vorschläge zu machen. Außerdem vertreten die Parteien in der Opposition die Interessen der Menschen, von denen sie gewählt wurden."},
+   {x:"Die Aufteilung in §§[[Legislative|legislative]] (Gesetzgebende Gewalt, bei uns der Bundestag), §§[[Exekutive|exekutive]] (Ausführende Gewalt, die Regierung – sie muss dafür sorgen, dass die Gesetze durchgesetzt werden) und §§[[Judikative|judikative]] (Gerichtsbarkeit) ¶ist typisch für eine **[[parlamentarische Demokratie|parldemokratie]]**."}
+  ],
+  easy:[
+   {q:1,x:"Im [[Grundgesetz|grundgesetz]] steht in Artikel 20: „Alle [[Staatsgewalt|staatsgewalt]] geht vom Volke aus.“ Das heißt: Die Macht im Staat kommt vom Volk."},
+   {x:"Deutschland ist eine [[repräsentative Demokratie|repraesentativ]]. Das bedeutet: Die Bürgerinnen und Bürger entscheiden meistens nicht selbst. Sie wählen Politikerinnen und Politiker. Diese vertreten das Volk im [[Parlament|parlament]] und entscheiden für das Volk."},
+   {x:"Alle Menschen, die wählen dürfen, nennt man das **[[Wahlvolk|wahlvolk]]**. Die [[Bundestagswahl|bundestagswahl]] ist alle 4 Jahre. Wählen dürfen alle Deutschen ab 18 Jahren."},
+   {x:"Die gewählten Politikerinnen und Politiker heißen **[[Abgeordnete|abgeordnete]]**. Sie arbeiten im [[Bundestag|bundestag]]. Der Bundestag ist im [[Reichstagsgebäude|reichstag]] in Berlin."},
+   {x:"Abgeordnete haben ein **[[freies Mandat|freiesmandat]]**. Mandat heißt Auftrag. Frei heißt: Niemand darf den Abgeordneten Befehle geben. Sie sollen für das ganze Volk arbeiten. Sie entscheiden nach ihrem [[Gewissen|gewissen]]. Das Gegenteil ist ein [[imperatives Mandat|imperativ]]. Dann müssten die Abgeordneten genau das tun, was ihre Wähler sagen."},
+   {x:"Fast alle Abgeordneten sind Mitglied in einer [[Partei|partei]]. Die Abgeordneten einer Partei bilden im Bundestag zusammen eine **[[Fraktion|fraktion]]**. Sie haben ähnliche politische Ideen. Im 21. Bundestag gibt es 5 Fraktionen: CDU/CSU, SPD, Bündnis 90/Die Grünen, AfD und Die Linke. Die FDP ist nicht mehr im Bundestag."},
+   {x:"Die Fraktionen organisieren die Arbeit im Bundestag. Nur Fraktionen (oder genauso viele Abgeordnete zusammen) dürfen zum Beispiel ein neues Gesetz vorschlagen. Sie dürfen auch der Regierung offizielle Fragen stellen. Das sind **[[Große und Kleine Anfragen|anfragen]]**. Ein einzelner Abgeordneter darf das nicht allein. So kann eine einzelne Person das Parlament nicht mit sehr vielen Anträgen blockieren."},
+   {x:"Jede Fraktion hat eine Chefin oder einen Chef: die oder den [[Fraktionsvorsitzenden|fraktionsvorsitz]]. Diese Personen haben viel Einfluss. In der Fraktion teilen sich die Abgeordneten die Arbeit auf. Jeder kennt sich in einem Thema besonders gut aus, zum Beispiel in Wirtschaft oder Umwelt. Diese [[Fachleute|sachverstaendige]] bereiten die Entscheidungen vor. Die Fraktion folgt meistens ihrem Rat."},
+   {x:"Das freie Mandat ist eine Idealvorstellung. Das heißt: So sollte es eigentlich sein. In der Wirklichkeit hat die Partei großen Einfluss auf die Abgeordneten. Allein kann ein Abgeordneter wenig erreichen. Deshalb wollen die Fraktionen, dass alle gleich abstimmen. Das nennt man **[[Fraktionsdisziplin|fraktionsdisziplin]]**. Manchmal muss ein Abgeordneter dann anders abstimmen, als er selbst denkt. Das ist ein [[Gewissenskonflikt|gewissenskonflikt]]."},
+   {x:"Die größte Fraktion bildet die **[[Regierung|regierung]]**. Die Bundesregierung besteht aus dem [[Bundeskanzler|kanzler]] oder der Bundeskanzlerin und den [[Bundesministerinnen und Bundesministern|minister]]. Der Bundestag beschließt die Gesetze. Er ist die [[Legislative|legislative]]. Die Regierung setzt die Gesetze in die Tat um. Sie ist die [[Exekutive|exekutive]]. Die Regierung plant außerdem die Zukunft des Landes."},
+   {x:"Meistens hat eine Fraktion allein nicht genug Sitze für die Mehrheit. Dann arbeiten mehrere Fraktionen zusammen. Das nennt man eine **[[Koalition|koalition]]**. Sie schreiben in einem [[Koalitionsvertrag|koalitionsvertrag]] auf, was sie zusammen machen wollen. Wer mehr Sitze hat, bekommt mehr Ministerien. Seit 2025 regieren CDU/CSU und SPD zusammen. Bundeskanzler ist Friedrich Merz (CDU)."},
+   {x:"Alle Fraktionen, die nicht zur Regierung gehören, sind die **[[Opposition|opposition]]**. Opposition heißt Widerspruch. Die Opposition hat eine andere Meinung als die Regierung. Ihre Aufgaben sind: die Regierung kontrollieren, die Regierung kritisieren und eigene Vorschläge machen. Sie vertritt auch die Interessen ihrer Wählerinnen und Wähler. Im 21. Bundestag sind AfD, Bündnis 90/Die Grünen und Die Linke in der Opposition."},
+   {x:"Die Macht im Staat ist auf drei Bereiche verteilt: §§[[Legislative|legislative]] = Gesetze machen (Bundestag) §§[[Exekutive|exekutive]] = Gesetze ausführen (Regierung) §§[[Judikative|judikative]] = Recht sprechen (Gerichte) ¶Das nennt man [[Gewaltenteilung|gewaltenteilung]]. Sie ist typisch für eine **[[parlamentarische Demokratie|parldemokratie]]**."}
+  ]
+ },
+ t2:{
+  title:"Die Aufgaben des Deutschen Bundestages",
+  source:"Quellen u. a.: Horst Pötzsch: Zeitbilder: Die deutsche Demokratie. Bonn 2009, BpB; Fakten Deutscher Bundestag. Deutscher Bundestag, Referat Öffentlichkeitsarbeit, Berlin 2016.",
+  original:[
+   {x:"**1. Die Wahlfunktion:** Nach Art. 63 des Grundgesetzes wählt der Bundestag die [[Bundeskanzlerin/den Bundeskanzler|kanzler]] auf Vorschlag der [[Bundespräsidentin/des Bundespräsidenten|praesident]]. Umgekehrt hat der Bundestag die Möglichkeit, die Bundeskanzlerin/den Bundeskanzler über ein so genanntes [[konstruktives Misstrauensvotum|misstrauensvotum]] auch wieder abzuwählen."},
+   {x:"Im Gegensatz zu dem Regierungssystem der [[Weimarer Republik|weimar]] (1918-1933) kann die Bundeskanzlerin/der Bundeskanzler heutzutage nur dann gestürzt werden, wenn der Bundestag mit [[absoluter Mehrheit|absolutemehrheit]] eine neue Kanzlerin/einen neuen Kanzler wählt (konstruktives Misstrauensvotum, s.u.). Darüber hinaus obliegt dem Bundestag u.a. die Wahl der Hälfte der Richter/innen am [[Bundesverfassungsgericht|bverfg]]. Auf Vorschlag der Bundesregierung wählt der Deutsche Bundestag (zusammen mit dem [[Bundesrat|bundesrat]]) auch die Präsidentin/den Präsidenten des [[Bundesrechnungshofes|rechnungshof]]. Die Bundestagsabgeordneten stellen zudem die Hälfte der Mitglieder der [[Bundesversammlung|bundesversammlung]], die alle fünf Jahre die Bundespräsidentin/den Bundespräsidenten wählt."},
+   {x:"**2. Die Gesetzgebungsfunktion:** Zuständig für viele Bereiche der Gesetzgebung in Deutschland – die nicht in die Kompetenzen der [[Europäischen Union|eu]] übergegangen sind – ist der Bund. Die Gesetzgebung ist die zeitintensivste Aufgabe des Deutschen Bundestages. Der Bundestag ist jedoch nicht allein für den Gesetzgebungsprozess zuständig; ein hoher Anteil der Gesetze geht z.B. auf Gesetzesinitiativen der Bundesregierung zurück. Die [[Gesetzesentwürfe|gesetzentwurf]], die auch vom Bundesrat oder selbstverständlich vom Bundestag selbst eingebracht werden können, werden intensiv beraten und größtenteils mehr oder weniger stark verändert."},
+   {x:"Diese Beratungen finden in so genannten [[Ausschüssen|ausschuss]] statt, in denen auf ein Fachgebiet eher spezialisierte Abgeordnete sitzen. Der Bundestag ist somit nicht in erster Linie ein „redendes“, sondern ein „arbeitendes“ Parlament ([[Arbeitsparlament|arbeitsparlament]]). Das bedeutet: Die wichtige Arbeit wird in den Ausschüssen geleistet. Die Abgeordneten, die dort jeweils für die Fraktionen sitzen, sind Experten für Wirtschaft, Außenpolitik, Rechtsfragen, Sozialpolitik usw. Im [[Plenum|plenum]] werden dann in öffentlichen Sitzungen die Ergebnisse dieser Arbeit vorgetragen und in Abstimmungen entschieden. Das heißt, ein leerer [[Plenarsaal|plenarsaal]] bedeutet nicht, dass die Abgeordneten Ferien machen."},
+   {x:"Bei etwas mehr als der Hälfte der Bundesgesetze genügt eine [[Verabschiedung|verabschieden]] durch den Bundestag nicht, sie bedürfen auch der Zustimmung der Vertretung der Länder, d.h. des [[Bundesrates|bundesrat]]. [[Zustimmungsbedürftig|zustimmung]] sind vor allem diejenigen Gesetze, die in die Beziehungen zwischen Bund und Ländern eingreifen. Bei den restlichen Gesetzen (reine Bundesangelegenheiten sind z.B. Außenpolitik und Verteidigung) kann der Bundesrat [[Einspruch|einspruch]] einlegen, der allerdings von der Mehrheit des Bundestages wieder überstimmt werden kann."},
+   {x:"**3. Die Kontrollfunktion:** Die Verfassung gibt der [[Opposition|opposition]] Instrumente an die Hand, damit sie die Regierung wirksam kontrollieren kann. Sie kann z.B. von der Regierung Auskunft verlangen. Dazu dienen [[große und kleine Anfragen|anfragen]], [[Fragestunden und aktuelle Stunden|fragestunde]]. Andere Mittel der Kontrolle sind §§die Einrichtung eines [[Untersuchungsausschusses|untersuchungsausschuss]]. Dies geschieht vor allem zur Aufarbeitung politischer [[Skandale|skandal]]. In ihm haben zwar die Regierungsparteien die Mehrheit, aber die Beweise werden in öffentlichen Sitzungen gesammelt. Sie sind dadurch ein Mittel der Opposition, die Regierung medienwirksam zur Rede zu stellen; §§das [[konstruktive Misstrauensvotum|misstrauensvotum]]: Der Bundeskanzler kann abgesetzt werden, indem der Bundestag mit der Mehrheit seiner Mitglieder einen anderen zum Kanzler wählt. Dies geschieht in der Praxis nur dann, wenn die Regierung im Bundestag ihre Mehrheit verloren hat."},
+   {x:"Viele dieser Kontrollinstrumentarien werden vor allem von der Opposition zur Kontrolle der Regierung genutzt. Das parlamentarische Regierungssystem bewirkt eine zumindest nach außen relativ geschlossene Front, in der sich die Regierungskoalition und die Opposition gegenüberstehen. Die öffentliche Kontrolle und Kritik der Regierung werden dabei weitestgehend von der jeweiligen Opposition ausgeübt. Dies ist wichtig, um einen [[Machtmissbrauch|machtmissbrauch]] durch die Regierung zu verhindern. Außerdem entwickelt die Opposition politische [[Alternativen|alternative]] zu den Vorschlägen der Regierungskoalition, in der Hoffnung mit ihren Ideen die Wählerschaft zur Unterstützung der eigenen Partei bei den nächsten Wahlen zu bewegen."},
+   {x:"**4. Die Willensbildungs- und Artikulationsfunktion:** In der Regel geht es bei den [[Plenardebatten|debatte]] des Deutschen Bundestages weniger um die Überzeugung des politischen Gegners im Parlament; Aufgabe der Debatten ist in erster Linie die Offenlegung der Positionen der Fraktionen bei wichtigen, die Öffentlichkeit interessierenden Problemen. Den Wähler/innen werden auf diesem Wege Entscheidungshilfen zur **[[Willensbildung|willensbildung]]** (Meinungsbildung) für die nächste Wahl angeboten."},
+   {x:"**[[Artikulationsfunktion|artikulation]]**: Im Parlament soll zur Sprache kommen, was die Bürger/innen politisch bewegt. Die Wähler/innen erwarten, dass ihre eigenen Ansichten zu politischen Themen in den Debatten ausgesprochen (artikuliert) werden und dass ihre Wünsche und Interessen im Parlament vertreten ([[repräsentiert|repraesentieren]]) sind. Häufig wird beklagt, die Bürger/innen dürften alle vier Jahre zur Wahl gehen, danach hätten sie keinen Einfluss mehr auf die politischen Entscheidungen. Doch Abgeordnete wollen wiedergewählt werden. Die Wünsche der Wähler/innen hören sie in ihrem [[Wahlkreis|wahlkreis]]. [[Meinungsumfragen|umfrage]] geben ständig ein Bild von der Stimmung der Bürger/innen. Zahlreiche [[Landtags- und Kommunalwahlen|landtagswahl]] finden im Laufe einer [[Legislaturperiode|legislaturperiode]] statt und bieten den Wähler/innen die Gelegenheit, ihre Zufriedenheit oder Unzufriedenheit mit der Regierungspolitik zu bekunden. Das alles hat Rückwirkungen auf die Politik der Regierung und auf das Verhalten der einzelnen Abgeordneten."}
+  ],
+  easy:[
+   {x:"Der Bundestag hat vier wichtige Aufgaben. Man nennt sie auch Funktionen."},
+   {x:"**1. Wahlfunktion – Der Bundestag wählt.** Der Bundestag wählt den [[Bundeskanzler|kanzler]] oder die Bundeskanzlerin. Den Vorschlag dafür macht der [[Bundespräsident|praesident]]. Der Bundestag kann den Kanzler auch wieder abwählen. Das geht aber nur mit einem **[[konstruktiven Misstrauensvotum|misstrauensvotum]]**. Das heißt: Der Bundestag muss gleichzeitig einen neuen Kanzler wählen. Dafür braucht man die [[absolute Mehrheit|absolutemehrheit]]."},
+   {x:"In der [[Weimarer Republik|weimar]] (1918 bis 1933) war das anders. Damals konnte das Parlament die Regierung leicht stürzen, auch ohne einen neuen Kanzler zu wählen. Die Politik war deshalb oft unsicher."},
+   {x:"Der Bundestag wählt außerdem: §§die Hälfte der Richterinnen und Richter am [[Bundesverfassungsgericht|bverfg]], §§zusammen mit dem [[Bundesrat|bundesrat]] den Präsidenten oder die Präsidentin des [[Bundesrechnungshofs|rechnungshof]]. ¶Die Abgeordneten des Bundestags sind auch Mitglieder der [[Bundesversammlung|bundesversammlung]]. Sie sind die Hälfte der Mitglieder. Die Bundesversammlung wählt alle 5 Jahre den Bundespräsidenten oder die Bundespräsidentin."},
+   {x:"**2. Gesetzgebungsfunktion – Der Bundestag macht Gesetze.** Das ist die Aufgabe, die am meisten Zeit kostet. Manche Themen entscheidet die [[Europäische Union|eu]]. Für viele andere Themen ist der Bund zuständig. Die meisten Vorschläge für Gesetze kommen von der Bundesregierung. Auch der Bundesrat und der Bundestag selbst können Gesetze vorschlagen. Ein Vorschlag für ein Gesetz heißt [[Gesetzentwurf|gesetzentwurf]]."},
+   {x:"Die Gesetzentwürfe werden genau besprochen und oft verändert. Das passiert in den **[[Ausschüssen|ausschuss]]**. Dort sitzen Fachleute aus allen Fraktionen. Die wichtige Arbeit passiert also in den Ausschüssen. Deshalb sagt man: Der Bundestag ist ein [[Arbeitsparlament|arbeitsparlament]]. Im [[Plenum|plenum]] wird dann öffentlich diskutiert und abgestimmt. Das Plenum ist die Versammlung aller Abgeordneten im großen Saal. Wenn der [[Plenarsaal|plenarsaal]] leer ist, heißt das also nicht, dass die Abgeordneten Urlaub machen."},
+   {x:"Bei vielen Gesetzen muss auch der [[Bundesrat|bundesrat]] zustimmen. Im Bundesrat sind die 16 Bundesländer vertreten. Diese Gesetze heißen **[[zustimmungsbedürftige Gesetze|zustimmung]]**. Es geht dabei vor allem um Themen, die Bund und Länder betreffen. Bei den anderen Gesetzen kann der Bundesrat nur [[Einspruch|einspruch]] einlegen. Der Bundestag kann diesen Einspruch mit seiner Mehrheit überstimmen."},
+   {x:"**3. Kontrollfunktion – Der Bundestag kontrolliert die Regierung.** Vor allem die [[Opposition|opposition]] kontrolliert die Regierung. Dafür hat sie Werkzeuge: §§[[Große und Kleine Anfragen|anfragen]]: Die Regierung muss schriftlich Fragen beantworten. §§[[Fragestunde und Aktuelle Stunde|fragestunde]]: Abgeordnete fragen die Regierung im Plenum. §§[[Untersuchungsausschuss|untersuchungsausschuss]]: Er klärt politische [[Skandale|skandal]] auf. §§[[Konstruktives Misstrauensvotum|misstrauensvotum]]: Der Bundestag wählt einen neuen Kanzler und setzt so den alten Kanzler ab."},
+   {x:"Die Kontrolle ist wichtig. Sie verhindert [[Machtmissbrauch|machtmissbrauch]] durch die Regierung. Die Opposition macht außerdem eigene Vorschläge. Das sind [[Alternativen|alternative]]. Sie hofft, dass die Menschen sie bei der nächsten Wahl wählen."},
+   {x:"**4. Willensbildungsfunktion – Der Bundestag zeigt Meinungen.** Im Bundestag gibt es [[Debatten|debatte]]. Dabei wollen die Abgeordneten meistens nicht die anderen Parteien überzeugen. Sie wollen vor allem zeigen, was ihre Fraktion denkt. So können sich die Bürgerinnen und Bürger eine eigene Meinung bilden. Das nennt man **[[Willensbildung|willensbildung]]**. Das hilft ihnen bei der nächsten Wahl."},
+   {x:"**Artikulationsfunktion – Der Bundestag spricht für die Bürger.** [[Artikulieren|artikulation]] heißt: etwas aussprechen. Im Bundestag sollen die Themen besprochen werden, die den Menschen wichtig sind. Die Abgeordneten sollen die Wünsche und Interessen der Bürgerinnen und Bürger [[vertreten|repraesentieren]]."},
+   {x:"Manche Menschen sagen: Die Bürger dürfen nur alle 4 Jahre wählen und haben danach keinen Einfluss. Aber das stimmt nicht ganz. Die Abgeordneten wollen wiedergewählt werden. Deshalb hören sie auf die Menschen in ihrem [[Wahlkreis|wahlkreis]]. [[Meinungsumfragen|umfrage]] zeigen, was die Bürger denken. Außerdem gibt es zwischen den Bundestagswahlen viele [[Landtagswahlen und Kommunalwahlen|landtagswahl]]. Dort zeigen die Bürger, ob sie mit der Regierung zufrieden sind. Das alles beeinflusst die Politik."}
+  ]
+ }
+};
+
+/* =========================================================
+   DATEN: Schaubild
+   ========================================================= */
+const PARTIES = [
+  {k:"cdu",n:"CDU/CSU",s:208,c:"var(--cdu)"},
+  {k:"afd",n:"AfD",s:152,c:"var(--afd)"},
+  {k:"spd",n:"SPD",s:120,c:"var(--spd)"},
+  {k:"gruene",n:"Bündnis 90/Die Grünen",s:85,c:"var(--gruene)"},
+  {k:"linke",n:"Die Linke",s:64,c:"var(--linke)"}
+];
+const SEG_SOL = {A:"cdu",B:"afd",C:"spd",D:"gruene",E:"linke"};
+
+const FIELDS = {
+ wahlvolk:{title:"Wahlvolk",ico:"🗳️",
+   tip:"Text 1, Anfang (Art. 20 GG und der Absatz danach). Wer darf wählen? Wie oft? Was macht das Volk mit der Staatsgewalt?",
+   sol:["Alle Staatsgewalt geht vom Volke aus (Art. 20 Abs. 2 GG).","Repräsentative Demokratie: Das Volk überträgt die Staatsgewalt durch Wahlen auf Vertreter (Abgeordnete).","Wahlvolk = alle Deutschen ab 18 Jahren.","Bundestagswahl alle 4 Jahre."],
+   jump:"t1:1"},
+ sitze:{title:"Sitzverteilung im Bundestag (Halbkreis A–E)",ico:"🏛️",
+   tip:"Text 1, Absatz über die Fraktionen (mit Lücken) und die Grafik „Sitzverteilung im 21. Deutschen Bundestag“: 630 Sitze. Ordne die Fraktionen nach Größe – A ist das größte Stück.",
+   sol:["A = CDU/CSU (208 Sitze)","B = AfD (152)","C = SPD (120)","D = Bündnis 90/Die Grünen (85)","E = Die Linke (64)","+ 1 Sitz SSW (keine Fraktion) → 630 Sitze, 5 Fraktionen"],
+   jump:"t1:3"},
+ fraktion:{title:"Fraktion",ico:"⭐",
+   tip:"Text 1, die drei Absätze über die Fraktionen und die Fraktionsdisziplin. Wer bildet eine Fraktion? Was dürfen nur Fraktionen? Wie sind sie organisiert? Was ist Fraktionsdisziplin?",
+   sol:["Zusammenschluss der Abgeordneten einer Partei (bzw. gleichgesinnter Parteien, z. B. CDU/CSU)","Mindeststärke nötig (5 % der Abgeordneten)","Organisieren und steuern die Arbeit im Parlament","Nur Fraktionen dürfen Initiativen ergreifen: Gesetzesvorlagen einbringen, Große und Kleine Anfragen stellen","Straffe Organisation: Fraktionsvorsitzende(r), Vorstand; Arbeitsteilung in Arbeitskreisen/-gruppen (Spezialisierung)","Fordern oft Fraktionsdisziplin → kann zu Gewissenskonflikten führen"],
+   jump:"t1:3"},
+ mandat:{title:"Freies Mandat",ico:"🧍",
+   tip:"Text 1, Absatz über die Abgeordneten und Absatz „Das vorhin erwähnte freie Mandat …“. Was bedeutet „frei“? Was ist das Gegenteil? Warum ist es nur eine „Idealvorstellung“?",
+   sol:["Mandat = Auftrag","Abgeordnete sind dem Wohl des ganzen Volkes verpflichtet","an keine Weisungen gebunden, nur ihrem Gewissen unterworfen (vgl. Art. 38 GG)","Gegenteil: imperatives Mandat (an den Wählerwillen gebunden)","In der Praxis Idealvorstellung: starker Einfluss von Partei und Fraktion (Fraktionsdisziplin)"],
+   jump:"t1:2"},
+ koalition:{title:"Regierungskoalition",ico:"🤝",
+   tip:"Text 1, Absatz „Die Fraktion mit den meisten Abgeordneten …“. Wer stellt die Regierung? Was ist eine Koalition und ein Koalitionsvertrag? Probiere auch den Koalitionsrechner aus!",
+   sol:["Die Fraktion(en) mit der Mehrheit stellen die Regierung","Koalition = Bündnis mehrerer Fraktionen; Koalitionsvertrag legt gemeinsame Politik fest","Anzahl der Minister/innen hängt von der Stärke im Parlament ab","Bundesregierung = Bundeskanzler/in + Bundesminister/innen = Spitze der Exekutive","Aktuell (seit 2025): CDU/CSU + SPD = 328 von 630 Sitzen, Bundeskanzler Friedrich Merz (CDU)"],
+   jump:"t1:6"},
+ opposition:{title:"Opposition",ico:"✋",
+   tip:"Text 1, Absatz „Neben der Regierung gibt es … eine Opposition“ und Text 2, Kontrollfunktion. Wer gehört dazu? Welche Aufgaben hat die Opposition?",
+   sol:["Alle Fraktionen, die nicht zur Regierungskoalition gehören","Opposition = Widerspruch, andere Meinung als die Regierung","Aufgaben: Regierung kontrollieren und kritisieren, eigene Vorschläge / Alternativen entwickeln","vertritt die Interessen ihrer Wähler/innen","Aktuell: AfD, Bündnis 90/Die Grünen, Die Linke"],
+   jump:"t1:7"},
+ wahl:{title:"Wahlfunktion",ico:"🏆",
+   tip:"Text 2, Abschnitt „1. Die Wahlfunktion“. Wen wählt der Bundestag? Wie kann er den Kanzler abwählen?",
+   sol:["Wählt den/die Bundeskanzler/in (Art. 63 GG, auf Vorschlag des Bundespräsidenten)","Kann ihn/sie per konstruktivem Misstrauensvotum abwählen (neuer Kanzler mit absoluter Mehrheit)","Wählt die Hälfte der Bundesverfassungsrichter/innen","Wählt (mit dem Bundesrat) den/die Präsident/in des Bundesrechnungshofs","Stellt die Hälfte der Bundesversammlung → wählt Bundespräsident/in"],
+   jump:"t2:0"},
+ gesetz:{title:"Gesetzgebung",ico:"📜",
+   tip:"Text 2, Abschnitt „2. Die Gesetzgebungsfunktion“. Wer bringt Gesetzentwürfe ein? Wo wird beraten? Welche Rolle spielt der Bundesrat?",
+   sol:["Zeitintensivste Aufgabe des Bundestags (Legislative)","Gesetzentwürfe von Bundesregierung (häufigster Fall), Bundesrat oder Bundestag","Beratung und Veränderung in Fachausschüssen → „Arbeitsparlament“","Plenum: öffentliche Debatte und Abstimmung","Zustimmungsgesetze: Bundesrat muss zustimmen; sonst nur Einspruch, den der Bundestag überstimmen kann"],
+   jump:"t2:2"},
+ kontrolle:{title:"Kontrollfunktion",ico:"📹",
+   tip:"Text 2, Abschnitt „3. Die Kontrollfunktion“. Welche Instrumente gibt es? Wer nutzt sie vor allem? Warum ist Kontrolle wichtig?",
+   sol:["Vor allem Aufgabe der Opposition","Instrumente: Große und Kleine Anfragen, Fragestunden, Aktuelle Stunden","Untersuchungsausschuss (z. B. bei Skandalen)","Konstruktives Misstrauensvotum","Ziel: Machtmissbrauch verhindern; Opposition entwickelt Alternativen"],
+   jump:"t2:5"},
+ willen:{title:"Willensbildungs- und Artikulationsfunktion",ico:"📣",
+   tip:"Text 2, Abschnitt „4. Die Willensbildungs- und Artikulationsfunktion“. Wozu dienen die Debatten im Plenum? Wie kommen die Wünsche der Bürger ins Parlament?",
+   sol:["Willensbildung: Plenardebatten machen die Positionen der Fraktionen öffentlich → Bürger/innen bilden sich eine Meinung für die nächste Wahl","Artikulation: Ansichten, Wünsche und Interessen der Bürger/innen werden im Parlament ausgesprochen und vertreten (repräsentiert)","Rückkopplung: Wahlkreis, Meinungsumfragen, Landtags- und Kommunalwahlen beeinflussen Regierung und Abgeordnete"],
+   jump:"t2:7"}
+};
+
+/* =========================================================
+   DATEN: Quiz
+   ========================================================= */
+const QUIZ = [
+ {f:"wahlvolk",q:"Was bedeutet der Satz aus Art. 20 GG: „Alle Staatsgewalt geht vom Volke aus“?",
+  o:["Die Macht im Staat kommt vom Volk. Es überträgt sie durch Wahlen auf Vertreter.","Das Volk stimmt über jedes Gesetz selbst ab.","Die Regierung bestimmt, was das Volk tun muss.","Nur Politiker dürfen Macht haben."],
+  e:"Deutschland ist eine repräsentative Demokratie: Das Volk ist der Ursprung der Macht, übt sie aber meist nicht direkt aus, sondern wählt Abgeordnete.",j:"t1:1"},
+ {f:"wahlvolk",q:"Wer darf bei der Bundestagswahl wählen – und wie oft findet sie statt?",
+  o:["Alle Deutschen ab 18 Jahren, alle 4 Jahre","Alle Menschen in Deutschland ab 16 Jahren, alle 5 Jahre","Nur Parteimitglieder, alle 4 Jahre","Alle Deutschen ab 21 Jahren, alle 6 Jahre"],
+  e:"Das Wahlvolk bei der Bundestagswahl sind alle Deutschen, die mindestens 18 Jahre alt sind. Gewählt wird alle vier Jahre.",j:"t1:1"},
+ {f:"mandat",q:"Was bedeutet „freies Mandat“?",
+  o:["Abgeordnete sind an keine Weisungen gebunden und nur ihrem Gewissen verpflichtet.","Abgeordnete müssen genau das tun, was ihre Partei befiehlt.","Abgeordnete arbeiten kostenlos.","Abgeordnete dürfen frei entscheiden, ob sie zur Sitzung kommen."],
+  e:"Mandat heißt Auftrag. Beim freien Mandat sind Abgeordnete dem Wohl des ganzen Volkes verpflichtet und keinen Weisungen unterworfen. Das Gegenteil wäre ein imperatives Mandat.",j:"t1:2"},
+ {f:"mandat",q:"Warum nennt der Text das freie Mandat eine „Idealvorstellung“?",
+  o:["Weil die Partei und die Fraktion in der Praxis großen Einfluss auf die Abgeordneten haben.","Weil das freie Mandat im Grundgesetz verboten ist.","Weil die Wähler den Abgeordneten jeden Tag Befehle geben.","Weil Abgeordnete keine eigene Meinung haben dürfen."],
+  e:"Allein kann ein Abgeordneter wenig erreichen. Einfluss bekommt er erst durch seine Fraktion – die erwartet aber oft Fraktionsdisziplin.",j:"t1:5"},
+ {f:"fraktion",q:"Was ist eine Fraktion?",
+  o:["Der Zusammenschluss der Abgeordneten einer Partei im Bundestag","Ein Ministerium der Bundesregierung","Ein Gericht, das Gesetze prüft","Die Gruppe aller Wählerinnen und Wähler einer Stadt"],
+  e:"In einer Fraktion sitzen Abgeordnete mit gleichen oder ähnlichen politischen Ideen, die derselben Partei angehören (CDU und CSU bilden eine gemeinsame Fraktion).",j:"t1:3"},
+ {f:"sitze",q:"Wie viele Fraktionen gibt es im 21. Deutschen Bundestag?",
+  o:["5","6","4","7"],
+  e:"CDU/CSU, AfD, SPD, Bündnis 90/Die Grünen und Die Linke. Die FDP ist nicht mehr im Bundestag. Der SSW hat nur 1 Sitz und ist keine Fraktion.",j:"t1:3"},
+ {f:"sitze",q:"Welche Fraktion ist im 21. Bundestag die größte?",
+  o:["CDU/CSU mit 208 Sitzen","AfD mit 152 Sitzen","SPD mit 120 Sitzen","Bündnis 90/Die Grünen mit 85 Sitzen"],
+  e:"Laut der Grafik zur Sitzverteilung hat die CDU/CSU 208 der 630 Sitze. Im Schaubild ist sie Feld A.",j:"t1:3"},
+ {f:"fraktion",q:"Was dürfen nur Fraktionen (oder Gruppen in Fraktionsstärke), aber keine einzelnen Abgeordneten?",
+  o:["Gesetzesvorlagen einbringen und Große und Kleine Anfragen stellen","Im Bundestag abstimmen","Eine Rede im Plenum halten","Ihrem Gewissen folgen"],
+  e:"So wird verhindert, dass einzelne Abgeordnete mit sehr vielen Anträgen die Arbeit des Parlaments lahmlegen.",j:"t1:4"},
+ {f:"fraktion",q:"Was versteht man unter „Fraktionsdisziplin“?",
+  o:["Die Erwartung, dass alle Abgeordneten einer Fraktion einheitlich abstimmen","Eine Strafe für Abgeordnete, die zu spät kommen","Die Pflicht, an jeder Sitzung im Plenum teilzunehmen","Eine Kleiderordnung im Bundestag"],
+  e:"Fraktionen fordern vor allem bei wichtigen Abstimmungen Geschlossenheit. Für einzelne Abgeordnete kann das zu Gewissenskonflikten führen.",j:"t1:5"},
+ {f:"koalition",q:"Was ist eine Koalition?",
+  o:["Ein Bündnis mehrerer Fraktionen, die gemeinsam die Regierung bilden","Eine Gruppe, die die Regierung kontrolliert","Ein anderes Wort für Wahlkreis","Ein Ausschuss für Skandale"],
+  e:"Weil eine Fraktion meist allein keine Mehrheit hat, schließen mehrere Fraktionen ein Bündnis und legen ihre Ziele in einem Koalitionsvertrag fest.",j:"t1:6"},
+ {f:"koalition",q:"Welche Fraktionen bilden zurzeit die Regierungskoalition?",
+  o:["CDU/CSU und SPD","CDU/CSU und AfD","SPD und Bündnis 90/Die Grünen","SPD, Bündnis 90/Die Grünen und Die Linke"],
+  e:"Seit 2025 regieren CDU/CSU und SPD gemeinsam (208 + 120 = 328 Sitze, Mehrheit: mindestens 316). Bundeskanzler ist Friedrich Merz (CDU).",j:"t1:6"},
+ {f:"opposition",q:"Welche Aufgaben hat die Opposition?",
+  o:["Die Regierung kontrollieren, kritisieren und eigene Vorschläge machen","Die Gesetze ausführen und die Polizei leiten","Den Bundeskanzler vorschlagen","Die Richter am Bundesverfassungsgericht ernennen"],
+  e:"Die Opposition besteht aus den Fraktionen, die nicht zur Regierung gehören. Sie kontrolliert, kritisiert, entwickelt Alternativen und vertritt die Interessen ihrer Wähler/innen.",j:"t1:7"},
+ {f:"koalition",q:"Zu welcher Staatsgewalt gehört die Bundesregierung?",
+  o:["Exekutive (ausführende Gewalt)","Legislative (gesetzgebende Gewalt)","Judikative (Rechtsprechung)","Zu keiner – sie steht über allen Gewalten"],
+  e:"Der Bundestag ist die Legislative. Die Regierung setzt als Spitze der Exekutive die Beschlüsse in die Praxis um. Die Gerichte bilden die Judikative.",j:"t1:8"},
+ {f:"wahl",q:"Wen wählt der Bundestag nach Art. 63 GG?",
+  o:["Den Bundeskanzler / die Bundeskanzlerin","Den Bundespräsidenten / die Bundespräsidentin – ganz allein","Die Ministerpräsidenten der Länder","Alle Richter in Deutschland"],
+  e:"Der Bundestag wählt die Bundeskanzlerin / den Bundeskanzler auf Vorschlag der Bundespräsidentin / des Bundespräsidenten. Den Bundespräsidenten wählt die Bundesversammlung (die Hälfte davon sind Bundestagsabgeordnete).",j:"t2:0"},
+ {f:"wahl",q:"Was ist das konstruktive Misstrauensvotum?",
+  o:["Der Bundestag kann den Kanzler nur abwählen, indem er gleichzeitig mit absoluter Mehrheit einen neuen Kanzler wählt.","Die Bürger können den Kanzler jederzeit per Volksabstimmung abwählen.","Der Bundespräsident kann den Kanzler entlassen, wenn er ihm misstraut.","Die Opposition kann den Kanzler mit einfacher Mehrheit stürzen, ohne Nachfolger."],
+  e:"„Konstruktiv“ heißt: Es gibt sofort eine neue Regierung. Damit hat man aus der Weimarer Republik gelernt, in der Regierungen leicht gestürzt werden konnten.",j:"t2:1"},
+ {f:"gesetz",q:"Im Video fragt der Bundestag: „Warum ist der Plenarsaal oft so leer?“ – Was ist die richtige Antwort?",
+  o:["Die wichtige Arbeit passiert in den Ausschüssen – der Bundestag ist ein Arbeitsparlament.","Die Abgeordneten machen dann Ferien.","Im Plenarsaal wird nie abgestimmt.","Nur die Regierung darf im Plenarsaal sitzen."],
+  e:"Gesetzentwürfe werden in Fachausschüssen beraten und verändert. Im Plenum werden die Ergebnisse vorgetragen und abgestimmt.",j:"t2:3"},
+ {f:"gesetz",q:"Von wem stammen viele Gesetzentwürfe?",
+  o:["Von der Bundesregierung","Vom Bundesverfassungsgericht","Vom Bundespräsidenten","Von den Wahlkreisen"],
+  e:"Ein hoher Anteil der Gesetze geht auf Initiativen der Bundesregierung zurück. Auch der Bundesrat und der Bundestag selbst können Entwürfe einbringen.",j:"t2:2"},
+ {f:"gesetz",q:"Was ist ein zustimmungsbedürftiges Gesetz?",
+  o:["Ein Gesetz, dem auch der Bundesrat zustimmen muss – vor allem, wenn es die Länder betrifft","Ein Gesetz, dem alle Bürger zustimmen müssen","Ein Gesetz, dem die Opposition zustimmen muss","Ein Gesetz, bei dem der Bundesrat nur Einspruch einlegen kann"],
+  e:"Bei zustimmungsbedürftigen Gesetzen hat der Bundesrat (die Vertretung der Länder) ein echtes Vetorecht. Bei den übrigen Gesetzen kann der Bundestag den Einspruch des Bundesrates überstimmen.",j:"t2:4"},
+ {f:"kontrolle",q:"Welches Mittel ist KEIN Instrument zur Kontrolle der Regierung?",
+  o:["Der Koalitionsvertrag","Die Große Anfrage","Der Untersuchungsausschuss","Die Fragestunde"],
+  e:"Den Koalitionsvertrag schließen die Regierungsparteien miteinander. Anfragen, Fragestunden, Aktuelle Stunden und Untersuchungsausschüsse sind Kontrollinstrumente – genutzt vor allem von der Opposition.",j:"t2:5"},
+ {f:"kontrolle",q:"Warum ist die Kontrolle der Regierung so wichtig?",
+  o:["Um Machtmissbrauch durch die Regierung zu verhindern","Damit die Regierung schneller Gesetze machen kann","Damit die Opposition selbst regiert","Damit die Abgeordneten weniger arbeiten müssen"],
+  e:"Die öffentliche Kontrolle und Kritik – vor allem durch die Opposition – soll verhindern, dass die Regierung ihre Macht missbraucht.",j:"t2:6"},
+ {f:"willen",q:"Worum geht es bei den Plenardebatten laut Text vor allem (Willensbildungsfunktion)?",
+  o:["Die Positionen der Fraktionen öffentlich zu machen, damit sich die Bürger eine Meinung bilden können","Die Abgeordneten der anderen Fraktionen umzustimmen","Neue Abgeordnete zu wählen","Gerichtsurteile zu sprechen"],
+  e:"Debatten sollen vor allem zeigen, wofür die Fraktionen stehen. So bekommen die Wähler/innen Entscheidungshilfen für die nächste Wahl.",j:"t2:7"},
+ {f:"willen",q:"Was bedeutet die Artikulationsfunktion?",
+  o:["Im Parlament werden die Ansichten, Wünsche und Interessen der Bürger ausgesprochen und vertreten.","Abgeordnete müssen deutlich und laut sprechen.","Der Bundestag übersetzt Gesetze in andere Sprachen.","Der Bundestag wählt den Bundeskanzler."],
+  e:"Artikulieren heißt aussprechen. Abgeordnete erfahren die Wünsche der Bürger z. B. im Wahlkreis, durch Meinungsumfragen und Landtags- oder Kommunalwahlen.",j:"t2:8"}
+];
+
+/* =========================================================
+   Speicher (localStorage, robust)
+   ========================================================= */
+const STORE_KEY="bundestagLernhilfe_v1";
+let ST={marks:{},notes:{},gaps:{},seats:{},coal:[],fs:18,rate:0.9,voice:"",ver:{t1:"original",t2:"original"}};
+try{const raw=localStorage.getItem(STORE_KEY); if(raw) ST=Object.assign(ST,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(ST));}catch(e){}}
+
+/* =========================================================
+   Hilfsfunktionen
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const SPLIT=/(?<=[.!?]["“”)*]{0,2})(?<!\d\.)(?<!\d\.\))(?<!z\.B\.)(?<!d\.h\.)(?<!u\.a\.)(?<!s\.u\.)(?<!sog\.)\s+(?=[A-ZÄÖÜ„"(\[*§¶])/;
+function splitSentences(t){return t.split(SPLIT).filter(s=>s.trim());}
+function markup(s){
+  return s
+   .replace(/\{\{gap:(\w+)\}\}/g,(m,id)=>`<input class="gap${id==="anzahl"?" num":""}" data-gap="${id}" aria-label="Lücke" autocomplete="off">`)
+   .replace(/\[\[(.+?)\|(\w+)\]\]/g,(m,txt,k)=>`<span class="term" role="button" tabindex="0" data-k="${k}">${txt}</span>`)
+   .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+   .replace(/~~(.+?)~~/g,"<del>$1</del>")
+   .replace(/§§/g,'<span class="bul">• </span>')
+   .replace(/¶/g,"<br>");
+}
+// „• “-Spans sollen den folgenden Text einschließen → einfacher: Umbruch + Punkt
+function markupFix(html){return html.replace(/<span class="bul">• <\/span>/g,'<br>&nbsp;&nbsp;• ');}
+
+function speechText(el){
+  const c=el.cloneNode(true);
+  $$("input.gap",c).forEach(i=>{const v=i.value.trim(); i.replaceWith(document.createTextNode(v? " "+v+" ":" Lücke "));});
+  $$("del",c).forEach(d=>d.remove());
+  let s=c.textContent.replace(/\s+/g," ").trim();
+  s=s.replace(/CDU\/CSU/g,"CDU CSU")
+     .replace(/BÜNDNIS 90\/DIE GRÜNEN/giu,"Bündnis 90 Die Grünen")
+     .replace(/jede\/r/g,"jede und jeder")
+     .replace(/der\/die/g,"der oder die")
+     .replace(/(\p{L}+)\/innen/gu,"$1innen und $1")
+     .replace(/(\p{L})\/(\p{L})/gu,"$1 oder $2")
+     .replace(/z\.\s?B\./g,"zum Beispiel").replace(/d\.\s?h\./g,"das heißt").replace(/u\.\s?a\./g,"unter anderem")
+     .replace(/s\.\s?u\./g,"siehe unten").replace(/\bsog\./g,"sogenanntes").replace(/\busw\./g,"und so weiter")
+     .replace(/\bArt\./g,"Artikel").replace(/\bAbs\./g,"Absatz").replace(/\bGG\b/g,"Grundgesetz")
+     .replace(/\bAfD\b/g,"A F D").replace(/(\d{4})\s?[-–]\s?(\d{4})/g,"$1 bis $2")
+     .replace(/\(21\.\)/g,"21.").replace(/\(Zahl\)/g,"").replace(/•/g,"").replace(/=/g," gleich ");
+  return s;
+}
+
+/* =========================================================
+   Texte rendern
+   ========================================================= */
+let readMode="read"; // read | mark | say
+function renderText(tk){
+  const T=TEXTS[tk], ver=ST.ver[tk]||"original";
+  const box=$("#tab-"+tk);
+  const paras=T[ver].map((p,pi)=>{
+    const sents=splitSentences(p.x).map((s,si)=>{
+      const id=`${tk}-${ver}-${pi}-${si}`;
+      return `<span class="s${ST.marks[id]?" marked":""}" data-sid="${id}">${markupFix(markup(s))}</span>`;
+    }).join(" ");
+    return `<p class="para${p.q?" quote":""}" id="${tk}-${ver}-p${pi}" data-pi="${pi}"><button class="pplay" title="Absatz vorlesen" data-pp="${pi}">▶</button>${sents}</p>`;
+  }).join("");
+  box.innerHTML=`
+   <div class="toolbar">
+     <div class="seg" role="group" aria-label="Textversion">
+       <button data-ver="original" class="${ver==="original"?"on":""}">📄 Originaltext</button>
+       <button data-ver="easy" class="${ver==="easy"?"on":""}">🟰 Einfache Sprache</button>
+     </div>
+     <button class="btn pri" data-playall>▶ Alles vorlesen</button>
+     <div class="seg" role="group" aria-label="Klick-Modus">
+       <button data-mode="read" class="${readMode==="read"?"on":""}" title="Wörter anklicken = Erklärung">📖 Wörter erklären</button>
+       <button data-mode="mark" class="${readMode==="mark"?"on":""}" title="Sätze anklicken = markieren">🖍 Markieren</button>
+       <button data-mode="say" class="${readMode==="say"?"on":""}" title="Satz anklicken = vorlesen">🔊 Satz vorlesen</button>
+     </div>
+     <div class="grp">
+       <button class="btn small" data-fs="-1" title="Schrift kleiner">A−</button>
+       <button class="btn small" data-fs="1" title="Schrift größer">A+</button>
+       <button class="btn small" data-clearmarks title="Markierungen in diesem Text löschen">🧽 Markierungen löschen</button>
+     </div>
+   </div>
+   <div class="modehint">${modeHint()}</div>
+   <article class="reader${ver==="easy"?" easy":""}">
+     <h2>${T.title}${ver==="easy"?" <span class='badge'>Einfache Sprache</span>":""}</h2>
+     ${paras}
+     ${tk==="t1"&&ver==="original"?`<div class="noprint" style="margin:.4rem 0 1rem 2.4rem"><button class="btn small" data-checkgaps>✔ Lücken prüfen</button> <span class="hint" id="gapmsg">Fülle die Lücken in Absatz 4 aus. Die Grafik im Schaubild-Tab hilft dir.</span></div>`:""}
+     ${ver==="easy"?`<p class="hint">ℹ️ Dies ist eine vereinfachte Fassung. Für die Aufgaben gilt der Originaltext.</p>`:""}
+     <div class="src">${T.source}</div>
+   </article>`;
+  // Lücken befüllen
+  $$("input.gap",box).forEach(i=>{i.value=ST.gaps[i.dataset.gap]||"";i.addEventListener("input",()=>{ST.gaps[i.dataset.gap]=i.value;save();i.classList.remove("ok","bad");});
+    i.addEventListener("click",e=>e.stopPropagation());});
+}
+function modeHint(){
+  return {read:"📖 <b>Wörter erklären:</b> Klicke auf ein <span class='term' style='cursor:default'>unterstrichenes Wort</span>, um eine Erklärung zu sehen. Mit ▶ vor einem Absatz hörst du den Absatz.",
+          mark:"🖍 <b>Markieren:</b> Klicke auf einen wichtigen Satz. Er wird gelb markiert. Noch einmal klicken = Markierung entfernen.",
+          say:"🔊 <b>Satz vorlesen:</b> Klicke auf einen Satz. Er wird dir vorgelesen."}[readMode];
+}
+function checkGaps(){
+  const g=v=>(v||"").toLowerCase().replace(/\s+/g," ").trim();
+  const a=$('input[data-gap="anzahl"]'), p1=$('input[data-gap="p1"]'), p2=$('input[data-gap="p2"]');
+  const okA=["5","fünf","fuenf"].includes(g(a.value));
+  const isSPD=v=>/^spd$/.test(g(v)), isLinke=v=>/^(die )?linke$/.test(g(v));
+  let okP1=false, okP2=false;
+  if(isSPD(p1.value)&&isLinke(p2.value)){okP1=okP2=true;}
+  else if(isLinke(p1.value)&&isSPD(p2.value)){okP1=okP2=true;}
+  else {okP1=isSPD(p1.value)||isLinke(p1.value); okP2=(isSPD(p2.value)||isLinke(p2.value))&&g(p2.value)!==g(p1.value);}
+  [[a,okA],[p1,okP1],[p2,okP2]].forEach(([el,ok])=>{el.classList.remove("ok","bad");el.classList.add(ok?"ok":"bad");});
+  const msg=$("#gapmsg");
+  msg.textContent = (okA&&okP1&&okP2) ? "🎉 Alles richtig! 5 Fraktionen: CDU/CSU, SPD, Bündnis 90/Die Grünen, AfD und Die Linke." :
+     "Noch nicht ganz. Tipp: Schau dir die Grafik „Sitzverteilung“ an. Wie viele Parteien haben mehr als 1 Sitz?";
+}
+
+/* =========================================================
+   Vorlesen (Web Speech API des Betriebssystems)
+   ========================================================= */
+const synth=window.speechSynthesis;
+let voices=[], queue=[], qi=0, runId=0, playing=false, paused=false, currentUtter=null, queueLabel="";
+function loadVoices(){
+  if(!synth) return;
+  voices=synth.getVoices().filter(v=>/^de/i.test(v.lang));
+  const sel=$("#pVoice");
+  if(!voices.length){sel.innerHTML="<option>Keine deutsche Stimme</option>"; if(synth.getVoices().length) $("#nosupport").style.display="block"; return;}
+  $("#nosupport").style.display="none";
+  // bevorzugt: natürliche/Online-Stimmen
+  voices.sort((a,b)=>score(b)-score(a));
+  function score(v){let s=0; if(/natural|online|neural|premium|enhanced/i.test(v.name))s+=3; if(/de-DE/i.test(v.lang))s+=2; if(v.localService)s+=1; return s;}
+  sel.innerHTML=voices.map(v=>`<option value="${v.voiceURI}">${v.name.replace(/Microsoft |Google /,"")} (${v.lang})</option>`).join("");
+  if(ST.voice && voices.some(v=>v.voiceURI===ST.voice)) sel.value=ST.voice; else ST.voice=voices[0].voiceURI;
+}
+function getVoice(){return voices.find(v=>v.voiceURI===ST.voice)||voices[0]||null;}
+function setPlayIcon(){ $("#pPlay").textContent = (playing&&!paused)?"⏸":"▶"; }
+function clearSpeaking(){ $$(".speaking").forEach(e=>e.classList.remove("speaking")); }
+function speakRaw(text,onend){
+  if(!synth){ $("#nosupport").style.display="block"; return; }
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="de-DE"; const v=getVoice(); if(v) u.voice=v;
+  u.rate=ST.rate; u.pitch=1;
+  u.onend=onend; u.onerror=onend;
+  currentUtter=u; synth.speak(u);
+}
+function playQueue(items,startAt=0,label=""){
+  stopSpeech();
+  queue=items; qi=startAt; queueLabel=label; playing=true; paused=false;
+  const my=++runId;
+  speakNext(my);
+}
+function speakNext(my){
+  if(my!==runId) return;
+  clearSpeaking();
+  if(qi>=queue.length){playing=false;setPlayIcon();$("#pInfo").textContent="Fertig vorgelesen ✔";return;}
+  const it=queue[qi];
+  if(it.el){it.el.classList.add("speaking"); const r=it.el.getBoundingClientRect(); if(r.top<120||r.bottom>window.innerHeight-120) it.el.scrollIntoView({behavior:"smooth",block:"center"});}
+  $("#pInfo").textContent=`${queueLabel} · ${qi+1}/${queue.length}`;
+  setPlayIcon();
+  speakRaw(it.text,()=>{ if(my!==runId) return; qi++; setTimeout(()=>speakNext(my),120); });
+}
+function stopSpeech(){
+  runId++; if(synth) synth.cancel(); playing=false; paused=false; clearSpeaking(); setPlayIcon();
+}
+function itemsFrom(els){return els.map(el=>({el,text:speechText(el)})).filter(i=>i.text);}
+function sayOnce(text,label){ playQueue([{el:null,text}],0,label||"Vorlesen"); }
+
+$("#pPlay").addEventListener("click",()=>{
+  if(!synth) return;
+  if(playing&&!paused){synth.pause();paused=true;setPlayIcon();$("#pInfo").textContent="Pause";}
+  else if(playing&&paused){synth.resume();paused=false;setPlayIcon();
+    // Fallback: manche Browser setzen nach resume nicht fort
+    setTimeout(()=>{ if(playing&&!paused&&!synth.speaking){ const my=++runId; speakNext(my);} },400);}
+  else{
+    const act=currentTab;
+    if(act==="t1"||act==="t2") playQueue(itemsFrom($$(`#tab-${act} .s`)),0,`${act==="t1"?"Text 1":"Text 2"} (${ST.ver[act]==="easy"?"einfach":"Original"})`);
+    else $("#pInfo").textContent="Öffne Text 1 oder Text 2";
+  }
+});
+$("#pStop").addEventListener("click",()=>{stopSpeech();$("#pInfo").textContent="Gestoppt";});
+$("#pNext").addEventListener("click",()=>{ if(!queue.length) return; const at=Math.min(qi+1,queue.length-1); const q=queue,l=queueLabel; playQueue(q,at,l);});
+$("#pPrev").addEventListener("click",()=>{ if(!queue.length) return; const at=Math.max(qi-1,0); const q=queue,l=queueLabel; playQueue(q,at,l);});
+$("#pRate").value=ST.rate; $("#pRateVal").textContent=ST.rate+"×";
+$("#pRate").addEventListener("input",e=>{ST.rate=parseFloat(e.target.value);$("#pRateVal").textContent=ST.rate.toFixed(2).replace(/0$/,"")+"×";save();});
+$("#pRate").addEventListener("change",()=>{ if(playing&&!paused){const q=queue,l=queueLabel; playQueue(q,qi,l);} });
+$("#pVoice").addEventListener("change",e=>{ST.voice=e.target.value;save(); if(playing&&!paused){const q=queue,l=queueLabel; playQueue(q,qi,l);} });
+if(synth){ loadVoices(); synth.onvoiceschanged=loadVoices; setTimeout(loadVoices,800); }
+else { $("#nosupport").style.display="block"; $("#pVoice").innerHTML="<option>nicht verfügbar</option>"; }
+
+/* =========================================================
+   Popover (Glossar im Text)
+   ========================================================= */
+const pop=$("#pop");
+function showPop(el){
+  const g=GLOSSAR[el.dataset.k]; if(!g) return;
+  pop.innerHTML=`<h4>${g.t}</h4><div>${g.d}</div>${g.e?`<div class="ex">Beispiel: ${g.e}</div>`:""}
+   <div class="row"><button class="btn small" id="popSay">🔊 Vorlesen</button><button class="btn small" id="popGl">📚 Im Glossar</button><button class="btn small" id="popX">✕ Schließen</button></div>`;
+  pop.style.display="block";
+  const r=el.getBoundingClientRect(), pw=Math.min(352,window.innerWidth-16);
+  let left=window.scrollX+r.left; if(left+pw>window.scrollX+window.innerWidth-8) left=window.scrollX+window.innerWidth-pw-8;
+  pop.style.left=Math.max(8,left)+"px";
+  pop.style.top=(window.scrollY+r.bottom+8)+"px";
+  $("#popSay").onclick=()=>sayOnce(`${g.t}. ${g.d}${g.e?" Beispiel: "+g.e:""}`.replace(/z\. B\./g,"zum Beispiel").replace(/\(GG\)/g,"").replace(/%/g," Prozent"),g.t);
+  $("#popGl").onclick=()=>{hidePop();goTab("glossar");const it=$("#gl-"+el.dataset.k); if(it){$("#glSearch").value="";renderGlossar("");const it2=$("#gl-"+el.dataset.k);it2.scrollIntoView({behavior:"smooth",block:"center"});it2.classList.remove("flash");void it2.offsetWidth;it2.classList.add("flash");}};
+  $("#popX").onclick=hidePop;
+}
+function hidePop(){pop.style.display="none";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop();});
+
+/* =========================================================
+   Klick-Logik in Texten (Delegation)
+   ========================================================= */
+["t1","t2"].forEach(tk=>{
+  const box=$("#tab-"+tk);
+  box.addEventListener("click",e=>{
+    const t=e.target;
+    const vb=t.closest("[data-ver]"); if(vb){stopSpeech();ST.ver[tk]=vb.dataset.ver;save();renderText(tk);return;}
+    const mb=t.closest("[data-mode]"); if(mb){readMode=mb.dataset.mode;document.body.className="mode-"+readMode;renderText("t1");renderText("t2");hidePop();return;}
+    if(t.closest("[data-playall]")){playQueue(itemsFrom($$(".s",box)),0,`${tk==="t1"?"Text 1":"Text 2"} (${ST.ver[tk]==="easy"?"einfach":"Original"})`);return;}
+    const fb=t.closest("[data-fs]"); if(fb){ST.fs=Math.max(14,Math.min(26,ST.fs+parseInt(fb.dataset.fs)));document.documentElement.style.setProperty("--fs",ST.fs+"px");save();return;}
+    if(t.closest("[data-clearmarks]")){Object.keys(ST.marks).filter(k=>k.startsWith(tk+"-")).forEach(k=>delete ST.marks[k]);save();$$(".s.marked",box).forEach(s=>s.classList.remove("marked"));return;}
+    if(t.closest("[data-checkgaps]")){checkGaps();return;}
+    const pp=t.closest(".pplay"); if(pp){const para=pp.parentElement; playQueue(itemsFrom($$(".s",para)),0,`Absatz ${+pp.dataset.pp+1}`);return;}
+    const s=t.closest(".s");
+    if(readMode==="read"){ const term=t.closest(".term"); if(term){e.stopPropagation();showPop(term);return;} }
+    if(s&&readMode==="mark"){const id=s.dataset.sid; if(ST.marks[id]) delete ST.marks[id]; else ST.marks[id]=true; s.classList.toggle("marked"); save(); return;}
+    if(s&&readMode==="say"){playQueue(itemsFrom([s]),0,"Ein Satz");return;}
+  });
+  box.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("term")){e.preventDefault();showPop(e.target);} });
+});
+document.addEventListener("click",e=>{ if(!pop.contains(e.target)&&!e.target.closest(".term")) hidePop(); });
+
+/* =========================================================
+   Glossar-Seite
+   ========================================================= */
+const GL_SORTED=Object.entries(GLOSSAR).sort((a,b)=>a[1].t.localeCompare(b[1].t,"de"));
+function renderGlossar(filter){
+  const f=(filter||"").toLowerCase().trim();
+  const list=GL_SORTED.filter(([k,g])=>!f||g.t.toLowerCase().includes(f)||g.d.toLowerCase().includes(f));
+  $("#glList").innerHTML=list.length?list.map(([k,g])=>`<div class="gl-item" id="gl-${k}" data-letter="${g.t[0].toUpperCase()}">
+     <h4><span>${g.t}</span><button class="btn small" data-say="${k}" title="Vorlesen">🔊</button></h4>
+     <p>${g.d}</p>${g.e?`<div class="ex">Beispiel: ${g.e}</div>`:""}</div>`).join(""):"<p>Kein Begriff gefunden.</p>";
+}
+const letters=[...new Set(GL_SORTED.map(([k,g])=>g.t[0].toUpperCase()))];
+$("#glLetters").innerHTML=letters.map(l=>`<button data-letter="${l}">${l}</button>`).join("");
+$("#glLetters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#glSearch").value="";renderGlossar("");const it=$(`.gl-item[data-letter="${b.dataset.letter}"]`);if(it)it.scrollIntoView({behavior:"smooth",block:"start"});});
+$("#glSearch").addEventListener("input",e=>renderGlossar(e.target.value));
+$("#glList").addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;const g=GLOSSAR[b.dataset.say];sayOnce(`${g.t}. ${g.d}${g.e?" Beispiel: "+g.e:""}`.replace(/z\. B\./g,"zum Beispiel").replace(/\(GG\)/g,"").replace(/%/g," Prozent"),g.t);});
+renderGlossar("");
+
+/* =========================================================
+   Schaubild
+   ========================================================= */
+function fieldHTML(key,extra=""){
+  const F=FIELDS[key];
+  return `<div class="field" id="field-${key}">
+    <div class="fh"><span class="ico">${F.ico}</span>${F.title}</div>
+    ${extra}
+    <textarea data-note="${key}" placeholder="Deine Stichworte …">${(ST.notes[key]||"").replace(/</g,"&lt;")}</textarea>
+    <div class="fbtns">
+      <button class="btn small" data-tip="${key}">💡 Tipp</button>
+      <button class="btn small" data-sol="${key}">✔ Lösung</button>
+      <button class="btn small" data-jumpf="${key}">📖 Im Text</button>
+    </div>
+    <div class="tip" id="tip-${key}">${F.tip}</div>
+    <div class="sol" id="sol-${key}"><b>Musterlösung:</b><ul>${F.sol.map(s=>`<li>${s}</li>`).join("")}</ul>
+      <button class="btn small" data-saysol="${key}">🔊 Lösung vorlesen</button></div>
+  </div>`;
+}
+function arcPath(cx,cy,r1,r2,a1,a2){ // a in Grad, 180=links, 0=rechts
+  const P=(r,a)=>[cx+r*Math.cos(a*Math.PI/180), cy-r*Math.sin(a*Math.PI/180)];
+  const [x1,y1]=P(r2,a1),[x2,y2]=P(r2,a2),[x3,y3]=P(r1,a2),[x4,y4]=P(r1,a1);
+  const large=(a1-a2)>180?1:0;
+  return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r2},${r2} 0 ${large} 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${r1},${r1} 0 ${large} 0 ${x4.toFixed(1)},${y4.toFixed(1)} Z`;
+}
+function parliamentSVG(){
+  const total=PARTIES.reduce((a,p)=>a+p.s,0); let a=180; const segs=[];
+  ["A","B","C","D","E"].forEach((L,i)=>{
+    const p=PARTIES.find(x=>x.k===SEG_SOL[L]); const span=180*p.s/total; const a2=a-span; const mid=(a+a2)/2;
+    const lx=160+90*Math.cos(mid*Math.PI/180), ly=165-90*Math.sin(mid*Math.PI/180);
+    segs.push(`<path id="seg-${L}" d="${arcPath(160,165,55,140,a,a2)}" fill="#e9edf3" stroke="#fff" stroke-width="3"/>
+      <text id="segt-${L}" x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#33415a">${L}</text>`);
+    a=a2;
+  });
+  return `<svg viewBox="0 0 320 180" role="img" aria-label="Halbkreis Sitzverteilung A bis E">${segs.join("")}
+    <text x="160" y="160" text-anchor="middle" font-size="13" fill="#5b6575">630 Sitze</text></svg>`;
+}
+function renderSchema(){
+  const opts=`<option value="">– wählen –</option>`+PARTIES.map(p=>`<option value="${p.k}">${p.n}</option>`).join("");
+  const seatSel=["A","B","C","D","E"].map(L=>`<b>${L}</b><select data-seat="${L}">${opts}</select><span class="res" id="res-${L}"></span>`).join("");
+  const parl=`<div class="parl-wrap">${parliamentSVG()}<div><div class="seatsel">${seatSel}</div>
+     <div style="margin-top:.5rem;display:flex;gap:.4rem;flex-wrap:wrap"><button class="btn small pri" id="checkSeats">✔ Prüfen</button><button class="btn small" id="showSeats">👁 Auflösen</button></div>
+     <div class="hint" id="seatMsg" style="margin-top:.3rem">Tipp: Die Stücke sind unterschiedlich groß – A ist das größte.</div></div></div>`;
+  const coal=`<div class="coal-calc"><b>🧮 Koalitionsrechner:</b> Wer bildet die Regierung? Hake die Fraktionen an.
+     ${PARTIES.map(p=>`<label><input type="checkbox" data-coal="${p.k}" ${ST.coal.includes(p.k)?"checked":""}><span class="dot" style="background:${p.c}"></span>${p.n} (${p.s})</label>`).join("")}
+     <div class="bar"><div class="fill" id="coalFill"></div><div class="need" title="Mehrheit: 316"></div></div>
+     <div id="coalMsg" class="hint"></div>
+     <button class="btn small" id="checkCoal" style="margin-top:.3rem">✔ Ist das die aktuelle Regierung?</button> <span id="coalRes" class="hint"></span></div>`;
+  $("#schemaGrid").innerHTML=`
+    <div class="full">${fieldHTML("wahlvolk")}</div>
+    <div class="arrow-down">⬇</div>
+    <div>${fieldHTML("sitze",parl)}</div>
+    <div>${fieldHTML("fraktion")}</div>
+    <div>${fieldHTML("mandat")}</div>
+    <div class="coalrow">${fieldHTML("koalition",coal)}<div class="vs" title="stehen sich gegenüber">⇄</div>${fieldHTML("opposition")}</div>
+    <div class="section-title">Aufgaben des Bundestags:</div>
+    <div class="full">${fieldHTML("wahl")}</div>
+    <div class="full">${fieldHTML("gesetz")}</div>
+    <div class="full">${fieldHTML("kontrolle")}</div>
+    <div class="full">${fieldHTML("willen")}</div>`;
+  $$("select[data-seat]").forEach(s=>{s.value=ST.seats[s.dataset.seat]||"";});
+  updateCoal();
+}
+function colorSeg(L,k,ok){
+  const p=PARTIES.find(x=>x.k===k);
+  $("#seg-"+L).setAttribute("fill", ok&&p? getComputedStyle(document.documentElement).getPropertyValue(p.c.slice(4,-1)).trim() : "#e9edf3");
+  $("#segt-"+L).setAttribute("fill", ok? "#fff":"#33415a");
+}
+function checkSeats(reveal){
+  let n=0;
+  ["A","B","C","D","E"].forEach(L=>{
+    const sel=$(`select[data-seat="${L}"]`); if(reveal){sel.value=SEG_SOL[L];ST.seats[L]=SEG_SOL[L];}
+    const ok=sel.value===SEG_SOL[L]; if(ok)n++;
+    const p=PARTIES.find(x=>x.k===SEG_SOL[L]);
+    $("#res-"+L).innerHTML= sel.value? (ok?`✅ ${p.s}`:"❌") : "";
+    colorSeg(L,SEG_SOL[L],ok);
+  });
+  save();
+  $("#seatMsg").textContent = n===5? "🎉 Richtig! Dazu kommt 1 Sitz des SSW (keine Fraktion) = 630 Sitze." : `${n} von 5 richtig. Vergleiche mit den Sitzzahlen: CDU/CSU 208, AfD 152, SPD 120, Grüne 85, Linke 64.`;
+}
+function updateCoal(){
+  const sum=PARTIES.filter(p=>ST.coal.includes(p.k)).reduce((a,p)=>a+p.s,0);
+  $("#coalFill").style.width=(sum/630*100)+"%";
+  $("#coalMsg").innerHTML= `Zusammen: <b>${sum}</b> von 630 Sitzen. `+ (sum>=316? "✅ Das reicht für die Kanzlermehrheit (mind. 316)." : `❌ Es fehlen noch ${316-sum} Sitze bis zur Mehrheit (316).`);
+  $("#coalRes").textContent="";
+}
+$("#schemaGrid").addEventListener("input",e=>{
+  const ta=e.target.closest("textarea[data-note]"); if(ta){ST.notes[ta.dataset.note]=ta.value;save();}
+});
+$("#schemaGrid").addEventListener("change",e=>{
+  const s=e.target.closest("select[data-seat]"); if(s){ST.seats[s.dataset.seat]=s.value;save();$("#res-"+s.dataset.seat).textContent="";colorSeg(s.dataset.seat,"",false);}
+  const c=e.target.closest("input[data-coal]"); if(c){ST.coal=$$("input[data-coal]:checked").map(i=>i.dataset.coal);save();updateCoal();}
+});
+$("#schemaGrid").addEventListener("click",e=>{
+  const t=e.target;
+  const tip=t.closest("[data-tip]"); if(tip){$("#tip-"+tip.dataset.tip).classList.toggle("show");return;}
+  const sol=t.closest("[data-sol]"); if(sol){$("#sol-"+sol.dataset.sol).classList.toggle("show");return;}
+  const ss=t.closest("[data-saysol]"); if(ss){const F=FIELDS[ss.dataset.saysol]; const el=document.createElement("div"); el.textContent=F.title+". "+F.sol.join(". ")+"."; sayOnce(speechText(el),F.title);return;}
+  const jf=t.closest("[data-jumpf]"); if(jf){jumpTo(FIELDS[jf.dataset.jumpf].jump);return;}
+  if(t.id==="checkSeats"){checkSeats(false);return;}
+  if(t.id==="showSeats"){checkSeats(true);return;}
+  if(t.id==="checkCoal"){const ok=ST.coal.length===2&&ST.coal.includes("cdu")&&ST.coal.includes("spd");
+    $("#coalRes").textContent= ok? "✅ Richtig: CDU/CSU + SPD = 328 Sitze. Opposition: AfD, Grüne, Linke." : "❌ Noch nicht. Tipp: Die aktuelle Koalition besteht aus zwei Fraktionen – der größten und der drittgrößten.";return;}
+});
+$("#printBtn").addEventListener("click",()=>window.print());
+$("#clearNotes").addEventListener("click",()=>{ if(confirm("Wirklich alle Notizen im Schaubild löschen?")){ST.notes={};ST.seats={};ST.coal=[];save();renderSchema();} });
+renderSchema();
+// gespeicherte Sitz-Auswahl beim Laden anzeigen (ohne Bewertung)
+
+/* =========================================================
+   Quiz
+   ========================================================= */
+let QZ=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startQuiz(onlyIdx){
+  const idx=onlyIdx&&onlyIdx.length?onlyIdx:QUIZ.map((_,i)=>i);
+  QZ={order:shuffle(idx),pos:0,res:{},answered:false,opts:null};
+  renderQuiz();
+}
+function renderQuiz(){
+  const box=$("#quizBox");
+  if(!QZ){
+    box.innerHTML=`<div class="card"><h2>❓ Quiz: Hast du die Texte verstanden?</h2>
+      <p>${QUIZ.length} Fragen zu beiden Texten. Jede Frage gehört zu einem Feld im <b>Schaubild</b>. Am Ende siehst du, welche Felder du noch einmal anschauen solltest.</p>
+      <p class="hint">Tipp: Mit 🔊 kannst du dir jede Frage vorlesen lassen.</p>
+      <button class="btn pri" id="qStart">▶ Quiz starten</button></div>`;
+    $("#qStart").onclick=()=>startQuiz();
+    return;
+  }
+  if(QZ.pos>=QZ.order.length){ renderResult(); return; }
+  const qi=QZ.order[QZ.pos], Q=QUIZ[qi];
+  if(!QZ.opts) QZ.opts=shuffle(Q.o.map((t,i)=>({t,c:i===0})));
+  const F=FIELDS[Q.f];
+  box.innerHTML=`<div class="qcard">
+    <div class="qmeta"><span>Frage ${QZ.pos+1} von ${QZ.order.length}</span><span class="badge">📋 Schaubild: ${F.ico} ${F.title}</span></div>
+    <div class="progress"><div style="width:${QZ.pos/QZ.order.length*100}%"></div></div>
+    <div class="qtext">${Q.q} <button class="btn small" id="qSay" title="Frage vorlesen">🔊</button></div>
+    <div class="opts">${QZ.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="l">${"ABCD"[i]}</span><span>${o.t}</span></button>`).join("")}</div>
+    <div class="feedback" id="qFb"></div>
+    <div class="qnav" id="qNav" style="display:none">
+      <button class="btn" id="qJump">📖 Im Text nachlesen</button>
+      <button class="btn" id="qField">📋 Feld im Schaubild</button>
+      <button class="btn pri" id="qNext">Weiter ➜</button>
+    </div></div>`;
+  $("#qSay").onclick=()=>{const el=document.createElement("div");el.textContent=Q.q+" "+QZ.opts.map((o,i)=>"Antwort "+"ABCD"[i]+": "+o.t+".").join(" ");sayOnce(speechText(el),"Quizfrage");};
+  $$(".opt",box).forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(i){
+  if(QZ.answered) return;
+  const qi=QZ.order[QZ.pos], Q=QUIZ[qi], o=QZ.opts[i];
+  QZ.answered=true; QZ.res[qi]=o.c;
+  $$(".opt").forEach((b,k)=>{b.disabled=true; if(QZ.opts[k].c) b.classList.add("correct"); else if(k===i) b.classList.add("wrong");});
+  const fb=$("#qFb"); fb.className="feedback "+(o.c?"ok":"bad");
+  fb.innerHTML=(o.c?"<b>✅ Richtig!</b> ":"<b>❌ Leider falsch.</b> ")+Q.e+` <button class="btn small" id="fbSay">🔊</button>`;
+  $("#fbSay").onclick=()=>{const el=document.createElement("div");el.textContent=(o.c?"Richtig! ":"Leider falsch. ")+Q.e;sayOnce(speechText(el),"Erklärung");};
+  $("#qNav").style.display="flex";
+  $("#qJump").onclick=()=>jumpTo(Q.j);
+  $("#qField").onclick=()=>jumpField(Q.f);
+  $("#qNext").onclick=()=>{stopSpeech();QZ.pos++;QZ.answered=false;QZ.opts=null;renderQuiz();window.scrollTo({top:0,behavior:"smooth"});};
+  $("#qNext").textContent= QZ.pos+1>=QZ.order.length? "Ergebnis anzeigen ➜":"Weiter ➜";
+}
+function renderResult(){
+  const ids=Object.keys(QZ.res).map(Number), right=ids.filter(i=>QZ.res[i]).length;
+  const byField={}; ids.forEach(i=>{const f=QUIZ[i].f; byField[f]=byField[f]||{r:0,n:0}; byField[f].n++; if(QZ.res[i]) byField[f].r++;});
+  const wrong=ids.filter(i=>!QZ.res[i]);
+  const pct=Math.round(right/ids.length*100);
+  const msg= pct>=90?"🌟 Super! Du hast die Texte sehr gut verstanden.": pct>=70?"👍 Gut gemacht! Schau dir die rot markierten Felder noch einmal an.": pct>=50?"🙂 Ein guter Anfang. Lies die Felder mit ❌ noch einmal nach – vielleicht in einfacher Sprache.":"💪 Lies die Texte noch einmal – nutze die einfache Sprache und die Vorlesefunktion. Dann versuche es wieder!";
+  $("#quizBox").innerHTML=`<div class="card"><h2>Dein Ergebnis: ${right} von ${ids.length} (${pct} %)</h2><p>${msg}</p>
+    <h3>Ergebnis nach Feldern im Schaubild</h3>
+    <ul class="result-list">${Object.keys(FIELDS).filter(f=>byField[f]).map(f=>{const b=byField[f],ok=b.r===b.n;return `<li><span>${ok?"✅":"❌"} ${FIELDS[f].ico} ${FIELDS[f].title}</span><span><b>${b.r}/${b.n}</b> <button class="btn small" data-jf="${f}">📋 Zum Feld</button></span></li>`;}).join("")}</ul>
+    <div class="qnav">${wrong.length?`<button class="btn pri" id="qWrong">🔁 Nur falsche Fragen wiederholen (${wrong.length})</button>`:""}<button class="btn" id="qAgain">🔄 Alle Fragen neu</button></div></div>`;
+  $$("[data-jf]").forEach(b=>b.onclick=()=>jumpField(b.dataset.jf));
+  if(wrong.length) $("#qWrong").onclick=()=>startQuiz(wrong);
+  $("#qAgain").onclick=()=>startQuiz();
+}
+renderQuiz();
+
+/* =========================================================
+   Navigation & Sprünge
+   ========================================================= */
+let currentTab="start";
+function goTab(name){
+  hidePop();
+  currentTab=name;
+  $$("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===name?"true":"false"));
+  $$("section.tab").forEach(s=>s.classList.toggle("active",s.id==="tab-"+name));
+  window.scrollTo({top:0});
+}
+function flash(el){ if(!el) return; el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+function jumpTo(ref){ // "t1:3" → Originaltext, Absatz-Index 3
+  const [tk,pi]=ref.split(":");
+  if(ST.ver[tk]!=="original"){ST.ver[tk]="original";save();renderText(tk);}
+  goTab(tk);
+  setTimeout(()=>flash($(`#${tk}-original-p${pi}`)),60);
+}
+function jumpField(f){ goTab("schema"); setTimeout(()=>flash($("#field-"+f)),60); }
+$("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]"); if(b) goTab(b.dataset.tab);});
+$("#tab-start").addEventListener("click",e=>{const g=e.target.closest("[data-go]"); if(g) goTab(g.dataset.go); const j=e.target.closest("[data-jump]"); if(j) jumpTo(j.dataset.jump);});
+
+/* Start */
+document.documentElement.style.setProperty("--fs",ST.fs+"px");
+renderText("t1"); renderText("t2");
+</script>
+</body>
+</html>

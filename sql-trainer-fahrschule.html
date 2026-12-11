@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>SQL-Trainer – Fahrschule</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --text:#1d2433; --muted:#5d6779; --line:#dde2ea;
+    --accent:#1f5fbf; --accent-soft:#e7effb; --ok:#1d7a46; --ok-soft:#e5f5ec;
+    --err:#b3261e; --err-soft:#fdecea; --warn-soft:#fff6dd;
+    --mono:"JetBrains Mono","Consolas","Menlo",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  header{background:#17305c;color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:1.4rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+  code,.mono{font-family:var(--mono)}
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:20px;max-width:1400px;margin:0 auto}
+  @media (max-width:900px){.layout{grid-template-columns:1fr;padding:12px}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  h2{font-size:1.05rem;margin:0 0 10px}
+  aside .card{position:sticky;top:12px}
+  @media (max-width:900px){aside .card{position:static}}
+  .progress{font-size:.9rem;color:var(--muted);margin-bottom:8px}
+  .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:12px}
+  .bar>div{height:100%;background:var(--ok);width:0;transition:width .3s}
+  #taskList{list-style:none;margin:0;padding:0;max-height:calc(100vh - 200px);overflow:auto}
+  @media (max-width:900px){#taskList{max-height:none}}
+  #taskList li button{all:unset;box-sizing:border-box;display:flex;gap:8px;width:100%;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:.92rem}
+  #taskList li button:hover{background:var(--accent-soft)}
+  #taskList li button.active{background:var(--accent);color:#fff}
+  #taskList .nr{font-weight:600;min-width:1.6em}
+  #taskList .done::after{content:"✓";margin-left:auto;color:var(--ok);font-weight:700}
+  #taskList .active.done::after{color:#fff}
+  .free-btn{all:unset;display:block;text-align:center;padding:8px;border:1px dashed var(--line);border-radius:7px;cursor:pointer;margin-bottom:10px;font-size:.9rem;color:var(--muted)}
+  .free-btn:hover{border-color:var(--accent);color:var(--accent)}
+  #taskBox{border-left:4px solid var(--accent)}
+  #taskBox .title{font-size:.85rem;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);font-weight:700}
+  #taskBox .text{font-size:1.05rem;margin:6px 0 12px}
+  .hint{font-size:.9rem;color:var(--muted);margin:-6px 0 12px}
+  textarea{width:100%;min-height:120px;font-family:var(--mono);font-size:16px;padding:12px;border:1px solid var(--line);border-radius:8px;resize:vertical;background:#fbfcfe;color:var(--text)}
+  textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .chips .lbl{font-size:.8rem;color:var(--muted);align-self:center;margin-right:4px}
+  .chip{font-family:var(--mono);font-size:.82rem;padding:4px 9px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--text)}
+  .chip.kw{background:var(--accent-soft);border-color:#c9d9f3;color:#123f85;font-weight:600}
+  .chip:hover{border-color:var(--accent)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .btn{font:inherit;font-size:.95rem;padding:8px 16px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.okb{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+  .small{font-size:.82rem;color:var(--muted)}
+  .msg{border-radius:8px;padding:12px 14px;margin-top:12px}
+  .msg.err{background:var(--err-soft);border:1px solid #f3c1bd;color:#7a1610}
+  .msg.ok{background:var(--ok-soft);border:1px solid #b8e2c8;color:#145533}
+  .msg.warn{background:var(--warn-soft);border:1px solid #f0dc9c;color:#5c4500}
+  .msg strong{display:block;margin-bottom:2px}
+  .errsql{font-family:var(--mono);background:#fff;border-radius:6px;padding:8px 10px;margin-top:8px;white-space:pre-wrap;word-break:break-word;color:var(--text);font-size:.9rem}
+  .errsql mark{background:#ffb4ab;color:#5a0b05;border-radius:3px;padding:0 1px}
+  .errsql mark.end{background:#ffb4ab;padding:0 4px}
+  .solution{font-family:var(--mono);background:#f1f4f8;padding:8px 10px;border-radius:6px;margin-top:10px;white-space:pre-wrap}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{padding:6px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th{background:#eef2f8;position:sticky;top:0;font-family:var(--mono);font-size:.82rem}
+  th .type{display:block;font-weight:400;color:var(--muted);font-size:.72rem}
+  tr:nth-child(even) td{background:#fafbfd}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .resulthead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  details>summary{cursor:pointer;font-weight:600}
+  details[open]>summary{margin-bottom:10px}
+  .cheat pre{font-family:var(--mono);background:#f1f4f8;padding:10px 12px;border-radius:6px;overflow-x:auto;margin:6px 0 12px}
+  .cheat ul{margin:0;padding-left:20px}
+  .cheat li{margin-bottom:4px}
+  .kw-c{color:#123f85;font-weight:700}
+
+  /* ===== Tablet / Touch-Optimierung ===== */
+  .layout>*{min-width:0}
+  body{overflow-x:hidden}
+  html{-webkit-text-size-adjust:100%}
+  button,.chip,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .tablewrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  #baseTable{max-height:60vh;overflow:auto}
+  #baseTable th{z-index:1}
+  td:first-child,th:first-child{position:sticky;left:0;z-index:1}
+  td:first-child{background:#fff}
+  tr:nth-child(even) td:first-child{background:#fafbfd}
+  th:first-child{z-index:2}
+  .task-nav{display:none}
+  /* Hover nur bei Maus */
+  @media (hover:none){
+    .kbdhint{display:none}
+    #taskList li button:hover{background:transparent}
+    #taskList li button.active:hover{background:var(--accent)}
+    .btn:hover,.chip:hover{border-color:var(--line)}
+    .btn.primary:hover{filter:none;border-color:var(--accent)}
+    .chip:active,.btn:active{transform:scale(.96)}
+  }
+  /* Touch: größere Ziele */
+  @media (pointer:coarse){
+    .btn{min-height:44px;padding:10px 18px;font-size:1rem}
+    .chip{min-height:38px;padding:7px 13px;font-size:.92rem}
+    .chips{gap:8px}
+    #taskList li button{min-height:44px;align-items:center}
+    details>summary{padding:6px 0}
+  }
+  /* iPad quer / kleine Laptops */
+  @media (max-width:1180px){
+    .layout{grid-template-columns:250px 1fr;gap:14px;padding:14px}
+    .card{padding:14px}
+    #taskList li button{font-size:.88rem;padding:8px}
+  }
+  /* iPad hoch und kleiner: Aufgaben als Nummernraster oben */
+  @media (max-width:900px){
+    header{padding:12px max(14px,env(safe-area-inset-left)) 12px max(14px,env(safe-area-inset-right))}
+    header h1{font-size:1.2rem}
+    header p{font-size:.88rem}
+    .layout{grid-template-columns:1fr;gap:0;padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
+    .card{margin-bottom:12px}
+    aside .card{padding:12px 14px}
+    aside h2{display:inline-block;margin:0 10px 6px 0}
+    .progress{display:inline-block;margin:0}
+    #taskList{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+    #taskList li button{justify-content:center;align-items:center;border:1px solid var(--line);min-height:44px;padding:0;position:relative}
+    #taskList li button .ttext{display:none}
+    #taskList .nr{min-width:0}
+    #taskList .done{background:var(--ok-soft);border-color:#b8e2c8}
+    #taskList .done::after{position:absolute;top:1px;right:4px;font-size:.7rem;margin:0}
+    #taskList .active.done{background:var(--accent)}
+    .free-btn{margin-bottom:8px;padding:10px}
+    #taskBox .text{font-size:1rem;margin:4px 0 10px}
+    .task-nav{display:inline-flex;gap:8px;margin-left:auto}
+    .task-nav .btn{padding:8px 14px}
+    textarea{min-height:100px}
+    th,td{padding:7px 9px}
+    table{font-size:.85rem}
+  }
+  /* sehr schmal (Handy) */
+  @media (max-width:560px){
+    .row .btn{flex:1 1 auto}
+    .task-nav{margin-left:0;width:100%}
+    .task-nav .btn{flex:1}
+    .cheat pre{font-size:.8rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>SQL-Trainer: Datenbank „fahrschule“</h1>
+  <p>Übe Abfragen mit <code>SELECT … FROM … ORDER BY …</code> an der Tabelle <code>fahrschueler</code>.</p>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Übungsaufgaben</h2>
+      <div class="progress" id="progressText"></div>
+      <div class="bar"><div id="progressBar"></div></div>
+      <button class="free-btn" id="freeBtn">Freies Üben (ohne Aufgabe)</button>
+      <ol id="taskList"></ol>
+    </div>
+  </aside>
+
+  <main>
+    <div class="card" id="taskBox" hidden>
+      <div class="title" id="taskTitle"></div>
+      <div class="text" id="taskText"></div>
+      <div class="hint" id="taskHint" hidden></div>
+      <div class="row">
+        <button class="btn okb" id="checkBtn">Lösung prüfen</button>
+        <button class="btn" id="showSolBtn">Lösung anzeigen</button>
+        <button class="btn" id="nextBtn" hidden>Nächste Aufgabe →</button>
+        <span class="task-nav"><button class="btn" id="prevNav" aria-label="Vorherige Aufgabe">←</button><button class="btn" id="nextNav" aria-label="Nächste Aufgabe">→</button></span>
+      </div>
+      <div id="taskFeedback"></div>
+    </div>
+
+    <div class="card">
+      <h2>Deine SQL-Abfrage</h2>
+      <textarea id="sql" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done" placeholder="SELECT nachname, vorname FROM fahrschueler ORDER BY nachname;"></textarea>
+      <div class="chips" id="chipsKw"><span class="lbl">Einfügen:</span></div>
+      <div class="chips" id="chipsCol"><span class="lbl">Attribute:</span></div>
+      <div class="row">
+        <button class="btn primary" id="runBtn">▶ Ausführen</button>
+        <button class="btn" id="clearBtn">Leeren</button>
+        <span class="small kbdhint">Tipp: <kbd>Strg</kbd> + <kbd>Enter</kbd> führt die Abfrage aus.</span>
+      </div>
+      <div id="output"></div>
+    </div>
+
+    <div class="card" id="resultCard" hidden>
+      <div class="resulthead"><h2 style="margin:0">Ergebnis</h2><span class="small" id="resultInfo"></span></div>
+      <div class="tablewrap" id="resultTable"></div>
+    </div>
+
+    <details class="card" open>
+      <summary>Tabelle <code>fahrschueler</code> (12 Datensätze)</summary>
+      <div class="tablewrap" id="baseTable"></div>
+    </details>
+
+    <details class="card cheat">
+      <summary>Spickzettel: So ist eine Abfrage aufgebaut</summary>
+<pre><span class="kw-c">SELECT</span> attribut1, attribut2      <span class="small">-- oder * für alle Attribute</span>
+<span class="kw-c">FROM</span> fahrschueler
+<span class="kw-c">ORDER BY</span> attribut1 <span class="kw-c">ASC</span>, attribut2 <span class="kw-c">DESC</span>;</pre>
+      <ul>
+        <li><b>SELECT</b> legt fest, <i>welche Attribute (Spalten)</i> angezeigt werden – in genau dieser Reihenfolge. <code>*</code> bedeutet: alle Attribute.</li>
+        <li>Mehrere Attribute werden durch <b>Kommas</b> getrennt. Vor <code>FROM</code> steht <b>kein</b> Komma.</li>
+        <li><b>FROM</b> nennt die Tabelle.</li>
+        <li><b>ORDER BY</b> ist optional und sortiert die Datensätze. <code>ASC</code> = aufsteigend (A→Z, 1→9, alt→jung) ist der Standard und kann weggelassen werden. <code>DESC</code> = absteigend.</li>
+        <li>Bei mehreren Sortierkriterien wird zuerst nach dem ersten sortiert. Das zweite entscheidet nur, wenn beim ersten Gleichstand herrscht.</li>
+        <li>Groß-/Kleinschreibung der Schlüsselwörter ist egal. Das Semikolon <code>;</code> am Ende ist guter Stil.</li>
+        <li>Achtung: <code>plz</code>, <code>hausnr</code> und <code>telefon</code> sind Text (varchar). Sie werden Zeichen für Zeichen sortiert, deshalb steht „123“ vor „2“.</li>
+      </ul>
+    </details>
+  </main>
+</div>
+
+<script>
+/* ===================== Daten ===================== */
+const TABLE_NAME = 'fahrschueler';
+const COLUMNS = [
+  ['schuelernr','int'],['nachname','varchar(45)'],['vorname','varchar(45)'],['telefon','varchar(45)'],
+  ['email','varchar(45)'],['strasse','varchar(45)'],['hausnr','varchar(4)'],['plz','varchar(5)'],
+  ['ort','varchar(45)'],['geburtsdatum','date'],['fahrstundenzahl','double']
+].map(([name,type]) => ({name, type}));
+const COLTYPE = Object.fromEntries(COLUMNS.map(c => [c.name, c.type]));
+const DATA = [
+  [1,'Abele','Andreas','0159787383','andreas@abele.de','Ahornweg','3','73614','Schorndorf','1999-12-02',2],
+  [2,'Beutel','Barbara','016673344','babsib@mail.de','Bahnhofstraße','52','73642','Welzheim','2000-06-20',12],
+  [3,'Cramer','Conradt','01785521221','cc@cramer.info','Cäcilienweg','34 A','73614','Schorndorf','2001-07-15',3],
+  [4,'Deiß','Dagmar','0166876434','d.deiss@gmx.de','Hauptstraße','44','73655','Plüderhausen','2002-11-23',14],
+  [5,'Emmrich','Anton','0155494521','toni.e@yahoo.com','Ginsterweg','11','73099','Adelberg','2001-03-24',6],
+  [6,'Dressel','Dagmar','0161745119','dagi99@web.de','Drosselweg','2','73614','Schorndorf','2000-02-04',1],
+  [7,'Fernandes','Enrico','01778855','f.enrico@t-online.de','Konrad-Adenauer-Straße','123','73547','Lorch','2001-05-13',15],
+  [8,'Lutz','Frederik','016788913','lutze@gmail.com','Mozartstraße','88','73614','Schorndorf','2000-12-24',25],
+  [9,'Grund','Dietmar','015545785','dgrund@web.de','Meisenweg','1','73655','Plüderhausen','2002-09-20',13],
+  [10,'Demürel','Ali','01632382','alibaba99@yahoo.com','Webergasse','14','73642','Welzheim','2001-12-23',23],
+  [11,'Dressel','Andreas','015526372','andidressel@gmail.com','Drosselweg','4','73614','Schorndorf','2000-10-22',3],
+  [12,'Schmidt','Alex','01563723','aschmidt@yahoo.com','Bahnhofstraße','34','73642','Welzheim','2001-07-30',22]
+];
+const ROWS = DATA.map(a => Object.fromEntries(COLUMNS.map((c,i) => [c.name, a[i]])));
+
+/* ===================== Aufgaben ===================== */
+const TASKS = [
+  {t:'Gib alle Daten aller Fahrschüler aus.', s:'SELECT * FROM fahrschueler;'},
+  {t:'Gib Nachname und Vorname aller Fahrschüler aus.', s:'SELECT nachname, vorname FROM fahrschueler;'},
+  {t:'Für eine Telefonliste: Gib Vorname, Nachname und Telefonnummer aller Fahrschüler aus – genau in dieser Reihenfolge.', s:'SELECT vorname, nachname, telefon FROM fahrschueler;'},
+  {t:'Gib Nachname, Vorname und Ort aus – alphabetisch sortiert nach dem Nachnamen.', s:'SELECT nachname, vorname, ort FROM fahrschueler ORDER BY nachname;'},
+  {t:'Gib alle Daten aller Fahrschüler aus. Wer die meisten Fahrstunden hat, steht ganz oben.', s:'SELECT * FROM fahrschueler ORDER BY fahrstundenzahl DESC;'},
+  {t:'Gib Schülernummer, Nachname und Fahrstundenzahl aus, aufsteigend sortiert nach der Fahrstundenzahl.', s:'SELECT schuelernr, nachname, fahrstundenzahl FROM fahrschueler ORDER BY fahrstundenzahl ASC;'},
+  {t:'Gib Nachname, Vorname und Geburtsdatum aus. Der älteste Fahrschüler soll ganz oben stehen.', s:'SELECT nachname, vorname, geburtsdatum FROM fahrschueler ORDER BY geburtsdatum ASC;', h:'Wer älter ist, hat ein früheres Geburtsdatum.'},
+  {t:'Gib Vorname, Nachname und Geburtsdatum aus. Der jüngste Fahrschüler soll ganz oben stehen.', s:'SELECT vorname, nachname, geburtsdatum FROM fahrschueler ORDER BY geburtsdatum DESC;'},
+  {t:'Für einen E-Mail-Verteiler: Gib Nachname, Vorname und E-Mail-Adresse aus, sortiert nach dem Vornamen von Z nach A.', s:'SELECT nachname, vorname, email FROM fahrschueler ORDER BY vorname DESC;'},
+  {t:'Gib Ort, Nachname und Vorname aus. Sortiere nach dem Ort und innerhalb desselben Orts nach dem Nachnamen.', s:'SELECT ort, nachname, vorname FROM fahrschueler ORDER BY ort, nachname;'},
+  {t:'Gib Nachname, Vorname und Fahrstundenzahl aus. Sortiere nach dem Nachnamen. Haben zwei Fahrschüler denselben Nachnamen, entscheidet der Vorname.', s:'SELECT nachname, vorname, fahrstundenzahl FROM fahrschueler ORDER BY nachname, vorname;', h:'Schau dir die beiden Fahrschüler mit dem Nachnamen „Dressel“ an.'},
+  {t:'Gib Nachname, Vorname und Fahrstundenzahl aus. Die meisten Fahrstunden zuerst; bei gleicher Fahrstundenzahl alphabetisch nach dem Nachnamen.', s:'SELECT nachname, vorname, fahrstundenzahl FROM fahrschueler ORDER BY fahrstundenzahl DESC, nachname ASC;'},
+  {t:'Gib PLZ, Ort, Straße, Hausnummer, Nachname und Vorname aus. Sortiere absteigend nach der PLZ und innerhalb derselben PLZ aufsteigend nach dem Nachnamen.', s:'SELECT plz, ort, strasse, hausnr, nachname, vorname FROM fahrschueler ORDER BY plz DESC, nachname ASC;'}
+];
+
+/* ===================== Hilfsfunktionen ===================== */
+const collator = new Intl.Collator('de', {sensitivity:'base'});
+function lev(a, b){
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[m][n];
+}
+function normalizeUmlaut(s){ return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss'); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const isNumType = t => t === 'int' || t === 'double';
+
+class SqlError extends Error {
+  constructor(msg, tok){ super(msg); this.tok = tok || null; }
+}
+
+/* ===================== Tokenizer ===================== */
+function tokenize(sql){
+  const toks = []; let i = 0;
+  while (i < sql.length){
+    const c = sql[i];
+    if (/\s/.test(c)){ i++; continue; }
+    if (c === '-' && sql[i+1] === '-'){ while (i < sql.length && sql[i] !== '\n') i++; continue; }
+    if (c === '`'){
+      const j = sql.indexOf('`', i+1);
+      if (j < 0) throw new SqlError('Ein Backtick ` wurde geöffnet, aber nicht wieder geschlossen.', {pos:i, len:1});
+      toks.push({type:'ident', value:sql.slice(i+1, j), upper:sql.slice(i+1, j).toUpperCase(), pos:i, len:j-i+1});
+      i = j+1; continue;
+    }
+    if (/[A-Za-zÄÖÜäöüß_]/.test(c)){
+      let j = i; while (j < sql.length && /[A-Za-z0-9ÄÖÜäöüß_]/.test(sql[j])) j++;
+      const w = sql.slice(i, j);
+      toks.push({type:'word', value:w, upper:w.toUpperCase(), pos:i, len:j-i});
+      i = j; continue;
+    }
+    if (/[0-9]/.test(c)){
+      let j = i; while (j < sql.length && /[0-9.]/.test(sql[j])) j++;
+      toks.push({type:'number', value:sql.slice(i,j), pos:i, len:j-i}); i = j; continue;
+    }
+    if (c === "'" || c === '"'){
+      let j = sql.indexOf(c, i+1); if (j < 0) j = sql.length - 1;
+      toks.push({type:'string', value:sql.slice(i, j+1), pos:i, len:j-i+1}); i = j+1; continue;
+    }
+    if ('*,;.'.includes(c)){ toks.push({type:c, value:c, pos:i, len:1}); i++; continue; }
+    toks.push({type:'other', value:c, pos:i, len:1}); i++;
+  }
+  return toks;
+}
+
+/* ===================== Parser ===================== */
+const RESERVED = new Set(['SELECT','FROM','ORDER','BY','ASC','DESC','WHERE','GROUP','HAVING','LIMIT','DISTINCT','AS','JOIN','INNER','LEFT','RIGHT','ON','AND','OR','NOT','UNION','LIKE']);
+const UNSUPPORTED = {WHERE:'WHERE (Bedingungen)', GROUP:'GROUP BY', HAVING:'HAVING', LIMIT:'LIMIT', JOIN:'JOIN', INNER:'JOIN', LEFT:'JOIN', RIGHT:'JOIN', DISTINCT:'DISTINCT', UNION:'UNION', LIKE:'LIKE'};
+const isKw = (t,k) => !!t && t.type === 'word' && t.upper === k;
+const isReserved = t => !!t && t.type === 'word' && RESERVED.has(t.upper);
+const isName = t => !!t && ((t.type === 'word' && !RESERVED.has(t.upper)) || t.type === 'ident');
+const show = t => t.type === 'ident' ? '`' + t.value + '`' : t.value;
+function unsupported(t){
+  return new SqlError(`${UNSUPPORTED[t.upper]} kommt in dieser Übung nicht vor. Hier geht es nur um SELECT … FROM … ORDER BY …`, t);
+}
+
+function resolveColumn(t){
+  const name = t.value.toLowerCase();
+  if (COLTYPE[name]) return name;
+  if (normalizeUmlaut(name) === TABLE_NAME || name === TABLE_NAME)
+    throw new SqlError(`„${t.value}“ ist der Name der Tabelle, kein Attribut.`, t);
+  const n2 = normalizeUmlaut(name);
+  if (COLTYPE[n2]) throw new SqlError(`Das Attribut heißt „${n2}“ (ohne Umlaute bzw. ß).`, t);
+  const cands = COLUMNS.map(c => c.name).filter(c => lev(c, name) <= (name.length > 6 ? 3 : 2) || lev(c, n2) <= 2 || (name.length >= 3 && c.includes(name)));
+  let msg = `Das Attribut „${t.value}“ gibt es in der Tabelle fahrschueler nicht.`;
+  if (cands.length === 1) msg += ` Meintest du „${cands[0]}“?`;
+  else if (cands.length > 1) msg += ` Meintest du ${cands.map(c => '„'+c+'“').join(' oder ')}?`;
+  else msg += ' Schau in der Tabelle unten nach, wie die Attribute heißen.';
+  throw new SqlError(msg, t);
+}
+
+function parse(sql){
+  const toks = tokenize(sql);
+  let p = 0;
+  const peek = () => toks[p], next = () => toks[p++];
+  const END = {pos:sql.replace(/\s+$/,'').length, len:0};
+  if (!toks.length) throw new SqlError('Bitte gib zuerst eine SQL-Abfrage ein.');
+
+  let t = next();
+  if (!isKw(t, 'SELECT')){
+    if (t.type === 'word' && lev(t.upper, 'SELECT') <= 2) throw new SqlError(`Meintest du SELECT statt „${t.value}“?`, t);
+    throw new SqlError('Eine Abfrage beginnt immer mit SELECT.', t);
+  }
+
+  let columns;
+  t = peek();
+  if (!t) throw new SqlError('Nach SELECT fehlt die Attributliste – oder * für alle Attribute.', END);
+  if (isKw(t, 'DISTINCT')) throw unsupported(t);
+  if (t.type === '*'){
+    next(); columns = '*';
+    const n = peek();
+    if (n && n.type === ',') throw new SqlError('Der Stern * steht schon für alle Attribute. Er kann nicht mit weiteren Attributen kombiniert werden.', n);
+    if (isName(n)){
+      if (n.type === 'word' && lev(n.upper, 'FROM') <= 2) throw new SqlError(`Meintest du FROM statt „${n.value}“?`, n);
+      throw new SqlError('Der Stern * steht schon für alle Attribute. Danach folgt direkt FROM.', n);
+    }
+  } else {
+    columns = parseList(false);
+  }
+
+  t = next();
+  if (!t) throw new SqlError('Es fehlt FROM mit dem Tabellennamen, z. B. „FROM fahrschueler“.', END);
+  if (!isKw(t, 'FROM')){
+    if (t.type === 'word' && lev(t.upper, 'FROM') <= 2) throw new SqlError(`Meintest du FROM statt „${t.value}“?`, t);
+    if (t.type === 'word' && UNSUPPORTED[t.upper]) throw unsupported(t);
+    throw new SqlError(`An dieser Stelle wird FROM erwartet, gefunden wurde „${show(t)}“.`, t);
+  }
+
+  t = next();
+  if (!t || isReserved(t)) throw new SqlError('Nach FROM fehlt der Tabellenname.', t || END);
+  if (t.type !== 'word' && t.type !== 'ident') throw new SqlError(`Nach FROM wird ein Tabellenname erwartet, gefunden wurde „${t.value}“.`, t);
+  if (t.value.toLowerCase() !== TABLE_NAME){
+    if (COLTYPE[t.value.toLowerCase()]) throw new SqlError(`„${t.value}“ ist ein Attribut, keine Tabelle. Die Tabelle heißt „fahrschueler“.`, t);
+    if (lev(t.value, TABLE_NAME) <= 3 || lev(normalizeUmlaut(t.value), TABLE_NAME) <= 2)
+      throw new SqlError(`Die Tabelle „${t.value}“ gibt es nicht. Meintest du „fahrschueler“?`, t);
+    throw new SqlError(`Die Tabelle „${t.value}“ gibt es nicht. In dieser Datenbank gibt es nur die Tabelle „fahrschueler“.`, t);
+  }
+
+  let order = [];
+  t = peek();
+  if (t && t.type === ',') throw new SqlError('In dieser Übung wird immer nur aus einer einzigen Tabelle abgefragt.', t);
+  if (isKw(t, 'ORDER')){
+    next();
+    const b = peek();
+    if (!isKw(b, 'BY')) throw new SqlError('Nach ORDER fehlt das Wort BY. Es heißt „ORDER BY“.', b || END);
+    next();
+    order = parseList(true);
+  } else if (t && t.type === 'word' && !isReserved(t) && (['SORT','SORTIERE','SORTIEREN','ORDNE','ORDNER','ORDERBY'].includes(t.upper) || lev(t.upper, 'ORDER') <= 2)){
+    throw new SqlError(`Meintest du ORDER BY statt „${t.value}“?`, t);
+  } else if (isKw(t, 'BY')){
+    throw new SqlError('Vor BY fehlt ORDER. Es heißt „ORDER BY“.', t);
+  }
+
+  t = peek();
+  if (t && t.type === ';'){
+    next();
+    const r = peek();
+    if (r) throw new SqlError('Nach dem Semikolon ; ist die Abfrage zu Ende. Dahinter darf nichts mehr stehen.', r);
+  } else if (t){
+    if (t.type === 'word' && UNSUPPORTED[t.upper]) throw unsupported(t);
+    if (isKw(t, 'ORDER')) throw new SqlError('ORDER BY darf nur einmal vorkommen. Mehrere Sortierkriterien trennst du mit Kommas.', t);
+    if (!order.length) throw new SqlError(`Nach dem Tabellennamen wird ORDER BY oder das Ende der Abfrage erwartet, gefunden wurde „${show(t)}“.`, t);
+    throw new SqlError(`Unerwartet: „${show(t)}“. Erwartet wird ein Komma, ASC/DESC, ein Semikolon oder das Ende der Abfrage.`, t);
+  }
+  return {columns, order};
+
+  function parseList(isOrder){
+    const ctx = isOrder ? 'ORDER BY' : 'SELECT';
+    const missing = isOrder ? 'das Attribut, nach dem sortiert werden soll' : 'die Attributliste – oder * für alle Attribute';
+    const list = [];
+    while (true){
+      const t = next();
+      if (!t) throw new SqlError(list.length ? 'Nach dem Komma fehlt noch ein Attribut.' : `Nach ${ctx} fehlt ${missing}.`, END);
+      if (t.type === '*') throw new SqlError(isOrder ? 'Nach * kann nicht sortiert werden. Gib ein Attribut an.' : 'Der Stern * steht für alle Attribute und darf nur alleine stehen.', t);
+      if (t.type === ',') throw new SqlError(list.length ? 'Hier stehen zwei Kommas hintereinander.' : `Nach ${ctx} fehlt ${missing}.`, t);
+      if (isReserved(t)){
+        if (list.length && (t.upper === 'ASC' || t.upper === 'DESC'))
+          throw new SqlError(`${t.upper} steht direkt hinter dem Attribut, ohne Komma dazwischen.`, t);
+        if (list.length) throw new SqlError(`Vor ${t.upper} steht ein überflüssiges Komma. Nach dem letzten Attribut folgt kein Komma.`, t);
+        if (UNSUPPORTED[t.upper]) throw unsupported(t);
+        throw new SqlError(`Nach ${ctx} fehlt ${missing}.`, t);
+      }
+      if (t.type === 'number') throw new SqlError(isOrder ? 'Sortiere bitte nach einem Attributnamen, nicht nach einer Zahl.' : 'Hier wird ein Attributname erwartet, keine Zahl.', t);
+      if (t.type === 'string') throw new SqlError(`Attributnamen stehen nicht in Anführungszeichen. Schreibe einfach ${t.value.slice(1,-1) || 'attribut'}.`, t);
+      if (t.type === ';') throw new SqlError(list.length ? 'Nach dem Komma fehlt noch ein Attribut.' : `Nach ${ctx} fehlt ${missing}.`, t);
+      if (t.type !== 'word' && t.type !== 'ident') throw new SqlError(`Hier wird ein Attributname erwartet, gefunden wurde „${t.value}“.`, t);
+
+      const col = resolveColumn(t);
+      let dir = 1;
+      let n = peek();
+      if (n && n.type === '.') throw new SqlError('Die Schreibweise tabelle.attribut brauchst du hier nicht. Schreibe nur den Attributnamen.', n);
+      if (isOrder){
+        if (isKw(n, 'ASC')){ next(); n = peek(); }
+        else if (isKw(n, 'DESC')){ next(); dir = -1; n = peek(); }
+        else if (n && n.type === 'word' && !isReserved(n)){
+          const u = n.upper;
+          if (['DESCENDING','ABSTEIGEND','DSC','DES','DECS','DESCEND'].includes(u) || lev(u,'DESC') === 1)
+            throw new SqlError(`Meintest du DESC (absteigend) statt „${n.value}“?`, n);
+          if (['ASCENDING','AUFSTEIGEND','AC','ACS','ASCEND'].includes(u) || lev(u,'ASC') === 1)
+            throw new SqlError(`Meintest du ASC (aufsteigend) statt „${n.value}“?`, n);
+        }
+        if (isKw(n, 'ASC') || isKw(n, 'DESC')) throw new SqlError('Pro Attribut ist nur eine Sortierrichtung möglich.', n);
+      } else {
+        if (isKw(n, 'ASC') || isKw(n, 'DESC')) throw new SqlError(`${n.upper} gehört hinter ORDER BY, nicht in die SELECT-Liste.`, n);
+      }
+      if (isKw(n, 'AS')) throw new SqlError('Aliase mit AS kommen in dieser Übung nicht vor.', n);
+      list.push(isOrder ? {col, dir} : col);
+      if (n && n.type === ','){ next(); continue; }
+      if (isName(n)){
+        if (!isOrder && n.type === 'word' && lev(n.upper, 'FROM') <= 2) throw new SqlError(`Meintest du FROM statt „${n.value}“?`, n);
+        throw new SqlError(`Zwischen „${show(t)}“ und „${show(n)}“ fehlt ein Komma.`, n);
+      }
+      break;
+    }
+    return list;
+  }
+}
+
+/* ===================== Ausführung ===================== */
+function compareVals(col, a, b){
+  const type = COLTYPE[col];
+  if (a === null && b === null) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
+  if (isNumType(type)) return a - b;
+  if (type === 'date') return a < b ? -1 : a > b ? 1 : 0;
+  return collator.compare(String(a).trimEnd(), String(b).trimEnd());
+}
+function makeComparator(order){
+  return (r1, r2) => {
+    for (const {col, dir} of order){
+      const c = compareVals(col, r1[col], r2[col]);
+      if (c !== 0) return c * dir;
+    }
+    return 0;
+  };
+}
+function execute(q){
+  const cols = q.columns === '*' ? COLUMNS.map(c => c.name) : q.columns;
+  let rows = ROWS.slice();
+  if (q.order.length){
+    const cmp = makeComparator(q.order);
+    rows = rows.map((r,i) => ({r,i})).sort((a,b) => cmp(a.r,b.r) || a.i - b.i).map(x => x.r);
+  }
+  return {cols, rows};
+}
+
+/* ===================== Prüfen ===================== */
+function checkTask(task, userQ){
+  const solQ = parse(task.s);
+  const sol = execute(solQ), usr = execute(userQ);
+  const sc = sol.cols, uc = usr.cols;
+  if (sc.join() !== uc.join()){
+    const missing = sc.filter(c => !uc.includes(c));
+    const extra = uc.filter(c => !sc.includes(c));
+    if (!missing.length && !extra.length && sc.length === uc.length)
+      return {ok:false, msg:'Du hast die richtigen Attribute ausgewählt, aber die Reihenfolge der Spalten stimmt nicht. Lies die Aufgabe noch einmal genau.'};
+    let parts = [];
+    if (missing.length) parts.push(`Es fehlt: ${missing.map(c=>'„'+c+'“').join(', ')}.`);
+    if (extra.length) parts.push(`Zu viel: ${extra.map(c=>'„'+c+'“').join(', ')}.`);
+    if (!missing.length && !extra.length) parts.push('Ein Attribut kommt doppelt vor.');
+    return {ok:false, msg:'Die ausgewählten Attribute stimmen noch nicht. ' + parts.join(' ')};
+  }
+  if (solQ.order.length){
+    for (let k = 1; k < usr.rows.length; k++){
+      const a = usr.rows[k-1], b = usr.rows[k];
+      for (let idx = 0; idx < solQ.order.length; idx++){
+        const {col, dir} = solQ.order[idx];
+        const c = compareVals(col, a[col], b[col]) * dir;
+        if (c < 0) break;
+        if (c > 0){
+          const extra = idx > 0 ? ` (bei gleichem Wert in „${solQ.order[idx-1].col}“)` : '';
+          return {ok:false, msg:`Die Spalten stimmen, aber die Reihenfolge der Datensätze noch nicht. Prüfe die Sortierung nach „${col}“${extra} – schau dir die Ergebniszeilen ${k} und ${k+1} an.`};
+        }
+      }
+    }
+  }
+  return {ok:true};
+}
+
+/* ===================== Oberfläche ===================== */
+if (typeof document !== 'undefined'){
+  const $ = id => document.getElementById(id);
+  const sqlEl = $('sql');
+  let current = -1;
+  const isTouch = window.matchMedia('(pointer:coarse)').matches;
+  const narrow = () => window.matchMedia('(max-width:900px)').matches;
+  let solved = new Set();
+  try { solved = new Set(JSON.parse(localStorage.getItem('sqltrainer-fahrschule-solved') || '[]')); } catch(e){}
+  const saveSolved = () => { try { localStorage.setItem('sqltrainer-fahrschule-solved', JSON.stringify([...solved])); } catch(e){} };
+
+  function tableHTML(cols, rows, withTypes){
+    let h = '<table><thead><tr>';
+    for (const c of cols) h += `<th>${esc(c)}${withTypes ? `<span class="type">${esc(COLTYPE[c])}</span>` : ''}</th>`;
+    h += '</tr></thead><tbody>';
+    for (const r of rows){
+      h += '<tr>';
+      for (const c of cols){
+        const v = r[c];
+        h += `<td class="${isNumType(COLTYPE[c]) ? 'num' : ''}">${v === null ? '<i>NULL</i>' : esc(v)}</td>`;
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
+  $('baseTable').innerHTML = tableHTML(COLUMNS.map(c => c.name), ROWS, true);
+
+  function errorHTML(e, sql){
+    let h = `<div class="msg err"><strong>Fehler in der Abfrage</strong>${esc(e.message)}`;
+    if (e.tok && sql.trim()){
+      const {pos, len} = e.tok;
+      h += '<div class="errsql">' + esc(sql.slice(0, pos)) +
+           (len ? `<mark>${esc(sql.slice(pos, pos+len))}</mark>` : '<mark class="end"> </mark>') +
+           esc(sql.slice(pos+len)) + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function run(){
+    const sql = sqlEl.value;
+    $('output').innerHTML = '';
+    try {
+      const q = parse(sql);
+      const res = execute(q);
+      $('resultCard').hidden = false;
+      $('resultTable').innerHTML = tableHTML(res.cols, res.rows, false);
+      const ord = q.order.length ? ' · sortiert nach ' + q.order.map(o => o.col + (o.dir < 0 ? ' DESC' : ' ASC')).join(', ') : ' · unsortiert (Reihenfolge wie gespeichert)';
+      $('resultInfo').textContent = `${res.rows.length} Datensätze · ${res.cols.length} Attribute${ord}`;
+      if (narrow()) { sqlEl.blur(); setTimeout(() => $('resultCard').scrollIntoView({behavior:'smooth', block:'start'}), 50); }
+      return q;
+    } catch (e){
+      if (!(e instanceof SqlError)) throw e;
+      $('resultCard').hidden = true;
+      $('output').innerHTML = errorHTML(e, sql);
+      return null;
+    }
+  }
+
+  function renderTasks(){
+    const ol = $('taskList'); ol.innerHTML = '';
+    TASKS.forEach((task, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = (i === current ? 'active ' : '') + (solved.has(i) ? 'done' : '');
+      b.innerHTML = `<span class="nr">${i+1}.</span><span class="ttext">${esc(task.t.length > 60 ? task.t.slice(0,58) + '…' : task.t)}</span>`;
+      b.onclick = () => selectTask(i);
+      b.setAttribute('aria-label', `Aufgabe ${i+1}` + (solved.has(i) ? ' (gelöst)' : ''));
+      li.appendChild(b); ol.appendChild(li);
+    });
+    $('progressText').textContent = `${solved.size} von ${TASKS.length} Aufgaben gelöst`;
+    $('progressBar').style.width = (solved.size / TASKS.length * 100) + '%';
+  }
+
+  function selectTask(i){
+    current = i;
+    const box = $('taskBox');
+    $('taskFeedback').innerHTML = '';
+    $('nextBtn').hidden = true;
+    if (i < 0){ box.hidden = true; renderTasks(); return; }
+    const task = TASKS[i];
+    box.hidden = false;
+    $('taskTitle').textContent = `Aufgabe ${i+1} von ${TASKS.length}` + (solved.has(i) ? ' · gelöst ✓' : '');
+    $('taskText').textContent = task.t;
+    $('taskHint').hidden = !task.h;
+    if (task.h) $('taskHint').textContent = 'Hinweis: ' + task.h;
+    renderTasks();
+    $('prevNav').disabled = i === 0; $('nextNav').disabled = i === TASKS.length - 1;
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+    if (!isTouch) sqlEl.focus({preventScroll:true});
+  }
+
+  $('checkBtn').onclick = () => {
+    if (current < 0) return;
+    const q = run();
+    const fb = $('taskFeedback');
+    if (!q){ fb.innerHTML = '<div class="msg warn">Deine Abfrage enthält noch einen Fehler – siehe Hinweis unter dem Eingabefeld.</div>'; return; }
+    const r = checkTask(TASKS[current], q);
+    if (r.ok){
+      solved.add(current); saveSolved();
+      fb.innerHTML = '<div class="msg ok"><strong>Richtig! 🎉</strong>Deine Abfrage liefert genau das gesuchte Ergebnis.</div>';
+      $('taskTitle').textContent = `Aufgabe ${current+1} von ${TASKS.length} · gelöst ✓`;
+      $('nextBtn').hidden = current >= TASKS.length - 1;
+      renderTasks();
+    } else {
+      fb.innerHTML = `<div class="msg err"><strong>Noch nicht ganz.</strong>${esc(r.msg)}</div>`;
+    }
+  };
+  $('showSolBtn').onclick = () => {
+    if (current < 0) return;
+    $('taskFeedback').innerHTML = `<div class="msg warn"><strong>Musterlösung</strong>Versuche es zuerst selbst – dann lernst du am meisten!<div class="solution">${esc(TASKS[current].s)}</div></div>`;
+  };
+  $('nextBtn').onclick = () => { sqlEl.value = ''; $('output').innerHTML = ''; $('resultCard').hidden = true; selectTask(current + 1); };
+  $('freeBtn').onclick = () => selectTask(-1);
+  const goTo = i => { sqlEl.value = ''; $('output').innerHTML = ''; $('resultCard').hidden = true; selectTask(i); };
+  $('prevNav').onclick = () => { if (current > 0) goTo(current - 1); };
+  $('nextNav').onclick = () => { if (current < TASKS.length - 1) goTo(current + 1); };
+  $('runBtn').onclick = run;
+  $('clearBtn').onclick = () => { sqlEl.value = ''; $('output').innerHTML = ''; $('resultCard').hidden = true; sqlEl.focus(); };
+  sqlEl.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(); }
+  });
+
+  function insert(text){
+    const s = sqlEl.selectionStart, e = sqlEl.selectionEnd, v = sqlEl.value;
+    const before = v.slice(0, s);
+    const needSpace = before.length && !/\s$/.test(before) && !(text === ',' || text === ';');
+    const ins = (needSpace ? ' ' : '') + text + (text === ';' ? '' : ' ');
+    sqlEl.value = before + ins + v.slice(e);
+    const pos = s + ins.length;
+    sqlEl.setSelectionRange(pos, pos);
+    sqlEl.focus();
+  }
+  function addChips(container, items, cls){
+    for (const it of items){
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip ' + (cls || ''); b.textContent = it;
+      b.onclick = () => insert(it);
+      container.appendChild(b);
+    }
+  }
+  addChips($('chipsKw'), ['SELECT','*','FROM','fahrschueler','ORDER BY','ASC','DESC',',',';'], 'kw');
+  addChips($('chipsCol'), COLUMNS.map(c => c.name));
+
+  renderTasks();
+}
+
+if (typeof module !== 'undefined') module.exports = {parse, execute, checkTask, TASKS, SqlError};
+</script>
+</body>
+</html>
