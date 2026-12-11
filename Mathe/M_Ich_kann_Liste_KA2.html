@@ -323,6 +323,9 @@ class Chart {
     svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
     svg.classList.add("chart");
     this.cid = "clp" + (clipN++);
+    /* Schaubild nie höher als ein Teil des Bildschirms, damit Regler darunter sichtbar bleiben */
+    const cap = this.capVh === undefined ? 32 : this.capVh;
+    if (cap) { svg.style.maxWidth = `calc(${cap}vh * ${(this.W / this.H).toFixed(3)})`; svg.style.marginLeft = "auto"; svg.style.marginRight = "auto"; }
   }
   setDomain(x0, x1, y0, y1) { this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; return this; }
   sx(x) { return this.pad + (x - this.x0) / (this.x1 - this.x0) * (this.W - 2 * this.pad); }
@@ -627,7 +630,7 @@ function explain(it) {
 }
 function practice(it) {
   if (it.link) { location.href = it.link.href; return; }
-  modal(`<h3>🎯 Üben</h3><p>Zu diesem Punkt gibt es (noch) keinen Trainer. Übe mit:</p><div class="merke"><b>${it.topic.mat}</b></div><p class="muted" style="font-size:.9rem">„ohne gelb“: Die gelben Seiten und Aufgaben im Buch gehören zum erhöhten Anforderungsniveau (5-Stünder) und sind für dich nicht nötig.</p><div class="btns"><button class="btn p" data-q>Testfrage beantworten</button><button class="btn" data-close>Schließen</button></div>`,
+  modal(`<h3>🎯 Üben</h3><p>Zu diesem Punkt gibt es (noch) keinen Trainer. Übe mit:</p><div class="merke"><b>${it.topic.mat}</b></div><div class="btns"><button class="btn p" data-q>Testfrage beantworten</button><button class="btn" data-close>Schließen</button></div>`,
     (m, close) => { $("[data-q]", m).onclick = () => { close(); quiz(it); }; });
 }
 function quiz(it, tryNo = 0) {
@@ -703,23 +706,15 @@ function renderDash() {
   $("#dash").innerHTML = `<div class="card"><div class="ptitle">📊 Mein Stand: ${c.s} von ${N} sicher</div>
       <div class="bar"><div style="width:${100 * c.s / N}%;background:var(--ok)"></div><div style="width:${100 * c.u / N}%;background:var(--mid)"></div><div style="width:${100 * c.n / N}%;background:var(--no)"></div></div>
       <div class="legend"><span><span class="dot" style="background:var(--ok)"></span>sicher ${c.s}</span><span><span class="dot" style="background:var(--mid)"></span>unsicher ${c.u}</span><span><span class="dot" style="background:var(--no)"></span>gar nicht ${c.n}</span><span><span class="dot" style="background:#e5e7eb"></span>offen ${open}</span><span>🔥 Serie ${ST.streak} (beste ${ST.best})</span></div>
-      <div class="btns no-print"><button class="btn" id="prE">🖨️ Leere Liste drucken</button><button class="btn" id="prM">🖨️ Mit meinen Kreuzen drucken</button><button class="btn" id="rst">↺ Zurücksetzen</button></div></div>
+      <div class="btns no-print"><button class="btn" id="rst">↺ Zurücksetzen</button></div></div>
     <div class="card"><div class="ptitle">🏅 Abzeichen</div><div class="badges">${topics.map(t => `<span class="bdg ${ST.badges[t.id] ? "got" : ""}">${ST.badges[t.id] ? "🏅" : "○"} ${t.title.replace(/<sup>x<\/sup>/g, "ˣ").replace(/<[^>]+>/g, "").replace("Verknüpfung ", "").replace(" von Funktionen", "")}</span>`).join("")}<span class="bdg ${ST.badges.all ? "got" : ""}">👑 Klassenarbeit-ready</span></div></div>`;
-  $("#prE").onclick = () => { document.body.classList.add("print-empty"); print(); setTimeout(() => document.body.classList.remove("print-empty"), 500); };
-  $("#prM").onclick = () => print();
   $("#rst").onclick = () => modal(`<h3>Alle Kreuze löschen?</h3><div class="btns"><button class="btn p" data-y>Ja, löschen</button><button class="btn" data-close>Abbrechen</button></div>`, (m, close) => { $("[data-y]", m).onclick = () => { ST.marks = {}; ST.badges = {}; ST.streak = 0; saveST(); close(); renderTable(); renderDash(); }; });
 }
 function build() {
   $("#sheet").innerHTML = `
-    <div class="kopf"><div class="l"><b>Klassenarbeit Nr. 2 am 15.12.2026</b>Ich-kann-Liste · Differentialrechnung</div>
-      <div class="r"><label>Name: <input id="fName"></label><label>Klasse: <input id="fKlasse"></label><label>Datum: <input id="fDatum"></label></div></div>
     <h1>Ich-kann-Liste für die Klassenarbeit Nr. 2 am 15.12.2026</h1>
     <div class="hints no-print">
-      <div class="hint how"><b>So funktioniert die Liste:</b><ul>
-        <li>Tippe in einer Zeile auf <b>👍 Das kann ich sicher</b>: Es erscheint eine kurze Testfrage. Erst wenn du sie richtig beantwortest, wird das Kreuz gesetzt.</li>
-        <li><b>🤔 unsicher</b> und <b>👎 gar nicht</b> kreuzt du direkt an. Danach bekommst du eine <b>💡 Erklärung</b> und einen Link zum <b>🎯 Üben</b> in den Trainer-Apps.</li>
-        <li>Nochmal auf ein Kreuz tippen löscht es.</li></ul></div>
-      <div class="hint yellow">📒 <b>„ohne gelb“</b>: Die gelben Seiten und Aufgaben im Buch gehören zum erhöhten Anforderungsniveau (5-Stünder). Die brauchst du nicht.</div>
+      <div class="hint how">👍 <b>sicher</b>: Erst eine kurze Testfrage richtig beantworten, dann wird das Kreuz gesetzt. 🤔 <b>unsicher</b> und 👎 <b>gar nicht</b> kreuzt du direkt an und bekommst 💡 Erklärung und 🎯 Übungen. Nochmal tippen löscht ein Kreuz.</div>
       <span id="noStore"></span>
     </div>
     <div class="dash no-print" id="dash"></div>
@@ -727,7 +722,6 @@ function build() {
       <thead><tr><th class="inh">INHALT – ICH KANN …</th><th>Material</th><th><span class="thumb">👍</span>Das kann ich sicher</th><th><span class="thumb">🤔</span>Hier bin ich mir unsicher</th><th><span class="thumb">👎</span>Das kann ich gar nicht</th></tr></thead>
       <tbody id="ikBody"></tbody></table></div>
     <div class="foot no-print"><a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_KA2_Uebersicht.html">🏠 Übersicht KA 2</a> · Trainer: <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Verknuepfung_Verkettung.html">🧩 Verknüpfung & Verkettung</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitungsregeln.html">🧮 Ableitungsregeln</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitung_Anwendung.html">🔭 Verständnis & Anwendung</a></div>`;
-  [["fName", "name"], ["fKlasse", "klasse"], ["fDatum", "datum"]].forEach(([id, k]) => { const i = $("#" + id); i.value = ST[k] || ""; i.oninput = () => { ST[k] = i.value; saveST(); }; });
   ST.total = ALL.length; saveST(); if (!canStore) $("#noStore").innerHTML = "<div class='hint save' style='border-color:#c62828;background:#fef2f2'><b style='color:#c62828'>Achtung: Deine Kreuze können hier gerade nicht gespeichert werden.</b></div>";
   renderDash(); renderTable();
 }

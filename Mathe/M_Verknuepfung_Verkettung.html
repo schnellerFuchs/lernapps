@@ -479,6 +479,9 @@ class Chart {
     svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
     svg.classList.add("chart");
     this.cid = "clp" + (clipN++);
+    /* Schaubild nie höher als ein Teil des Bildschirms, damit Regler darunter sichtbar bleiben */
+    const cap = this.capVh === undefined ? 32 : this.capVh;
+    if (cap) { svg.style.maxWidth = `calc(${cap}vh * ${(this.W / this.H).toFixed(3)})`; svg.style.marginLeft = "auto"; svg.style.marginRight = "auto"; }
   }
   setDomain(x0, x1, y0, y1) { this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; return this; }
   sx(x) { return this.pad + (x - this.x0) / (this.x1 - this.x0) * (this.W - 2 * this.pad); }
@@ -1287,6 +1290,7 @@ const RENDERERS = {
     const wrap = h("div", "drawwrap"); const sv = svgEl(); wrap.appendChild(sv);
     const cv = document.createElement("canvas"); wrap.appendChild(cv); A.body.appendChild(wrap);
     const [x0, x1, y0, y1] = t.view; const ch = new Chart(sv, { W: 640, H: 460, xstep: t.pi ? Math.PI / 2 : undefined, xlabels: t.pi ? PI_LABELS : undefined }); ch.setDomain(x0, x1, y0, y1).begin();
+    wrap.style.maxWidth = sv.style.maxWidth; wrap.style.margin = "0 auto"; sv.style.maxWidth = "none";
     (t.helpers || []).forEach(([f, c]) => ch.fn(fnOf(f), { stroke: c || COL.grey, "stroke-width": 2.4, opacity: .8 }));
     (t.marks || []).forEach(([x, y]) => ch.dot(x, y, COL.ink, 4));
     const ctx = cv.getContext("2d"); let drawing = false, strokes = 0;
@@ -1307,7 +1311,7 @@ const RENDERERS = {
     clr.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); strokes = 0; };
     show.onclick = () => {
       if (!strokes) { A.softMsg("Zeichne zuerst deine Skizze mit dem Finger oder Stift."); return; }
-      if (!shown) shown = ch.fn(fnOf(t.f), { stroke: COL.blue, "stroke-width": 3.5, opacity: .85 }); rate.style.display = "flex";
+      if (!shown) shown = ch.fn(fnOf(t.f), { stroke: COL.red, "stroke-width": 3.8, opacity: .9 }); rate.style.display = "flex";
     };
     good.onclick = () => { if (!A.st.done) A.finish(true, "Gut skizziert!"); };
     bad.onclick = () => { if (shown) { shown.remove(); shown = null; } ctx.clearRect(0, 0, cv.width, cv.height); strokes = 0; rate.style.display = "none"; };
@@ -1356,8 +1360,8 @@ function tangentLab(host, cfg) {
     clr.onclick = () => { trace.clear(); draw(); };
     c2.appendChild(tg); c2.appendChild(clr); wrap.appendChild(c2);
   }
-  const chart = new Chart(top, { H: cfg.H || 400, xstep: cfg.xstep, ystep: cfg.ystep, xlabels: cfg.pi ? PI_LABELS : undefined });
-  if (bottom) bch = new Chart(bottom, { H: cfg.dH || 300, xstep: cfg.xstep, ystep: cfg.dystep, xlabels: cfg.pi ? PI_LABELS : undefined });
+  const chart = new Chart(top, { capVh: 28, H: cfg.H || 400, xstep: cfg.xstep, ystep: cfg.ystep, xlabels: cfg.pi ? PI_LABELS : undefined });
+  if (bottom) bch = new Chart(bottom, { capVh: 22, H: cfg.dH || 300, xstep: cfg.xstep, ystep: cfg.dystep, xlabels: cfg.pi ? PI_LABELS : undefined });
   let x0 = fns[0].x0 ?? 0;
   const step = cfg.step || 0.05;
   /* Besondere Stellen (z. B. waagrechte Tangente oder parallele Tangente) sind immer exakt erreichbar */
@@ -1535,7 +1539,7 @@ function ordAdd(host, list) {
   list.forEach((L, i) => { const b = h("button", "chip" + (i ? "" : " sel"), T(L.name)); b.onclick = () => { k = i; $$(".chip", chips).forEach((c, j) => c.classList.toggle("sel", j === i)); upto = null; full = false; x0 = L.x0 ?? 1; draw(); }; chips.appendChild(b); });
   function draw() {
     const L = list[k], g = fnOf(L.g), hh = fnOf(L.h), f = x => g(x) + hh(x);
-    const ch = new Chart(sv, { H: 400, xstep: L.pi ? Math.PI / 2 : undefined, xlabels: L.pi ? PI_LABELS : undefined });
+    const ch = new Chart(sv, { capVh: 30, H: 400, xstep: L.pi ? Math.PI / 2 : undefined, xlabels: L.pi ? PI_LABELS : undefined });
     rng.min = L.view[0]; rng.max = L.view[1]; rng.value = x0; $("output", sl).textContent = fmt(x0, 2);
     fbox.innerHTML = `${Mc("<i>f</i>(<i>x</i>) = ")}<span style="color:${COL.grey};font-weight:700">${pp(L.g)}</span> + <span style="color:${COL.blue};font-weight:700">${pp(L.h)}</span>`;
     ch.setDomain(...L.view).begin();
