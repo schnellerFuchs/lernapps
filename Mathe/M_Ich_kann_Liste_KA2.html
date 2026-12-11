@@ -720,7 +720,7 @@ function build() {
         <li><b>🤔 unsicher</b> und <b>👎 gar nicht</b> kreuzt du direkt an. Danach bekommst du eine <b>💡 Erklärung</b> und einen Link zum <b>🎯 Üben</b> in den Trainer-Apps.</li>
         <li>Nochmal auf ein Kreuz tippen löscht es.</li></ul></div>
       <div class="hint yellow">📒 <b>„ohne gelb“</b>: Die gelben Seiten und Aufgaben im Buch gehören zum erhöhten Anforderungsniveau (5-Stünder). Die brauchst du nicht.</div>
-      <div class="hint save">🖨️ Mit <b>„Mit meinen Kreuzen drucken“</b> kannst du deine Liste als PDF sichern oder ausdrucken.<span id="noStore"></span></div>
+      <span id="noStore"></span>
     </div>
     <div class="dash no-print" id="dash"></div>
     <div class="tblwrap" style="overflow-x:auto"><table class="ik"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c3"><col class="c3"></colgroup>
@@ -728,7 +728,7 @@ function build() {
       <tbody id="ikBody"></tbody></table></div>
     <div class="foot no-print"><a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_KA2_Uebersicht.html">🏠 Übersicht KA 2</a> · Trainer: <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Verknuepfung_Verkettung.html">🧩 Verknüpfung & Verkettung</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitungsregeln.html">🧮 Ableitungsregeln</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitung_Anwendung.html">🔭 Verständnis & Anwendung</a></div>`;
   [["fName", "name"], ["fKlasse", "klasse"], ["fDatum", "datum"]].forEach(([id, k]) => { const i = $("#" + id); i.value = ST[k] || ""; i.oninput = () => { ST[k] = i.value; saveST(); }; });
-  ST.total = ALL.length; saveST(); if (!canStore) $("#noStore").innerHTML = " <b style='color:#c62828'>Achtung: Hier kann gerade nicht gespeichert werden!</b>";
+  ST.total = ALL.length; saveST(); if (!canStore) $("#noStore").innerHTML = "<div class='hint save' style='border-color:#c62828;background:#fef2f2'><b style='color:#c62828'>Achtung: Deine Kreuze können hier gerade nicht gespeichert werden.</b></div>";
   renderDash(); renderTable();
 }
 build();
