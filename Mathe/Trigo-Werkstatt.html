@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigo-Werkstatt</title>
+<script>
+/* ======================================================================
+   TRIGO-WERKSTATT – Trigonometrische Gleichungen (Klasse 12)
+   passend zu den Blättern
+     06.1  sin(x) oder cos(x)   – Periode p = 2π        → BLAU
+     06.2  sin(bx) oder cos(bx) – beliebige Periode p    → GRÜN
+   ----------------------------------------------------------------------
+   HIER BEARBEITEN: Aufgaben, Wiederholung, Glossar, Punkte, Level, Abzeichen.
+
+   Regeln für Aufgaben:
+   • substitution: false → Blatt 06.1 (blau),  true → Blatt 06.2 (grün)
+   • Bei "antworten" steht die RICHTIGE Antwort IMMER ZUERST.
+     Die App mischt die Reihenfolge automatisch.
+   • Statt "frage"/"antworten" kann ein Schritt  fall: "..."  haben:
+       "extrem" | "mittellinie" | "zwei" | "keine"
+     → dann erscheinen automatisch die vier Fälle (siehe FAELLE) als Antworten.
+   • "hilfen": beliebig viele Hilfeschritte, die einzeln abgerufen werden.
+   • [[Begriff]] verlinkt einen Glossar-Begriff (Popup beim Antippen),
+     [[Begriff|anderer Text]] zeigt einen anderen Text an.  **fett** = fett.
+   • ggb (Schaubild in GeoGebra):
+       f         = Funktionsterm (GeoGebra-Schreibweise), wird ROT gezeichnet
+       c         = rechte Seite (waagrechte Gerade y = c, BLAU)
+       g         = statt c: zweiter Funktionsterm (optional)
+       d         = Mittellinie y = d (optional, null = keine)
+       fenster   = [xmin, xmax, ymin, ymax]
+       intervall = Grenzen des Lösungsintervalls oder null
+       loesungen = x-Werte der Lösungen (erst nach dem Lösen sichtbar)
+   • Neue Aufgabe? Einen Block kopieren und die id ändern.
+   ====================================================================== */
+
+const APP_TITEL = "Trigo-Werkstatt";
+
+const PUNKTE = {
+  ersterVersuch: 10,    // Schritt beim 1. Versuch richtig
+  zweiterVersuch: 5,    // Schritt beim 2. Versuch richtig
+  spaeter: 2,           // Schritt bei späteren Versuchen richtig
+  hilfeKosten: 3,       // Abzug pro abgerufener Hilfe (mind. 1 Punkt bleibt)
+  serienLaenge: 3,      // alle X Schritte in Folge sofort richtig ...
+  serienBonus: 5,       // ... gibt es diesen Bonus
+  aufgabeFertig: 20,    // Bonus für eine gelöste Aufgabe (nur beim ersten Mal)
+  wdhFrage: 5,          // Kurz-Check in der Wiederholung (beim 1. Versuch richtig)
+  blitzRichtig: 5,      // Punkte pro richtiger Antwort in der Blitzrunde
+  blitzDauer: 60,       // Dauer der Blitzrunde in Sekunden
+  blitzAbzeichen: 8     // so viele Richtige in einer Blitzrunde → Abzeichen
+};
+
+const LEVEL = [
+  { ab: 0,    name: "Einsteiger",            icon: "🌱" },
+  { ab: 120,  name: "Kurvenkenner",          icon: "📐" },
+  { ab: 320,  name: "Symmetrie-Spürnase",    icon: "🔍" },
+  { ab: 580,  name: "Perioden-Springer",     icon: "🔁" },
+  { ab: 900,  name: "Substitutions-Meister", icon: "🧩" },
+  { ab: 1250, name: "Trigo-Champion",        icon: "🏆" }
+];
+
+const FAELLE = {
+  extrem:      "Wert ±1 → Hoch- oder Tiefpunkt: 1 Lösung pro Periode, weitere mit ± p",
+  mittellinie: "Wert 0 → 2 Lösungen pro Periode, weitere mit ± p/2 (halbe Periode)",
+  zwei:        "Wert r zwischen −1 und 1 (nicht 0) → 2 Lösungen pro Periode: x₂ = π − x₁ (sin) bzw. x₂ = −x₁ (cos)",
+  keine:       "Wert größer als 1 oder kleiner als −1 → keine Lösung"
+};
+
+const AUFGABEN = [
+
+  /* ============ BLATT 06.1 – sin(x), cos(x), Periode p = 2π (BLAU) ============ */
+  {
+    id: "1.1", titel: "Tiefpunkte", substitution: false,
+    gleichung: "−2·cos(x) + 1 = 3", intervall: "x ∈ [−2π; 2π]",
+    loesungsmenge: "L = { −π ; π }",
+    ggb: { f: "-2*cos(x)+1", c: 3, d: 1, fenster: [-7.2, 7.2, -1.8, 4.2], intervall: ["-2pi", "2pi"], loesungen: ["-pi", "pi"] },
+    schritte: [
+      { frage: "Isoliere cos(x).",
+        antworten: ["cos(x) = −1", "cos(x) = 1", "cos(x) = −2", "cos(x) = 2"],
+        hilfen: ["Zuerst | −1:  −2·cos(x) = 2.", "Dann | : (−2). Achte auf das Vorzeichen!"],
+        erklaerung: "−2·cos(x) = 2  | : (−2)  ⇒  cos(x) = −1." },
+      { fall: "extrem",
+        hilfen: ["−1 ist der kleinste Wert, den cos(x) annehmen kann.", "Die Gerade berührt die Kurve nur in den Tiefpunkten von cos."],
+        erklaerung: "cos(x) = −1 → [[Besondere Fälle|besonderer Fall]] Tiefpunkt: 1 Lösung pro Periode." },
+      { frage: "Bestimme x₁ = cos⁻¹(−1).",
+        antworten: ["x₁ = π", "x₁ = −π/2", "x₁ = 0", "x₁ = 180"],
+        hilfen: ["Taschenrechner auf RAD: cos⁻¹(−1) ≈ 3,14.", "180 wäre das Ergebnis im Gradmaß (DEG)."],
+        erklaerung: "cos(π) = −1, also x₁ = π." },
+      { frage: "Wie findest du weitere Lösungen?",
+        antworten: ["x₁ ± 2π (eine ganze Periode springen)", "x₁ ± π (eine halbe Periode springen)", "x₂ = −x₁ als zweite Lösung pro Periode", "x₂ = π − x₁ als zweite Lösung pro Periode"],
+        hilfen: ["Hoch- und Tiefpunkte wiederholen sich im Abstand einer [[Periode]].", "Hier ist p = 2π."],
+        erklaerung: "x₂ = π + 2π = 3π,  x₃ = π − 2π = −π, …" },
+      { frage: "Gib die Lösungsmenge auf [−2π; 2π] an.",
+        antworten: ["L = {−π; π}", "L = {π}", "L = {−π; π; 3π}", "L = {−2π; −π; 0; π; 2π}"],
+        hilfen: ["Prüfe jede Lösung: Liegt sie zwischen −2π und 2π?", "3π > 2π liegt außerhalb."],
+        erklaerung: "Nur −π und π liegen im [[Intervall]]." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["xₖ = π + k·2π, k ∈ ℤ", "xₖ = π + k·π, k ∈ ℤ", "xₖ = k·2π, k ∈ ℤ", "xₖ = π/2 + k·π, k ∈ ℤ"],
+        hilfen: ["Eine Lösung pro Periode → nur eine Lösungsschar.", "x₁ + k·p mit p = 2π."],
+        erklaerung: "xₖ = π + k·2π ([[Lösungen auf ℝ]])." }
+    ]
+  },
+
+  {
+    id: "1.2", titel: "Nullstellen des Sinus", substitution: false,
+    gleichung: "3·sin(x) + 2 = 2", intervall: "x ∈ [−2π; 2π]",
+    loesungsmenge: "L = { −2π ; −π ; 0 ; π ; 2π }",
+    ggb: { f: "3*sin(x)+2", c: 2, d: null, fenster: [-7.2, 7.2, -1.8, 5.8], intervall: ["-2pi", "2pi"], loesungen: ["-2pi", "-pi", "0", "pi", "2pi"] },
+    schritte: [
+      { frage: "Isoliere sin(x).",
+        antworten: ["sin(x) = 0", "sin(x) = 4/3", "sin(x) = 2/3", "sin(x) = −2/3"],
+        hilfen: ["| −2:  3·sin(x) = 0.", "| : 3."],
+        erklaerung: "3·sin(x) = 0  ⇒  sin(x) = 0." },
+      { fall: "mittellinie",
+        hilfen: ["sin(x) = 0 – das ist einer der [[Besondere Fälle|besonderen Fälle]].", "Pro Periode hat sin(x) zwei Nullstellen."],
+        erklaerung: "sin(x) = 0 → 2 Lösungen pro Periode im Abstand einer halben Periode." },
+      { frage: "Bestimme x₁ = sin⁻¹(0).",
+        antworten: ["x₁ = 0", "x₁ = π/2", "x₁ = 1", "x₁ = −π/2"],
+        hilfen: ["sin(0) = ?", "Taschenrechner: sin⁻¹(0) = 0."],
+        erklaerung: "sin(0) = 0, also x₁ = 0." },
+      { frage: "Wie findest du weitere Lösungen?",
+        antworten: ["x₁ ± π (halbe Periode)", "x₁ ± 2π (ganze Periode) reicht", "x₂ = −x₁", "x₁ ± π/2"],
+        hilfen: ["Bei „= 0“ springst du eine halbe Periode weiter.", "p = 2π, also p/2 = π."],
+        erklaerung: "0 ± π, 0 ± 2π, … sind alle Nullstellen von sin." },
+      { frage: "Gib die Lösungsmenge auf [−2π; 2π] an.",
+        antworten: ["L = {−2π; −π; 0; π; 2π}", "L = {−π; 0; π}", "L = {0; π; 2π}", "L = {−2π; 0; 2π}"],
+        hilfen: ["Springe in π-Schritten von 0 aus nach links und rechts.", "Die Randwerte ±2π gehören zum Intervall dazu."],
+        erklaerung: "Fünf Lösungen – auch die Ränder ±2π." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["xₖ = k·π, k ∈ ℤ", "xₖ = k·2π, k ∈ ℤ", "xₖ = π/2 + k·π, k ∈ ℤ", "xₖ = k·π/2, k ∈ ℤ"],
+        hilfen: ["Die Lösungen liegen alle im Abstand π.", "x₁ = 0, Schritt π."],
+        erklaerung: "xₖ = 0 + k·π = k·π." }
+    ]
+  },
+
+  {
+    id: "1.3", titel: "Nullstellen des Cosinus", substitution: false,
+    gleichung: "4·cos(x) + 1 = 1", intervall: "x ∈ [−π; π]",
+    loesungsmenge: "L = { −π/2 ; π/2 }",
+    ggb: { f: "4*cos(x)+1", c: 1, d: null, fenster: [-4, 4, -3.8, 5.8], intervall: ["-pi", "pi"], loesungen: ["-pi/2", "pi/2"] },
+    schritte: [
+      { frage: "Isoliere cos(x).",
+        antworten: ["cos(x) = 0", "cos(x) = 1/2", "cos(x) = 1/4", "cos(x) = 1"],
+        hilfen: ["| −1.", "4·cos(x) = 0  | : 4."],
+        erklaerung: "cos(x) = 0." },
+      { fall: "mittellinie",
+        hilfen: ["„= 0“ ist ein besonderer Fall.", "Zwei Nullstellen pro Periode."],
+        erklaerung: "cos(x) = 0 → 2 Lösungen pro Periode, Abstand π." },
+      { frage: "Bestimme x₁ = cos⁻¹(0).",
+        antworten: ["x₁ = π/2", "x₁ = 0", "x₁ = π", "x₁ = 90"],
+        hilfen: ["Wo schneidet die Cosinuskurve zum ersten Mal rechts von 0 die x-Achse?", "Taschenrechner (RAD): cos⁻¹(0) ≈ 1,57 = π/2."],
+        erklaerung: "cos(π/2) = 0." },
+      { frage: "Wie findest du weitere Lösungen?",
+        antworten: ["x₁ ± π (halbe Periode)", "x₁ ± 2π (ganze Periode) reicht", "x₁ ± π/2", "x₂ = π − x₁"],
+        hilfen: ["Bei „= 0“: halbe Periode springen.", "p/2 = π."],
+        erklaerung: "π/2 − π = −π/2,  π/2 + π = 3π/2 (liegt außerhalb von [−π; π])." },
+      { frage: "Gib die Lösungsmenge auf [−π; π] an.",
+        antworten: ["L = {−π/2; π/2}", "L = {π/2}", "L = {−π/2; π/2; 3π/2}", "L = {−π; 0; π}"],
+        hilfen: ["3π/2 ≈ 4,71 > π ≈ 3,14.", "−π/2 liegt drin."],
+        erklaerung: "Zwei Lösungen im Intervall." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["xₖ = π/2 + k·π, k ∈ ℤ", "xₖ = π/2 + k·2π, k ∈ ℤ", "xₖ = k·π, k ∈ ℤ", "xₖ = π/2 + k·π/2, k ∈ ℤ"],
+        hilfen: ["Abstand der Lösungen: π.", "Start bei x₁ = π/2."],
+        erklaerung: "xₖ = π/2 + k·π." }
+    ]
+  },
+
+  {
+    id: "1.4", titel: "Sinus: x₂ = π − x₁", substitution: false,
+    gleichung: "4·sin(x) − 1 = 1", intervall: "x ∈ [−2π; 2π]",
+    loesungsmenge: "L = { −11π/6 ; −7π/6 ; π/6 ; 5π/6 }",
+    ggb: { f: "4*sin(x)-1", c: 1, d: -1, fenster: [-7.2, 7.2, -5.8, 3.8], intervall: ["-2pi", "2pi"], loesungen: ["-11pi/6", "-7pi/6", "pi/6", "5pi/6"] },
+    schritte: [
+      { frage: "Isoliere sin(x).",
+        antworten: ["sin(x) = 1/2", "sin(x) = 1/4", "sin(x) = 0", "sin(x) = −1/2"],
+        hilfen: ["| +1:  4·sin(x) = 2.", "| : 4."],
+        erklaerung: "sin(x) = 2/4 = 1/2." },
+      { fall: "zwei",
+        hilfen: ["1/2 ist weder ±1 noch 0.", "Das ist der allgemeine Fall sin(x) = r."],
+        erklaerung: "Allgemeiner Fall → 2 Lösungen pro Periode." },
+      { frage: "Bestimme x₁ = sin⁻¹(1/2).",
+        antworten: ["x₁ = π/6", "x₁ = π/3", "x₁ = 30", "x₁ = π/4"],
+        hilfen: ["Taschenrechner auf RAD: sin⁻¹(0,5) ≈ 0,52.", "0,52 ≈ π/6. (30 wäre Grad!)"],
+        erklaerung: "sin(π/6) = 1/2." },
+      { frage: "Bestimme die zweite Lösung x₂.",
+        antworten: ["x₂ = π − x₁ = 5π/6", "x₂ = −x₁ = −π/6", "x₂ = x₁ + π = 7π/6", "x₂ = 2π − x₁ = 11π/6"],
+        hilfen: ["Der Sinus hat eine Symmetrieachse bei x = π/2 ([[Zweite Lösung]]).", "x₁ ist π/6 vom Ursprung entfernt – x₂ ist π/6 von π nach links entfernt."],
+        erklaerung: "x₂ = π − π/6 = 5π/6." },
+      { frage: "Welche weiteren Lösungen liegen in [−2π; 2π]?",
+        antworten: ["x₅ = π/6 − 2π = −11π/6 und x₆ = 5π/6 − 2π = −7π/6", "x₃ = π/6 + 2π = 13π/6 und x₄ = 5π/6 + 2π = 17π/6", "keine weiteren", "−π/6 und −5π/6"],
+        hilfen: ["„Springe“ von x₁ und x₂ jeweils um 2π nach links und rechts.", "13π/6 > 2π = 12π/6 – außerhalb. Nach links bleibst du drin."],
+        erklaerung: "Nach links springen liefert −11π/6 und −7π/6." },
+      { frage: "Gib die Lösungsmenge an.",
+        antworten: ["L = {−11π/6; −7π/6; π/6; 5π/6}", "L = {π/6; 5π/6}", "L = {−5π/6; −π/6; π/6; 5π/6}", "L = {−11π/6; π/6; 5π/6; 13π/6}"],
+        hilfen: ["Sammle alle Lösungen, die im Intervall liegen.", "Zwei Perioden → vier Lösungen."],
+        erklaerung: "Vier Lösungen auf [−2π; 2π]." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ = π/6 + k·2π und x₂ₖ = 5π/6 + k·2π, k ∈ ℤ", "x₁ₖ = π/6 + k·2π und x₂ₖ = −π/6 + k·2π, k ∈ ℤ", "xₖ = π/6 + k·π, k ∈ ℤ", "xₖ = π/6 + k·2π, k ∈ ℤ"],
+        hilfen: ["Zwei Lösungsscharen – für x₁ und x₂.", "x₂ beim Sinus: π − x₁."],
+        erklaerung: "x₁ₖ = π/6 + k·2π und x₂ₖ = 5π/6 + k·2π." }
+    ]
+  },
+
+  {
+    id: "1.5", titel: "Cosinus: x₂ = −x₁", substitution: false,
+    gleichung: "2·cos(x) − 1 = 0", intervall: "x ∈ [0; 2π]",
+    loesungsmenge: "L = { π/3 ; 5π/3 }",
+    ggb: { f: "2*cos(x)-1", c: 0, d: -1, fenster: [-1.2, 7.2, -3.8, 1.8], intervall: ["0", "2pi"], loesungen: ["pi/3", "5pi/3"] },
+    schritte: [
+      { frage: "Isoliere cos(x).",
+        antworten: ["cos(x) = 1/2", "cos(x) = −1/2", "cos(x) = 2", "cos(x) = 1"],
+        hilfen: ["| +1.", "2·cos(x) = 1  | : 2."],
+        erklaerung: "cos(x) = 1/2." },
+      { fall: "zwei",
+        hilfen: ["1/2 ist weder ±1 noch 0.", "Allgemeiner Fall cos(x) = r."],
+        erklaerung: "2 Lösungen pro Periode." },
+      { frage: "Bestimme x₁ = cos⁻¹(1/2).",
+        antworten: ["x₁ = π/3", "x₁ = π/6", "x₁ = 60", "x₁ = 2π/3"],
+        hilfen: ["Taschenrechner (RAD): cos⁻¹(0,5) ≈ 1,05.", "1,05 ≈ π/3."],
+        erklaerung: "cos(π/3) = 1/2." },
+      { frage: "Bestimme die zweite Lösung x₂.",
+        antworten: ["x₂ = −x₁ = −π/3", "x₂ = π − x₁ = 2π/3", "x₂ = x₁ + π = 4π/3", "x₂ = x₁/2 = π/6"],
+        hilfen: ["cos(x) ist achsensymmetrisch zur y-Achse.", "Darum ist −x₁ eine weitere Lösung."],
+        erklaerung: "x₂ = −π/3. Liegt nicht im Intervall – du brauchst es aber zum Weiterspringen!" },
+      { frage: "Welche weitere Lösung liegt in [0; 2π]?",
+        antworten: ["x₄ = −π/3 + 2π = 5π/3", "x₃ = π/3 + 2π = 7π/3", "x = −π/3 + π = 2π/3", "keine weitere"],
+        hilfen: ["Springe von x₂ = −π/3 um eine Periode nach rechts.", "−π/3 + 6π/3 = 5π/3."],
+        erklaerung: "x₄ = 5π/3 liegt im Intervall." },
+      { frage: "Gib die Lösungsmenge an.",
+        antworten: ["L = {π/3; 5π/3}", "L = {−π/3; π/3}", "L = {π/3; 2π/3}", "L = {π/3}"],
+        hilfen: ["Nur Werte zwischen 0 und 2π.", "−π/3 fällt raus, 5π/3 kommt rein."],
+        erklaerung: "L = {π/3; 5π/3}." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ = π/3 + k·2π und x₂ₖ = −π/3 + k·2π, k ∈ ℤ", "x₁ₖ = π/3 + k·2π und x₂ₖ = 2π/3 + k·2π, k ∈ ℤ", "xₖ = π/3 + k·π, k ∈ ℤ", "xₖ = π/3 + k·2π, k ∈ ℤ"],
+        hilfen: ["Beim Cosinus: x₂ = −x₁.", "Beide Scharen mit + k·2π."],
+        erklaerung: "x₁ₖ = π/3 + k·2π und x₂ₖ = −π/3 + k·2π." }
+    ]
+  },
+
+  {
+    id: "1.6", titel: "Taschenrechner: Sinus", substitution: false,
+    gleichung: "3·sin(x) − 1 = 0", intervall: "x ∈ [−1; 6,5]",
+    einleitung: "Kein „schöner“ Wert – nimm den Taschenrechner (RAD) und runde auf zwei Nachkommastellen.",
+    loesungsmenge: "L = { 0,34 ; 2,80 }",
+    ggb: { f: "3*sin(x)-1", c: 0, d: -1, fenster: [-1.8, 7.2, -4.6, 2.6], intervall: ["-1", "6.5"], loesungen: ["asin(1/3)", "pi-asin(1/3)"] },
+    schritte: [
+      { frage: "Isoliere sin(x).",
+        antworten: ["sin(x) = 1/3", "sin(x) = 3", "sin(x) = −1/3", "sin(x) = 1"],
+        hilfen: ["| +1.", "3·sin(x) = 1  | : 3."],
+        erklaerung: "sin(x) = 1/3." },
+      { fall: "zwei",
+        hilfen: ["1/3 ≈ 0,33 liegt zwischen −1 und 1.", "Kein besonderer Fall."],
+        erklaerung: "2 Lösungen pro Periode." },
+      { frage: "Bestimme x₁ = sin⁻¹(1/3).",
+        antworten: ["x₁ ≈ 0,34", "x₁ ≈ 19,47", "x₁ ≈ 1,23", "x₁ ≈ 0,33"],
+        hilfen: ["Taschenrechner auf RAD!", "19,47 kommt im Gradmaß heraus, 1,23 ist cos⁻¹(1/3)."],
+        erklaerung: "sin⁻¹(1/3) ≈ 0,34." },
+      { frage: "Bestimme die zweite Lösung x₂.",
+        antworten: ["x₂ = π − x₁ ≈ 2,80", "x₂ = −x₁ ≈ −0,34", "x₂ = π + x₁ ≈ 3,48", "x₂ = 2π − x₁ ≈ 5,94"],
+        hilfen: ["Regel für den Sinus.", "π − 0,34 ≈ 2,80."],
+        erklaerung: "x₂ ≈ 3,14 − 0,34 ≈ 2,80." },
+      { frage: "x₁ ± 2π und x₂ ± 2π ergeben ≈ 6,62; −5,94; 9,08; −3,48. Welche liegen in [−1; 6,5]?",
+        antworten: ["keine davon", "nur 6,62", "nur −3,48", "6,62 und −3,48"],
+        hilfen: ["Vergleiche jeden Wert mit den Grenzen −1 und 6,5.", "6,62 > 6,5 – knapp daneben!"],
+        erklaerung: "Alle vier liegen außerhalb – genau hinschauen bei 6,62!" },
+      { frage: "Gib die Lösungsmenge an.",
+        antworten: ["L = {0,34; 2,80}", "L = {0,34; 2,80; 6,62}", "L = {−3,48; 0,34; 2,80}", "L = {0,34}"],
+        hilfen: ["Nur x₁ und x₂ bleiben übrig.", "Das Intervall ist etwas kürzer als 2π + 1."],
+        erklaerung: "L = {0,34; 2,80}." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ ≈ 0,34 + k·2π und x₂ₖ ≈ 2,80 + k·2π, k ∈ ℤ", "x₁ₖ ≈ 0,34 + k·2π und x₂ₖ ≈ −0,34 + k·2π, k ∈ ℤ", "xₖ ≈ 0,34 + k·π, k ∈ ℤ", "xₖ ≈ 0,34 + k·2π, k ∈ ℤ"],
+        hilfen: ["Zwei Scharen.", "Sinus: x₂ = π − x₁."],
+        erklaerung: "x₁ₖ ≈ 0,34 + k·2π und x₂ₖ ≈ 2,80 + k·2π." }
+    ]
+  },
+
+  {
+    id: "1.7", titel: "Cosinus auf beiden Seiten", substitution: false,
+    gleichung: "5·cos(x) = 2·cos(x) + 1,8", intervall: "x ∈ [−2π; 2π]",
+    einleitung: "Wie im Beispiel auf dem Blatt: cos(x) kommt auf beiden Seiten vor. Taschenrechner erlaubt, auf zwei Nachkommastellen runden.",
+    loesungsmenge: "L = { −5,36 ; −0,93 ; 0,93 ; 5,36 }",
+    ggb: { f: "5*cos(x)", g: "2*cos(x)+1.8", d: null, fenster: [-7.2, 7.2, -5.8, 5.8], intervall: ["-2pi", "2pi"], loesungen: ["-2pi+acos(0.6)", "-acos(0.6)", "acos(0.6)", "2pi-acos(0.6)"] },
+    schritte: [
+      { frage: "Isoliere cos(x).",
+        antworten: ["cos(x) = 0,6", "cos(x) = 1,8", "cos(x) = 0,36", "cos(x) = 0,26"],
+        hilfen: ["Bringe alles mit cos(x) auf eine Seite: | −2·cos(x).", "3·cos(x) = 1,8  | : 3."],
+        erklaerung: "3·cos(x) = 1,8  ⇒  cos(x) = 0,6." },
+      { fall: "zwei",
+        hilfen: ["0,6 liegt zwischen −1 und 1.", "Kein besonderer Fall."],
+        erklaerung: "2 Lösungen pro Periode." },
+      { frage: "Bestimme x₁ = cos⁻¹(0,6).",
+        antworten: ["x₁ ≈ 0,93", "x₁ ≈ 53,13", "x₁ ≈ 0,64", "x₁ ≈ 0,60"],
+        hilfen: ["RAD!", "0,64 wäre sin⁻¹(0,6)."],
+        erklaerung: "cos⁻¹(0,6) ≈ 0,93." },
+      { frage: "Bestimme die zweite Lösung x₂.",
+        antworten: ["x₂ = −x₁ ≈ −0,93", "x₂ = π − x₁ ≈ 2,21", "x₂ = π + x₁ ≈ 4,07", "x₂ = 1 − x₁ ≈ 0,07"],
+        hilfen: ["Cosinus → y-Achsensymmetrie.", "x₂ = −x₁."],
+        erklaerung: "x₂ ≈ −0,93." },
+      { frage: "Welche weiteren Lösungen liegen in [−2π; 2π]? (2π ≈ 6,28)",
+        antworten: ["x₄ = −0,93 + 2π ≈ 5,36 und x₅ = 0,93 − 2π ≈ −5,36", "x₃ = 0,93 + 2π ≈ 7,21 und x₆ = −0,93 − 2π ≈ −7,21", "keine weiteren", "≈ 2,21 und ≈ 4,07"],
+        hilfen: ["Springe von beiden Lösungen um 2π nach links und rechts.", "7,21 > 6,28 – außerhalb."],
+        erklaerung: "5,36 und −5,36 liegen drin, ±7,21 nicht." },
+      { frage: "Gib die Lösungsmenge an.",
+        antworten: ["L = {−5,36; −0,93; 0,93; 5,36}", "L = {−0,93; 0,93}", "L = {−7,21; −5,36; 5,36; 7,21}", "L = {0,93; 5,36}"],
+        hilfen: ["Zwei Perioden → vier Lösungen.", "Sortiere von klein nach groß."],
+        erklaerung: "Vier Lösungen." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ ≈ 0,93 + k·2π und x₂ₖ ≈ −0,93 + k·2π, k ∈ ℤ", "x₁ₖ ≈ 0,93 + k·2π und x₂ₖ ≈ 2,21 + k·2π, k ∈ ℤ", "xₖ ≈ 0,93 + k·π, k ∈ ℤ", "xₖ ≈ 0,93 + k·2π, k ∈ ℤ"],
+        hilfen: ["Cosinus: x₂ = −x₁.", "Periode 2π."],
+        erklaerung: "x₁ₖ ≈ 0,93 + k·2π und x₂ₖ ≈ −0,93 + k·2π." }
+    ]
+  },
+
+  {
+    id: "1.8", titel: "Schnittpunkte mit den Achsen", substitution: false,
+    gleichung: "f(x) = 1,5·cos(x) + 2", intervall: "x ∈ ℝ",
+    einleitung: "Bestimme die Schnittpunkte des Schaubilds von f mit den Koordinatenachsen.",
+    loesungsmenge: "keine Schnittpunkte mit der x-Achse;  S_y(0 | 3,5)",
+    ggb: { f: "1.5*cos(x)+2", c: 0, d: 2, fenster: [-7.2, 7.2, -1.2, 4.2], intervall: null, loesungen: ["0"] },
+    schritte: [
+      { frage: "Welche Gleichung liefert die Schnittpunkte mit der x-Achse?",
+        antworten: ["1,5·cos(x) + 2 = 0", "1,5·cos(0) + 2 = y", "cos(x) = 0", "1,5·cos(x) = 2"],
+        hilfen: ["Auf der x-Achse ist y = 0.", "Setze f(x) = 0."],
+        erklaerung: "f(x) = 0  ⇔  1,5·cos(x) + 2 = 0." },
+      { frage: "Isoliere cos(x).",
+        antworten: ["cos(x) = −4/3", "cos(x) = 4/3", "cos(x) = −3/4", "cos(x) = −1/2"],
+        hilfen: ["| −2:  1,5·cos(x) = −2.", "| : 1,5  →  −2 : 1,5 = −4/3."],
+        erklaerung: "cos(x) = −4/3 ≈ −1,33." },
+      { fall: "keine",
+        hilfen: ["Welche Werte kann cos(x) überhaupt annehmen?", "−1,33 < −1."],
+        erklaerung: "cos⁻¹(−4/3) gibt im Taschenrechner einen Fehler. Der Tiefpunkt von f liegt bei y = 0,5 > 0." },
+      { frage: "Wo schneidet das Schaubild die y-Achse?",
+        antworten: ["S_y(0 | 3,5)", "S_y(0 | 2)", "S_y(0 | 1,5)", "S_y(0 | 0,5)"],
+        hilfen: ["Berechne f(0).", "cos(0) = 1, also f(0) = 1,5 + 2."],
+        erklaerung: "f(0) = 1,5·1 + 2 = 3,5." }
+    ]
+  },
+
+  /* ======= BLATT 06.2 – sin(bx), cos(bx), beliebige Periode p (GRÜN) ======= */
+  {
+    id: "2.1", titel: "Erst mal mit b = 2", substitution: true,
+    gleichung: "4·cos(2x) − 1 = 1", intervall: "x ∈ [−5; 5]",
+    loesungsmenge: "L = { −7π/6 ; −5π/6 ; −π/6 ; π/6 ; 5π/6 ; 7π/6 } ≈ { −3,67 ; −2,62 ; −0,52 ; 0,52 ; 2,62 ; 3,67 }",
+    ggb: { f: "4*cos(2x)-1", c: 1, d: -1, fenster: [-5.6, 5.6, -5.8, 3.8], intervall: ["-5", "5"], loesungen: ["-7pi/6", "-5pi/6", "-pi/6", "pi/6", "5pi/6", "7pi/6"] },
+    schritte: [
+      { frage: "Isoliere cos(2x).",
+        antworten: ["cos(2x) = 1/2", "cos(2x) = 1/4", "cos(x) = 1/4", "cos(2x) = 0"],
+        hilfen: ["| +1:  4·cos(2x) = 2.", "| : 4."],
+        erklaerung: "cos(2x) = 1/2." },
+      { frage: "Welche [[Substitution]] machst du?",
+        antworten: ["2x = z", "cos = z", "x = 2z", "4·cos(2x) = z"],
+        hilfen: ["Substituiere das Argument – das, was in der Klammer steht.", "In der Klammer steht 2x."],
+        erklaerung: "2x = z  ⇒  cos(z) = 1/2." },
+      { fall: "zwei",
+        hilfen: ["Schau auf cos(z) = 1/2.", "1/2 ist weder ±1 noch 0."],
+        erklaerung: "Allgemeiner Fall → z₁ und z₂." },
+      { frage: "Bestimme z₁ und z₂ (Regeln von Blatt 06.1).",
+        antworten: ["z₁ = π/3, z₂ = −z₁ = −π/3", "z₁ = π/3, z₂ = π − z₁ = 2π/3", "z₁ = π/6, z₂ = −π/6", "z₁ = π/3, z₂ = π/3 + 2π"],
+        hilfen: ["z₁ = cos⁻¹(1/2).", "Cosinus: z₂ = −z₁."],
+        erklaerung: "z₁ = π/3, z₂ = −π/3." },
+      { frage: "[[Substitution|Re-Substitution]]: Bestimme x₁ und x₂.",
+        antworten: ["x₁ = π/6 ≈ 0,52 und x₂ = −π/6 ≈ −0,52", "x₁ = 2π/3 und x₂ = −2π/3", "x₁ = π/3 und x₂ = −π/3", "x₁ = π/6 und x₂ = 5π/6"],
+        hilfen: ["Setze ein: 2x = π/3.", "| : 2  ⇒  x = π/6."],
+        erklaerung: "2x = π/3 ⇒ x₁ = π/6;  2x = −π/3 ⇒ x₂ = −π/6." },
+      { frage: "Bestimme die [[Periode]] p.",
+        antworten: ["p = 2π/2 = π", "p = 2π", "p = 4π", "p = π/2"],
+        hilfen: ["p = 2π/b.", "b = 2."],
+        erklaerung: "p = π ≈ 3,14." },
+      { frage: "Gib alle Lösungen auf [−5; 5] an.",
+        antworten: ["L ≈ {−3,67; −2,62; −0,52; 0,52; 2,62; 3,67}", "L ≈ {−0,52; 0,52}", "L ≈ {−0,52; 0,52; 5,76; 6,81}", "L ≈ {−2,62; −0,52; 0,52; 2,62}"],
+        hilfen: ["Springe von x₁ und x₂ jeweils um p = π ≈ 3,14 nach links und rechts – nicht um 2π!", "0,52 + 3,14 ≈ 3,67;  −0,52 + 3,14 ≈ 2,62;  ± 2π liegt schon außerhalb von [−5; 5]."],
+        erklaerung: "Exakt: ±π/6, ±5π/6, ±7π/6." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ = π/6 + k·π und x₂ₖ = −π/6 + k·π, k ∈ ℤ", "x₁ₖ = π/6 + k·2π und x₂ₖ = −π/6 + k·2π, k ∈ ℤ", "x₁ₖ = π/3 + k·π und x₂ₖ = −π/3 + k·π, k ∈ ℤ", "xₖ = π/6 + k·π, k ∈ ℤ"],
+        hilfen: ["xₖ = x₁ + k·p mit p = π.", "Zwei Scharen."],
+        erklaerung: "x₁ₖ = π/6 + k·π und x₂ₖ = −π/6 + k·π." }
+    ]
+  },
+
+  {
+    id: "2.2", titel: "π in der Klammer", substitution: true,
+    gleichung: "4·sin(π/2·x) + 1 = 3", intervall: "x ∈ [−4; 6]",
+    loesungsmenge: "L = { −11/3 ; −7/3 ; 1/3 ; 5/3 ; 13/3 ; 17/3 }",
+    ggb: { f: "4*sin(pi/2*x)+1", c: 3, d: 1, fenster: [-4.6, 6.6, -3.8, 5.8], intervall: ["-4", "6"], loesungen: ["-11/3", "-7/3", "1/3", "5/3", "13/3", "17/3"] },
+    schritte: [
+      { frage: "Isoliere sin(π/2·x).",
+        antworten: ["sin(π/2·x) = 1/2", "sin(x) = 1/2", "sin(π/2·x) = 1", "sin(π/2·x) = 2"],
+        hilfen: ["| −1:  4·sin(π/2·x) = 2.", "| : 4."],
+        erklaerung: "sin(π/2·x) = 1/2." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["π/2·x = z", "π/2 = z", "x = z", "sin = z"],
+        hilfen: ["Das Argument ist alles in der Klammer.", "π/2·x = z."],
+        erklaerung: "π/2·x = z  ⇒  sin(z) = 1/2." },
+      { fall: "zwei",
+        hilfen: ["sin(z) = 1/2.", "Weder ±1 noch 0."],
+        erklaerung: "Allgemeiner Fall." },
+      { frage: "Bestimme z₁ und z₂.",
+        antworten: ["z₁ = π/6, z₂ = π − z₁ = 5π/6", "z₁ = π/6, z₂ = −π/6", "z₁ = π/3, z₂ = 2π/3", "z₁ = 1/3, z₂ = 5/3"],
+        hilfen: ["sin⁻¹(1/2) = π/6.", "Sinus: z₂ = π − z₁."],
+        erklaerung: "z₁ = π/6, z₂ = 5π/6." },
+      { frage: "Re-Substitution: Bestimme x₁ und x₂.",
+        antworten: ["x₁ = 1/3 und x₂ = 5/3", "x₁ = π²/12 und x₂ = 5π²/12", "x₁ = π/3 und x₂ = 5π/3", "x₁ = 1/12 und x₂ = 5/12"],
+        hilfen: ["π/2·x = π/6  | : π/2", "Durch π/2 teilen heißt mit 2/π multiplizieren: π/6 · 2/π = 2/6 = 1/3."],
+        erklaerung: "x₁ = 1/3, x₂ = 5π/6 · 2/π = 5/3." },
+      { frage: "Bestimme die Periode p.",
+        antworten: ["p = 2π : π/2 = 4", "p = 2π", "p = π", "p = 4π"],
+        hilfen: ["p = 2π/b mit b = π/2.", "2π · 2/π = 4."],
+        erklaerung: "p = 4." },
+      { frage: "Gib alle Lösungen auf [−4; 6] an.",
+        antworten: ["L = {−11/3; −7/3; 1/3; 5/3; 13/3; 17/3}", "L = {1/3; 5/3}", "L = {1/3; 5/3; 13/3; 17/3}", "L = {−7/3; 1/3; 5/3; 13/3}"],
+        hilfen: ["Springe in Schritten von p = 4.", "1/3 − 4 = −11/3 ≈ −3,67 (drin);  5/3 + 4 = 17/3 ≈ 5,67 (drin);  ± 8 ist zu weit."],
+        erklaerung: "Sechs Lösungen." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ = 1/3 + k·4 und x₂ₖ = 5/3 + k·4, k ∈ ℤ", "x₁ₖ = 1/3 + k·2π und x₂ₖ = 5/3 + k·2π, k ∈ ℤ", "xₖ = 1/3 + k·4, k ∈ ℤ", "x₁ₖ = π/6 + k·2π und x₂ₖ = 5π/6 + k·2π, k ∈ ℤ"],
+        hilfen: ["Periode p = 4, nicht 2π!", "Zwei Scharen."],
+        erklaerung: "x₁ₖ = 1/3 + 4k und x₂ₖ = 5/3 + 4k." }
+    ]
+  },
+
+  {
+    id: "2.3", titel: "Nur Hochpunkte", substitution: true,
+    gleichung: "3·sin(π/2·x) − 1 = 2", intervall: "x ∈ [−10; 10]",
+    loesungsmenge: "L = { −7 ; −3 ; 1 ; 5 ; 9 }",
+    ggb: { f: "3*sin(pi/2*x)-1", c: 2, d: -1, fenster: [-10.8, 10.8, -4.8, 3.8], intervall: ["-10", "10"], loesungen: ["-7", "-3", "1", "5", "9"] },
+    schritte: [
+      { frage: "Isoliere sin(π/2·x).",
+        antworten: ["sin(π/2·x) = 1", "sin(π/2·x) = 1/3", "sin(π/2·x) = 3", "sin(x) = 1"],
+        hilfen: ["| +1:  3·sin(π/2·x) = 3.", "| : 3."],
+        erklaerung: "sin(π/2·x) = 1." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["π/2·x = z", "sin(x) = z", "x = π/2", "3·sin = z"],
+        hilfen: ["Argument ersetzen.", "π/2·x = z."],
+        erklaerung: "sin(z) = 1." },
+      { fall: "extrem",
+        hilfen: ["1 ist der größte Wert des Sinus.", "Hochpunkt."],
+        erklaerung: "Hochpunkt → nur 1 Lösung pro Periode." },
+      { frage: "Bestimme z₁ (und ggf. z₂).",
+        antworten: ["z₁ = π/2 – nur eine Lösung pro Periode", "z₁ = π/2, z₂ = −π/2", "z₁ = π/2, z₂ = π/2 + π", "z₁ = 1"],
+        hilfen: ["sin⁻¹(1) = π/2.", "Bei Hoch-/Tiefpunkten fallen z₁ und z₂ zusammen (π − π/2 = π/2)."],
+        erklaerung: "z₁ = π/2." },
+      { frage: "Re-Substitution: Bestimme x₁.",
+        antworten: ["x₁ = 1", "x₁ = π/4", "x₁ = π²/4", "x₁ = 1/2"],
+        hilfen: ["π/2·x = π/2.", "| : π/2."],
+        erklaerung: "x₁ = 1." },
+      { frage: "Bestimme die Periode p.",
+        antworten: ["p = 4", "p = 2π", "p = π", "p = 2"],
+        hilfen: ["p = 2π/b mit b = π/2.", "2π · 2/π = 4."],
+        erklaerung: "p = 4." },
+      { frage: "Gib alle Lösungen auf [−10; 10] an.",
+        antworten: ["L = {−7; −3; 1; 5; 9}", "L = {−7; −5; −3; −1; 1; 3; 5; 7; 9}", "L = {1; 5; 9}", "L = {−9; −5; −1; 3; 7}"],
+        hilfen: ["Bei Hochpunkten springst du um eine GANZE Periode.", "1 ± 4, 1 ± 8: 13 und −11 liegen außerhalb."],
+        erklaerung: "Fünf Hochpunkte im Intervall." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["xₖ = 1 + k·4, k ∈ ℤ", "xₖ = 1 + k·2, k ∈ ℤ", "xₖ = π/2 + k·2π, k ∈ ℤ", "xₖ = 1 + k·2π, k ∈ ℤ"],
+        hilfen: ["Eine Schar.", "p = 4."],
+        erklaerung: "xₖ = 1 + 4k." }
+    ]
+  },
+
+  {
+    id: "2.4", titel: "Halbe Periode", substitution: true,
+    gleichung: "3·cos(2x) + 2 = 2", intervall: "x ∈ [−3; 3]",
+    loesungsmenge: "L = { −3π/4 ; −π/4 ; π/4 ; 3π/4 }",
+    ggb: { f: "3*cos(2x)+2", c: 2, d: null, fenster: [-3.6, 3.6, -1.8, 5.8], intervall: ["-3", "3"], loesungen: ["-3pi/4", "-pi/4", "pi/4", "3pi/4"] },
+    schritte: [
+      { frage: "Isoliere cos(2x).",
+        antworten: ["cos(2x) = 0", "cos(2x) = 4/3", "cos(2x) = 2/3", "cos(x) = 0"],
+        hilfen: ["| −2.", "3·cos(2x) = 0  | : 3."],
+        erklaerung: "cos(2x) = 0." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["2x = z", "x = 2z", "cos(2x) = z", "3x = z"],
+        hilfen: ["Argument = Klammerinhalt.", "2x = z."],
+        erklaerung: "cos(z) = 0." },
+      { fall: "mittellinie",
+        hilfen: ["cos(z) = 0.", "Besonderer Fall „= 0“."],
+        erklaerung: "2 Lösungen pro Periode, weitere mit ± p/2." },
+      { frage: "Bestimme z₁ und z₂.",
+        antworten: ["z₁ = π/2, z₂ = −z₁ = −π/2", "z₁ = 0, z₂ = π", "z₁ = π/2 – nur eine Lösung", "z₁ = π/4, z₂ = −π/4"],
+        hilfen: ["cos⁻¹(0) = π/2.", "Cosinus: z₂ = −z₁."],
+        erklaerung: "z₁ = π/2, z₂ = −π/2." },
+      { frage: "Re-Substitution: Bestimme x₁ und x₂.",
+        antworten: ["x₁ = π/4 und x₂ = −π/4", "x₁ = π und x₂ = −π", "x₁ = π/2 und x₂ = −π/2", "x₁ = π/8 und x₂ = −π/8"],
+        hilfen: ["2x = π/2  | : 2.", "x = π/4."],
+        erklaerung: "x₁ = π/4, x₂ = −π/4." },
+      { frage: "Bestimme die Periode p und die halbe Periode.",
+        antworten: ["p = π, halbe Periode π/2", "p = 2π, halbe Periode π", "p = π/2, halbe Periode π/4", "p = 4π, halbe Periode 2π"],
+        hilfen: ["p = 2π/b, b = 2.", "Bei „= 0“ springst du um p/2."],
+        erklaerung: "p = π, p/2 = π/2 ≈ 1,57." },
+      { frage: "Gib alle Lösungen auf [−3; 3] an.",
+        antworten: ["L = {−3π/4; −π/4; π/4; 3π/4}", "L = {−π/4; π/4}", "L = {−π/4; π/4; 3π/4; 5π/4}", "L = {−3π/4; π/4}"],
+        hilfen: ["Springe von π/4 in Schritten von π/2.", "3π/4 ≈ 2,36 liegt drin, 5π/4 ≈ 3,93 nicht."],
+        erklaerung: "Vier Lösungen." },
+      { frage: "Gib alle Lösungen auf ℝ an (möglichst kurz).",
+        antworten: ["xₖ = π/4 + k·π/2, k ∈ ℤ", "xₖ = π/4 + k·π, k ∈ ℤ", "xₖ = π/4 + k·2π, k ∈ ℤ", "xₖ = π/2 + k·π, k ∈ ℤ"],
+        hilfen: ["Alle Lösungen haben den Abstand p/2.", "π/4, 3π/4, 5π/4, … Schritt π/2."],
+        erklaerung: "xₖ = π/4 + k·π/2 (oder zwei Scharen mit + k·π)." }
+    ]
+  },
+
+  {
+    id: "2.5", titel: "x₂ nicht vergessen!", substitution: true,
+    gleichung: "5·cos(π/4·x) = 2", intervall: "x ∈ [0; 10]",
+    einleitung: "Taschenrechner erlaubt, auf zwei Nachkommastellen runden.",
+    loesungsmenge: "L ≈ { 1,48 ; 6,52 ; 9,48 }",
+    ggb: { f: "5*cos(pi/4*x)", c: 2, d: null, fenster: [-1, 11, -5.8, 5.8], intervall: ["0", "10"], loesungen: ["4/pi*acos(0.4)", "8-4/pi*acos(0.4)", "8+4/pi*acos(0.4)"] },
+    schritte: [
+      { frage: "Isoliere cos(π/4·x).",
+        antworten: ["cos(π/4·x) = 0,4", "cos(π/4·x) = 2,5", "cos(x) = 0,4", "cos(π/4·x) = 3"],
+        hilfen: ["| : 5.", "2 : 5 = 0,4."],
+        erklaerung: "cos(π/4·x) = 0,4." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["π/4·x = z", "π/4 = z", "cos = z", "4x = z"],
+        hilfen: ["Argument ersetzen.", "π/4·x = z."],
+        erklaerung: "cos(z) = 0,4." },
+      { fall: "zwei",
+        hilfen: ["0,4 liegt zwischen −1 und 1.", "Nicht 0, nicht ±1."],
+        erklaerung: "Allgemeiner Fall." },
+      { frage: "Bestimme z₁ und z₂.",
+        antworten: ["z₁ ≈ 1,16, z₂ = −z₁ ≈ −1,16", "z₁ ≈ 1,16, z₂ = π − z₁ ≈ 1,98", "z₁ ≈ 66,42, z₂ ≈ −66,42", "z₁ ≈ 0,41, z₂ ≈ −0,41"],
+        hilfen: ["cos⁻¹(0,4) im RAD-Modus.", "Cosinus: z₂ = −z₁."],
+        erklaerung: "z₁ ≈ 1,16, z₂ ≈ −1,16." },
+      { frage: "Re-Substitution: Bestimme x₁ und x₂.",
+        antworten: ["x₁ ≈ 1,48 und x₂ ≈ −1,48", "x₁ ≈ 0,91 und x₂ ≈ −0,91", "x₁ ≈ 1,16 und x₂ ≈ −1,16", "x₁ ≈ 4,64 und x₂ ≈ −4,64"],
+        hilfen: ["π/4·x = 1,16  | : π/4", "1,16 · 4/π ≈ 1,48."],
+        erklaerung: "x₁ ≈ 1,48, x₂ ≈ −1,48." },
+      { frage: "Bestimme die Periode p.",
+        antworten: ["p = 2π : π/4 = 8", "p = 2π", "p = π/2", "p = 4"],
+        hilfen: ["p = 2π/b, b = π/4.", "2π · 4/π = 8."],
+        erklaerung: "p = 8." },
+      { frage: "Gib alle Lösungen auf [0; 10] an.",
+        antworten: ["L ≈ {1,48; 6,52; 9,48}", "L ≈ {1,48}", "L ≈ {1,48; 9,48}", "L ≈ {1,48; 7,76}"],
+        hilfen: ["x₂ ≈ −1,48 liegt außerhalb – aber springe trotzdem von dort aus weiter!", "−1,48 + 8 ≈ 6,52;  1,48 + 8 ≈ 9,48."],
+        erklaerung: "Wie auf dem Blatt: x₂ liegt außerhalb, wird aber zum Finden weiterer Lösungen gebraucht." },
+      { frage: "Gib alle Lösungen auf ℝ an.",
+        antworten: ["x₁ₖ ≈ 1,48 + k·8 und x₂ₖ ≈ −1,48 + k·8, k ∈ ℤ", "x₁ₖ ≈ 1,48 + k·2π und x₂ₖ ≈ −1,48 + k·2π, k ∈ ℤ", "xₖ ≈ 1,48 + k·8, k ∈ ℤ", "x₁ₖ ≈ 1,16 + k·8 und x₂ₖ ≈ −1,16 + k·8, k ∈ ℤ"],
+        hilfen: ["p = 8.", "Zwei Scharen."],
+        erklaerung: "x₁ₖ ≈ 1,48 + 8k und x₂ₖ ≈ −1,48 + 8k." }
+    ]
+  },
+
+  {
+    id: "2.6", titel: "Zu hoch gegriffen", substitution: true,
+    gleichung: "2·cos(3x) + 1 = 4", intervall: "x ∈ [−10; 10]",
+    loesungsmenge: "L = { } – keine Lösung",
+    ggb: { f: "2*cos(3x)+1", c: 4, d: 1, fenster: [-3.6, 3.6, -1.8, 4.8], intervall: null, loesungen: [] },
+    schritte: [
+      { frage: "Isoliere cos(3x).",
+        antworten: ["cos(3x) = 3/2", "cos(3x) = 5/2", "cos(x) = 3/2", "cos(3x) = 1/2"],
+        hilfen: ["| −1.", "2·cos(3x) = 3  | : 2."],
+        erklaerung: "cos(3x) = 1,5." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["3x = z", "x = 3z", "cos(3x) = z", "2x = z"],
+        hilfen: ["Klammerinhalt.", "3x = z."],
+        erklaerung: "cos(z) = 1,5." },
+      { fall: "keine",
+        hilfen: ["Kann cos(z) den Wert 1,5 annehmen?", "Werte von cos: zwischen −1 und 1."],
+        erklaerung: "Keine Lösung. Grafisch: Der Hochpunkt von f liegt bei y = 3 < 4." }
+    ]
+  },
+
+  {
+    id: "2.7", titel: "Ebbe und Flut", substitution: true,
+    gleichung: "2·sin(π/6·t) + 5 = 6", intervall: "t ∈ [0; 24]",
+    einleitung: "Der Wasserstand in einem Hafen: h(t) = 2·sin(π/6·t) + 5 (t in Stunden nach Mitternacht, h in m). Wann beträgt der Wasserstand genau 6 m?",
+    loesungsmenge: "L = { 1 ; 5 ; 13 ; 17 }",
+    antwortsatz: "Um 1 Uhr, 5 Uhr, 13 Uhr und 17 Uhr beträgt der Wasserstand genau 6 m.",
+    ggb: { f: "2*sin(pi/6*x)+5", c: 6, d: 5, fenster: [-1, 25, -0.8, 8.2], intervall: ["0", "24"], loesungen: ["1", "5", "13", "17"] },
+    schritte: [
+      { frage: "Isoliere sin(π/6·t).",
+        antworten: ["sin(π/6·t) = 1/2", "sin(π/6·t) = 11/2", "sin(π/6·t) = 3", "sin(t) = 1/2"],
+        hilfen: ["| −5.", "2·sin(π/6·t) = 1  | : 2."],
+        erklaerung: "sin(π/6·t) = 1/2." },
+      { frage: "Welche Substitution machst du?",
+        antworten: ["π/6·t = z", "6t = z", "sin(t) = z", "π·t = z"],
+        hilfen: ["Klammerinhalt.", "π/6·t = z."],
+        erklaerung: "sin(z) = 1/2." },
+      { fall: "zwei",
+        hilfen: ["1/2 ist weder ±1 noch 0.", "y = 6 liegt zwischen Mittellinie (5) und Hochpunkt (7)."],
+        erklaerung: "Allgemeiner Fall." },
+      { frage: "Bestimme z₁ und z₂.",
+        antworten: ["z₁ = π/6, z₂ = π − z₁ = 5π/6", "z₁ = π/6, z₂ = −π/6", "z₁ = π/3, z₂ = 2π/3", "z₁ = 1, z₂ = 5"],
+        hilfen: ["sin⁻¹(1/2) = π/6.", "Sinus: z₂ = π − z₁."],
+        erklaerung: "z₁ = π/6, z₂ = 5π/6." },
+      { frage: "Re-Substitution: Bestimme t₁ und t₂.",
+        antworten: ["t₁ = 1 und t₂ = 5", "t₁ = π²/36 und t₂ = 5π²/36", "t₁ = π/6 und t₂ = 5π/6", "t₁ = 6 und t₂ = 30"],
+        hilfen: ["π/6·t = π/6  | : π/6.", "π/6·t = 5π/6  ⇒  t = 5."],
+        erklaerung: "t₁ = 1, t₂ = 5." },
+      { frage: "Bestimme die Periode p.",
+        antworten: ["p = 2π : π/6 = 12 (Stunden)", "p = 2π", "p = 6", "p = 24"],
+        hilfen: ["p = 2π/b mit b = π/6.", "2π · 6/π = 12."],
+        erklaerung: "p = 12 h – zweimal Flut am Tag." },
+      { frage: "Gib alle Lösungen auf [0; 24] an.",
+        antworten: ["L = {1; 5; 13; 17}", "L = {1; 5}", "L = {1; 5; 7; 11}", "L = {1; 13}"],
+        hilfen: ["Springe um p = 12.", "1 + 12 = 13, 5 + 12 = 17; + 24 ist zu viel."],
+        erklaerung: "Vier Zeitpunkte." }
+    ]
+  }
+];
+
+/* ----------------------------------------------------------------------
+   WIEDERHOLUNG (eigener Tab) – aus den Blättern übernommen.
+   blatt: "06.1" (blau) oder "06.2" (grün)
+   rechnung: Zeilen [Gleichung, Umformung, Erklärung] – werden schrittweise aufgedeckt
+   skizze:   optional, kleine Kurve (trig, b, v = Wert der Geraden, xmin, xmax, marken)
+   fragen:   Kurz-Check (richtige Antwort zuerst)
+   ---------------------------------------------------------------------- */
+const WIEDERHOLUNG = [
+  {
+    id: "w1", blatt: "06.1", titel: "Gleichungen durch Umkehrung lösen",
+    text: "Bevor es um Sinus und Cosinus geht: So hast du bisher Gleichungen gelöst.",
+    rechnung: [
+      ["4√x + 3 = 19", "| −3", "Gleichung so umformen, dass „das mit dem x“ isoliert steht."],
+      ["4√x = 16", "| : 4", ""],
+      ["√x = 4", "| ²", "Jetzt ist „das mit dem x“ isoliert. Mit der Umkehrung steht x ganz allein."],
+      ["x = 16", "", "Das ist die Lösung."]
+    ],
+    nachsatz: "Andere Umkehrungen, die du kennst: Wurzelziehen (quadratische Gleichungen), Logarithmus ln (Exponentialgleichungen), Multiplizieren mit dem Nenner (Bruchgleichungen).",
+    fragen: [
+      { frage: "Mit welcher Umkehrung löst du eˣ = 5?", antworten: ["ln", "Wurzelziehen", "sin⁻¹", "Quadrieren"], erklaerung: "eˣ = 5 ⇒ x = ln(5)." },
+      { frage: "Mit welcher Umkehrung löst du sin(x) = 0,3?", antworten: ["sin⁻¹ (Arcussinus)", "1 : sin", "cos⁻¹", "ln"], erklaerung: "Die Umkehrung von sin ist der Arcussinus sin⁻¹." },
+      { frage: "Was muss vor der Umkehrung passieren?", antworten: ["„Das mit dem x“ isolieren", "Beide Seiten quadrieren", "Die Periode bestimmen", "Substituieren"], erklaerung: "Erst sin(x) bzw. cos(x) isolieren, dann umkehren." }
+    ]
+  },
+  {
+    id: "w2", blatt: "06.1", titel: "Die Umkehrung von sin und cos",
+    text: "Lösungen von sin(x) = 1 auf dem Intervall I = [−3π; 3π]:",
+    skizze: { trig: "sin", b: 1, v: 1, xmin: -3 * Math.PI - 0.3, xmax: 3 * Math.PI + 0.3, w: 520, h: 120, marken: [{ x: -1.5 * Math.PI, t: "x₃" }, { x: Math.PI / 2, t: "x₁" }, { x: 2.5 * Math.PI, t: "x₂" }] },
+    rechnung: [
+      ["sin(x) = 1", "| sin⁻¹", "„Das mit dem x“ ist schon isoliert. Umkehrung: Arcussinus."],
+      ["sin⁻¹(1) = π/2 = x₁", "", "Taschenrechner (RAD) oder am Schaubild ablesen. Probe: sin(π/2) = 1 ✓"],
+      ["x₂ = π/2 + 2π = 5π/2", "", "Weitere Hochpunkte findest du eine Periode nach rechts …"],
+      ["x₃ = π/2 − 2π = −3π/2", "", "… und eine Periode nach links."],
+      ["L = {−3π/2; π/2; 5π/2}", "", "Auf ganz ℝ gäbe es unendlich viele Lösungen."]
+    ],
+    fragen: [
+      { frage: "Was liefert sin⁻¹(1) im Bogenmaß?", antworten: ["π/2 ≈ 1,57", "90", "1", "π"], erklaerung: "90 wäre Grad – stelle den Taschenrechner auf RAD." },
+      { frage: "Wie viele Lösungen hat sin(x) = 1 auf ganz ℝ?", antworten: ["unendlich viele", "eine", "zwei", "drei"], erklaerung: "Alle π/2 + k·2π, k ∈ ℤ." },
+      { frage: "Wie viele Lösungen liefert der Taschenrechner mit sin⁻¹?", antworten: ["genau eine", "zwei", "alle", "keine"], erklaerung: "Alle weiteren musst du selbst finden." }
+    ]
+  },
+  {
+    id: "w3", blatt: "06.2", titel: "Substitution",
+    text: "Substitution an einer Gleichung vierten Grades – genauso funktioniert es später mit dem Argument von sin und cos.",
+    rechnung: [
+      ["x⁴ − 13x² + 36 = 0", "z = x²", "Austauschen von x² durch z (Substitution). Es entsteht eine quadratische Gleichung."],
+      ["z² − 13z + 36 = 0", "abc-/pq-Formel", "Lösen mit bekannten Mitteln."],
+      ["z₁ = 4;  z₂ = 9", "", "Lösungen der quadratischen Gleichung."],
+      ["x² = 4 ⇒ x₁/₂ = ±2;   x² = 9 ⇒ x₃/₄ = ±3", "", "Zurücktauschen (Re-Substitution): z₁ und z₂ in z = x² einsetzen."],
+      ["L = {−3; −2; 2; 3}", "", "Lösungsmenge angeben."]
+    ],
+    fragen: [
+      { frage: "Welche Substitution passt zu x⁴ − 5x² + 4 = 0?", antworten: ["z = x²", "z = x⁴", "z = 5x²", "z = x"], erklaerung: "x⁴ = (x²)² = z²." },
+      { frage: "Was bedeutet Re-Substitution?", antworten: ["Zurücktauschen: z wieder durch den Term mit x ersetzen", "Die Gleichung quadrieren", "Die Probe machen", "Die Periode addieren"], erklaerung: "Erst danach hast du Lösungen für x." },
+      { frage: "Was substituierst du bei 2·sin(π/3·x) = 1?", antworten: ["π/3·x = z", "sin = z", "π/3 = z", "2·sin = z"], erklaerung: "Immer das Argument – das, was in der Klammer steht." }
+    ]
+  },
+  {
+    id: "w4", blatt: "06.2", titel: "Periode bestimmen und springen",
+    text: "Grafische Betrachtung: 2·cos(π/3·x) + 1 = 2 auf [0; 12]. Die Kurve wird von y = 2 geschnitten:",
+    skizze: { trig: "cos", b: Math.PI / 3, v: 0.5, xmin: -0.6, xmax: 12.6, w: 520, h: 120, marken: [{ x: 1, t: "1" }, { x: 5, t: "5" }, { x: 7, t: "7" }, { x: 11, t: "11" }] },
+    rechnung: [
+      ["b = π/3", "", "b ist der Faktor vor x in der Klammer."],
+      ["p = 2π/b = 2π : π/3 = 2π · 3/π = 6", "", "Periode mit p = 2π/b."],
+      ["x₁ = 1;  x₂ = −1", "", "Erste und zweite Lösung (rechnerisch über Substitution)."],
+      ["x₃ = 1 + 6 = 7;  x₄ = −1 + 6 = 5;  x₅ = 1 + 12 = 13;  x₆ = −1 + 12 = 11", "", "Weitere Lösungen durch Springen um p = 6."],
+      ["L = {1; 5; 7; 11}", "", "x₂ = −1 liegt außerhalb – wird aber zum Springen gebraucht!"]
+    ],
+    fragen: [
+      { frage: "Welche Periode hat cos(2x)?", antworten: ["π", "2π", "4π", "2"], erklaerung: "p = 2π/2 = π." },
+      { frage: "Welche Periode hat sin(π/2·x)?", antworten: ["4", "π", "2π", "π/2"], erklaerung: "p = 2π · 2/π = 4." },
+      { frage: "Warum funktioniert sin⁻¹ bei sin(bx) nicht direkt?", antworten: ["sin⁻¹ passt nur zur Periode 2π – darum erst substituieren", "sin⁻¹ gibt es nur für Grad", "Weil b immer negativ ist", "Es funktioniert direkt"], erklaerung: "Für b ≠ 1 kommt sonst eine falsche Lösung heraus." }
+    ]
+  }
+];
+
+/* ----------------------------------------------------------------------
+   GLOSSAR – untereinander, nach dem Lösungsweg geordnet.
+   Pro Eintrag: begriff, auch (weitere Namen für [[Links]]), kurz (für das Popup),
+   text (HTML erlaubt), beispiel, fehler ("⚠️ Typischer Fehler") oder tipp ("💡 Tipp"),
+   merk (Merkhilfe, optional), siehe (Liste von Begriffen).
+   ---------------------------------------------------------------------- */
+const GLOSSAR_LEITSATZ = "Isolieren → Umkehren (sin⁻¹ / cos⁻¹) → zweite Lösung über Symmetrie → mit der Periode springen → Lösungen im Intervall sammeln.";
+
+const GLOSSAR = [
+  { teil: "Teil 1 · Die Funktion verstehen", eintraege: [
+    { begriff: "Grundform", auch: ["Amplitude", "Mittellinie", "a·sin(bx) + d"],
+      kurz: "a·sin(bx) + d: |a| = Amplitude, b bestimmt die Periode, y = d ist die Mittellinie.",
+      text: "a·sin(bx) + d bzw. a·cos(bx) + d. Jeder Parameter verändert das Schaubild:<ul><li><b>|a|</b> ist die <b>Amplitude</b> – so weit schlägt die Kurve nach oben und unten aus. Ist a negativ, wird die Kurve an der Mittellinie gespiegelt.</li><li><b>b</b> staucht oder streckt die Kurve in x-Richtung und bestimmt damit die <b>Periode</b>.</li><li><b>d</b> verschiebt die Kurve nach oben oder unten; y = d ist die <b>Mittellinie</b>.</li></ul>",
+      beispiel: "f(x) = −2·cos(π/3·x) + 1: Amplitude 2, gespiegelt, Periode 6, Mittellinie y = 1.",
+      fehler: "a mit der Amplitude verwechseln. Die Amplitude ist |a| – nie negativ.",
+      siehe: ["Periode p", "Wertebereich"] },
+    { begriff: "Periode p", auch: ["Periode", "p"],
+      kurz: "Länge, nach der sich der Graph wiederholt: p = 2π/b. Für sin(x), cos(x) ist p = 2π.",
+      text: "Die Länge, nach der sich das Schaubild genau wiederholt. Es gilt <span class=\"m\">p = 2π/b</span>. Für sin(x) und cos(x) ist b = 1, also p = 2π.",
+      beispiel: "sin(2x) → p = π  ·  cos(π/2·x) → p = 4  ·  sin(x/2) → p = 4π",
+      fehler: "Bei sin(bx) trotzdem um 2π springen statt um p.",
+      siehe: ["Springen", "Substitution und Re-Substitution"] },
+    { begriff: "Wertebereich", auch: [],
+      kurz: "sin und cos nehmen nur Werte von −1 bis 1 an.",
+      text: "sin und cos nehmen nur Werte von −1 bis 1 an. Die Funktion a·sin(bx) + d bewegt sich deshalb zwischen d − |a| und d + |a|.",
+      beispiel: "sin(x) = 1,5 hat keine Lösung – der Taschenrechner meldet bei sin⁻¹(1,5) einen Fehler.",
+      tipp: "Vor dem Umkehren kurz prüfen, ob der Wert zwischen −1 und 1 liegt. Das spart unnötige Rechnung.",
+      siehe: ["Die drei Fälle"] },
+    { begriff: "Bogenmaß (RAD)", auch: ["Bogenmaß", "RAD"],
+      kurz: "Winkel als Vielfache von π (180° = π). Taschenrechner auf RAD!",
+      text: "Winkel werden als Vielfache von π angegeben: 180° = π, 360° = 2π. Für trigonometrische Gleichungen muss der Taschenrechner <b>immer auf RAD</b> stehen.",
+      beispiel: "sin⁻¹(0,5): im RAD-Modus ≈ 0,52 = π/6, im DEG-Modus 30.",
+      fehler: "Der Taschenrechner steht noch auf DEG. Eine Lösung wie „x = 30“ ist ein Warnsignal.",
+      siehe: ["Arcussinus und Arcuscosinus"] }
+  ]},
+  { teil: "Teil 2 · Werkzeuge zum Lösen", eintraege: [
+    { begriff: "Isolieren", auch: [],
+      kurz: "sin(…) bzw. cos(…) allein auf eine Seite bringen – erst dann umkehren.",
+      text: "Die Gleichung so umformen, dass sin(…) bzw. cos(…) allein auf einer Seite steht. Dasselbe Prinzip wie bei 4√x + 3 = 19: erst „das mit dem x“ freistellen, dann umkehren.",
+      beispiel: "3·cos(x) − 1 = 2  | +1  →  3·cos(x) = 3  | : 3  →  cos(x) = 1",
+      fehler: "Durch cos teilen oder „cos kürzen“. cos ist eine Funktion, kein Faktor.",
+      siehe: ["Arcussinus und Arcuscosinus"] },
+    { begriff: "Arcussinus und Arcuscosinus", auch: ["Arcussinus", "Arcuscosinus", "sin⁻¹", "cos⁻¹", "Arcussinus / Arcuscosinus"],
+      kurz: "Umkehrungen von sin und cos. Liefern genau eine Lösung x₁ (Taschenrechner auf RAD).",
+      text: "Die Umkehrungen von sin und cos (sin⁻¹, cos⁻¹). Sie beantworten die Frage „Bei welchem x hat sin den Wert r?“ – liefern aber immer nur <b>eine</b> Lösung x₁:<ul><li>sin⁻¹ liefert einen Wert zwischen −π/2 und π/2.</li><li>cos⁻¹ liefert einen Wert zwischen 0 und π.</li></ul>",
+      beispiel: "cos⁻¹(−1/2) = 2π/3 ≈ 2,09",
+      fehler: "Mit x₁ aufhören. Es gibt unendlich viele Lösungen.",
+      siehe: ["Zweite Lösung (Symmetrie)", "Springen"] },
+    { begriff: "Die drei Fälle", auch: ["Besondere Fälle", "Hochpunkt", "Tiefpunkt", "Fälle"],
+      kurz: "±1: 1 Lösung pro Periode (± p). 0: 2 Lösungen (± p/2). Sonst: 2 Lösungen über Symmetrie.",
+      text: "Am Wert r in sin(…) = r bzw. cos(…) = r erkennst du, wie es weitergeht:" +
+        "<div class=\"tabelle-wrap\"><table class=\"werte faelle\"><tr><th>Wert r</th><th>Im Schaubild</th><th>Lösungen pro Periode</th><th>Weitere Lösungen</th></tr>" +
+        "<tr><td>±1</td><td>Gerade berührt Hoch- oder Tiefpunkte</td><td>1</td><td>± p</td></tr>" +
+        "<tr><td>0</td><td>Schnitt mit der Mittellinie</td><td>2</td><td>± p/2</td></tr>" +
+        "<tr><td>sonst zwischen −1 und 1</td><td>Gerade schneidet die Kurve</td><td>2</td><td>Symmetrie, dann ± p</td></tr>" +
+        "<tr><td>kleiner −1 oder größer 1</td><td>Gerade verfehlt die Kurve</td><td>0</td><td>–</td></tr></table></div>",
+      merk: "„Ganz oben oder ganz unten: allein. In der Mitte: im Takt der halben Periode. Dazwischen: als Spiegelpaar.“",
+      siehe: ["Zweite Lösung (Symmetrie)", "Wertebereich"] },
+    { begriff: "Zweite Lösung (Symmetrie)", auch: ["Zweite Lösung", "Symmetrie"],
+      kurz: "Sinus: x₂ = π − x₁. Cosinus: x₂ = −x₁.",
+      text: "Innerhalb einer Periode gibt es meistens zwei Lösungen. Die zweite findest du über die Symmetrie des Graphen:<ul><li><b>Sinus:</b> x₂ = π − x₁ – die Sinuskurve ist symmetrisch zur Geraden x = π/2.</li><li><b>Cosinus:</b> x₂ = −x₁ – die Cosinuskurve ist symmetrisch zur y-Achse.</li></ul>",
+      beispiel: "sin: x₁ = π/6 → x₂ = 5π/6  ·  cos: x₁ = π/3 → x₂ = −π/3",
+      merk: "<b>Co</b>sinus → <b>Ge</b>genzahl (−x₁).  <b>S</b>inus → <b>S</b>piegeln an π/2 (π − x₁).",
+      fehler: "x₂ verwerfen, weil es außerhalb des Intervalls liegt. Du brauchst es trotzdem zum Weiterspringen.",
+      siehe: ["Springen", "Die drei Fälle"] },
+    { begriff: "Springen", auch: ["Periodizität", "weitere Lösungen"],
+      kurz: "Von x₁ und x₂ aus die Periode p addieren und subtrahieren.",
+      text: "Ausgehend von x₁ und x₂ addierst und subtrahierst du die Periode p so oft, bis du das ganze Intervall abgedeckt hast: x₁ + p, x₁ + 2p, … und x₁ − p, x₁ − 2p, … – genauso für x₂.",
+      beispiel: "x₁ = 1, x₂ = −1, p = 6 auf [0; 12] → 5, 7 und 11 kommen dazu.",
+      tipp: "Immer in <b>beide</b> Richtungen springen und <b>beide</b> Startwerte nutzen.",
+      siehe: ["Periode p", "Intervall"] },
+    { begriff: "Substitution und Re-Substitution", auch: ["Substitution", "Re-Substitution"],
+      kurz: "Argument durch z ersetzen, für z lösen, zurücktauschen, mit p = 2π/b springen.",
+      text: "Bei sin(bx) und cos(bx) mit b ≠ 1 passen sin⁻¹ und cos⁻¹ nicht direkt – sie gehören zur Periode 2π. Darum:<ol><li>Das Argument (alles in der Klammer) durch z ersetzen, z. B. π/3·x = z.</li><li>sin(z) = r bzw. cos(z) = r wie gewohnt lösen → z₁, z₂.</li><li>Zurücktauschen (Re-Substitution) und nach x auflösen → x₁, x₂.</li><li>Mit der Periode p = 2π/b springen.</li></ol>",
+      beispiel: "cos(2x) = 1/2 → 2x = z → z₁ = π/3, z₂ = −π/3 → x₁ = π/6, x₂ = −π/6 → springen mit p = π",
+      fehler: "Die Re-Substitution vergessen und z-Werte als Lösungen angeben.",
+      siehe: ["Periode p", "Springen"] }
+  ]},
+  { teil: "Teil 3 · Lösungen angeben", eintraege: [
+    { begriff: "Intervall", auch: ["Lösungsintervall"],
+      kurz: "Bereich, in dem Lösungen gesucht sind. Bei [ ] gehören die Ränder dazu.",
+      text: "Gibt an, in welchem Bereich Lösungen gesucht sind. Bei eckigen Klammern [a; b] gehören die Ränder dazu, bei 0 < x < 7 nicht.",
+      beispiel: "In [−2π; 2π] sind −2π und 2π noch erlaubt.",
+      tipp: "Bei Dezimalzahlen π nähern (π ≈ 3,14; 2π ≈ 6,28) und genau vergleichen: 6,62 liegt nicht in [−1; 6,5].",
+      siehe: ["Lösungsmenge L"] },
+    { begriff: "Lösungsmenge L", auch: ["Lösungsmenge"],
+      kurz: "Alle Lösungen im Intervall, sortiert, in geschweiften Klammern.",
+      text: "Alle Lösungen im Intervall, der Größe nach sortiert, in geschweiften Klammern. Gibt es keine Lösung: L = { }.",
+      beispiel: "L = {−11π/6; −7π/6; π/6; 5π/6}",
+      siehe: ["Intervall", "Lösungen auf ℝ (k ∈ ℤ)"] },
+    { begriff: "Lösungen auf ℝ (k ∈ ℤ)", auch: ["Lösungen auf ℝ", "k ∈ ℤ", "Allgemeine Lösung"],
+      kurz: "x₁ₖ = x₁ + k·p und x₂ₖ = x₂ + k·p mit k ∈ ℤ.",
+      text: "Ohne Intervall gibt man alle unendlich vielen Lösungen mit einer ganzen Zahl k an:<br><span class=\"m\">x₁ₖ = x₁ + k·p  und  x₂ₖ = x₂ + k·p,  k ∈ ℤ = {…; −2; −1; 0; 1; 2; …}</span><br>Bei Hoch- oder Tiefpunkten genügt eine Schar.",
+      beispiel: "sin(x) = 1/2 → x₁ₖ = π/6 + k·2π,  x₂ₖ = 5π/6 + k·2π",
+      siehe: ["Periode p"] },
+    { begriff: "Probe", auch: [],
+      kurz: "Lösung in die Ausgangsgleichung einsetzen oder in GeoGebra prüfen.",
+      text: "Eine gefundene Lösung in die Ausgangsgleichung einsetzen. Mit GeoGebra kannst du prüfen, ob die Schnittpunkte stimmen.",
+      beispiel: "sin(5π/6) = 1/2 ✓",
+      siehe: ["Lösungsmenge L"] }
+  ]}
+];
+
+const GLOSSAR_CHECKLISTE = [
+  "Steht der Taschenrechner auf RAD?",
+  "Habe ich bei sin(bx) bzw. cos(bx) substituiert – und wieder zurückgetauscht?",
+  "Habe ich die zweite Lösung bestimmt (oder liegt ein Hoch-/Tiefpunkt vor)?",
+  "Habe ich mit der richtigen Periode p gesprungen – nicht automatisch mit 2π?",
+  "Habe ich in beide Richtungen gesprungen?",
+  "Liegen alle Lösungen in L wirklich im Intervall – auch an den Rändern?"
+];
+
+const ABZEICHEN = [
+  { id: "erste",    icon: "🎯", name: "Erster Treffer",      text: "Die erste Aufgabe gelöst." },
+  { id: "perfekt",  icon: "⭐", name: "Ohne Netz",           text: "Eine Aufgabe ohne Hilfe und ohne Fehler gelöst." },
+  { id: "serie5",   icon: "🔥", name: "Heißer Lauf",         text: "5 Schritte in Folge sofort richtig." },
+  { id: "serie15",  icon: "☄️", name: "Unaufhaltsam",        text: "15 Schritte in Folge sofort richtig." },
+  { id: "sub",      icon: "🧩", name: "Substituierer",       text: "Die erste Aufgabe von Blatt 06.2 gelöst." },
+  { id: "alleOhne", icon: "🔵", name: "Blatt 06.1 gemeistert", text: "Alle Aufgaben mit Periode 2π gelöst." },
+  { id: "alleMit",  icon: "🟢", name: "Blatt 06.2 gemeistert", text: "Alle Aufgaben mit beliebiger Periode gelöst." },
+  { id: "wdh",      icon: "🔄", name: "Gut vorbereitet",     text: "Alle Kurz-Checks der Wiederholung gelöst." },
+  { id: "blitz",    icon: "⚡", name: "Blitzmerker",         text: "In einer Blitzrunde genug richtige Antworten." },
+  { id: "leser",    icon: "📖", name: "Nachschlager",        text: "3 verschiedene Begriffe per Popup nachgeschlagen." },
+  { id: "graph",    icon: "📈", name: "Bild sagt mehr",      text: "Ein Schaubild in GeoGebra geöffnet." },
+  { id: "alle3",    icon: "🏆", name: "Sternensammler",      text: "Alle Aufgaben mit 3 Sternen gelöst." }
+];
+/* =================== ENDE DES BEARBEITUNGSBEREICHS =================== */
+</script>
+
+<style>
+:root{
+  --bg:#f4f5f7;--card:#ffffff;--ink:#1d1d1f;--muted:#5f6670;--line:#d9dde3;
+  --chrome:#2b2f36;--chrome-ink:#ffffff;
+  --blau-bar:#9cc2e5;--blau:#2e74b5;--blau-soft:#e3eef9;
+  --gruen-bar:#a8d08d;--gruen:#538135;--gruen-soft:#e6f1df;
+  --kurve:#e00000;--gerade:#1d3fd8;
+  --warm:#e69500;--warm-soft:#fff5dc;--ok:#2e8540;--ok-soft:#e8f5ea;
+  --bad:#c62828;--bad-soft:#fdecec;
+  --sec:var(--chrome);--sec-soft:#eceef1;--sec-bar:#dfe2e7;
+  --shadow:0 4px 16px rgba(0,0,0,.07);--r:12px;
+  --math:"Cambria Math","Cambria","STIX Two Math","Latin Modern Math",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121417;--card:#1c1f24;--ink:#eceef2;--muted:#a3abb7;--line:#343941;
+    --chrome:#e4e7ec;--chrome-ink:#121417;
+    --blau-bar:#2d4b69;--blau:#86b6e8;--blau-soft:#1b2a3a;
+    --gruen-bar:#3c5a2c;--gruen:#9fd17f;--gruen-soft:#1e2b19;
+    --kurve:#ff6b6b;--gerade:#7d9bff;
+    --warm:#f5b83d;--warm-soft:#3a2f12;--ok:#6fcf7f;--ok-soft:#173222;
+    --bad:#f28b8b;--bad-soft:#3a1c1c;
+    --sec-soft:#262a30;--sec-bar:#30353d;--shadow:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+.thema-blau{--sec:var(--blau);--sec-soft:var(--blau-soft);--sec-bar:var(--blau-bar)}
+.thema-gruen{--sec:var(--gruen);--sec-soft:var(--gruen-soft);--sec-bar:var(--gruen-bar)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Calibri,Carlito,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:16.5px}
+button{font:inherit;color:inherit}
+.m{font-family:var(--math)}
+header.top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.top-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.2rem;display:flex;align-items:center;gap:8px}
+.brand svg path{stroke:var(--kurve);stroke-width:3;fill:none;stroke-linecap:round;stroke-dasharray:60;animation:welle 3s ease-in-out infinite}
+.brand svg line{stroke:var(--gerade);stroke-width:2}
+@keyframes welle{0%{stroke-dashoffset:60}50%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+.stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stat{background:var(--sec-soft);padding:4px 12px;border-radius:999px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.stat.bump{animation:bump .5s}
+.stat.heiss{background:var(--warm-soft);animation:pulse 1.2s infinite}
+@keyframes bump{40%{transform:scale(1.25)}}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.level{min-width:170px;font-size:.82rem}
+.level-name{font-weight:700}
+.level-info{color:var(--muted);font-size:.75rem}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blau),var(--gruen));width:0;transition:width .8s ease}
+nav.tabs{display:flex;gap:6px;padding:12px 16px 4px;overflow-x:auto;max-width:1000px;margin:0 auto}
+nav.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;color:var(--muted);cursor:pointer;white-space:nowrap;font-weight:600}
+nav.tabs button:hover{background:var(--sec-soft)}
+nav.tabs button.active{background:var(--chrome);color:var(--chrome-ink)}
+main{max-width:1000px;margin:0 auto;padding:0 16px 80px}
+.view{display:none}
+.view.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin:14px 0}
+h2{margin:.2em 0 .4em;font-size:1.4rem}
+h3{margin:.2em 0 .5em;font-size:1.1rem}
+small,.muted{color:var(--muted)}
+/* Balken wie auf den Arbeitsblättern */
+.balken{background:var(--sec-bar);border:1px solid rgba(0,0,0,.55);padding:4px 10px;font-weight:700;margin:0 0 10px;display:block}
+@media (prefers-color-scheme:dark){.balken{border-color:rgba(255,255,255,.25)}}
+.blatt-kopf{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 18px;margin:18px 0 10px;border-left:8px solid var(--sec-bar)}
+.blatt-kopf h3{margin:0;font-size:1.15rem}
+.blatt-kopf small{display:block}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sec-bar);color:var(--ink);border:1px solid rgba(0,0,0,.25)}
+.legende{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;transition:transform .1s,background .2s}
+.btn:hover:not(:disabled){background:var(--sec-soft)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primaer{background:var(--sec);color:#fff;border-color:var(--sec)}
+@media (prefers-color-scheme:dark){.btn.primaer{color:#111}}
+.btn.primaer:hover:not(:disabled){filter:brightness(1.08);background:var(--sec)}
+.btn.gross{font-size:1.15rem;padding:12px 26px}
+.btn.link{border:0;background:none;color:var(--sec);padding:6px 0}
+.btn.link:hover{background:none;text-decoration:underline}
+.btn.gefahr{color:var(--bad);border-color:var(--bad)}
+.regeln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.regel{background:var(--sec-soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.karte{text-align:left;border:2px solid transparent;border-top:6px solid var(--sec-bar);background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .2s}
+.karte:hover{transform:translateY(-3px);border-color:var(--sec);border-top-color:var(--sec-bar)}
+.karte.fertig{background:linear-gradient(var(--card),var(--card)) padding-box;box-shadow:var(--shadow),inset 0 0 0 2px var(--ok)}
+.k-id{font-size:.78rem;font-weight:800;color:var(--sec);letter-spacing:.05em}
+.k-titel{font-weight:700}
+.k-gl{font-family:var(--math);font-size:1.05rem}
+.k-iv{font-family:var(--math);font-size:.85rem;color:var(--muted)}
+.k-status{font-size:.85rem;color:var(--muted);margin-top:4px}
+.k-status .st{color:var(--warm);font-size:1rem;letter-spacing:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sec-soft)}
+.tag-uebung{background:var(--line)}
+.gleichung{font-family:var(--math);font-size:1.6rem;text-align:center;padding:14px;background:var(--sec-soft);border:1px solid var(--sec-bar);border-radius:10px;margin:10px 0 6px}
+.intervall{text-align:center;color:var(--muted)}
+.intervall b{font-family:var(--math);color:var(--ink)}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s}
+.dot.voll{background:var(--ok)}
+.dot.jetzt{background:var(--sec);transform:scale(1.3)}
+.graph-knoepfe{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.ggb-box{margin-top:12px;border-radius:10px;overflow:hidden;border:1px solid var(--line);min-height:120px;display:flex;justify-content:center;background:#fff}
+.ggb-meldung{padding:30px;color:#475569;text-align:center}
+.ggb-legende{font-size:.85rem;color:var(--muted);text-align:center;margin-top:6px}
+.ggb-legende i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 4px 0 10px}
+.schritt.erledigt{background:var(--card);border-radius:10px;margin:8px 0;padding:8px 14px;border-left:4px solid var(--ok);box-shadow:var(--shadow)}
+.schritt.erledigt summary{cursor:pointer;display:flex;gap:10px;align-items:flex-start;list-style:none}
+.schritt.erledigt summary::-webkit-details-marker{display:none}
+.haken{color:var(--ok);font-weight:900}
+.s-frage{display:block;font-size:.85rem;color:var(--muted)}
+.s-antwort{display:block;font-weight:600;font-family:var(--math)}
+.erkl{font-size:.92rem;padding:6px 0 4px 24px;color:var(--muted)}
+.schritt.aktiv{border:2px solid var(--sec)}
+.s-kopf{font-size:.8rem;font-weight:800;color:var(--sec);text-transform:uppercase;letter-spacing:.06em}
+.optionen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.option{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;cursor:pointer;font-family:var(--math);font-size:1.02rem;transition:border-color .2s,background .2s,transform .1s}
+.option:hover:not(:disabled){border-color:var(--sec);background:var(--sec-soft)}
+.option:disabled{cursor:default}
+.option.richtig{border-color:var(--ok);background:var(--ok-soft);opacity:1}
+.option.falsch{border-color:var(--bad);background:var(--bad-soft);opacity:.75;text-decoration:line-through}
+.option.jubel{animation:jubel .6s}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes jubel{30%{transform:scale(1.05)}60%{transform:scale(.98)}}
+.hilfen{display:flex;flex-direction:column;gap:8px}
+.hilfe{background:var(--warm-soft);border-left:4px solid var(--warm);border-radius:8px;padding:8px 12px;font-size:.95rem}
+.h-nr{font-weight:800;margin-right:6px}
+.hilfe-btn{margin-top:10px}
+.feedback{margin-top:12px;border-radius:10px}
+.feedback.ok{background:var(--ok-soft);padding:12px 14px;animation:fadeUp .3s}
+.feedback.nein{background:var(--bad-soft);padding:12px 14px;animation:fadeUp .3s}
+.weiter-zeile{margin-top:10px;text-align:right}
+.pop-in{animation:popIn .35s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.fertig-karte{text-align:center;border:2px solid var(--ok)}
+.pokal{font-size:3rem;animation:huepf 1s ease}
+@keyframes huepf{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.25) rotate(10deg)}100%{transform:none}}
+.grosse-sterne{font-size:2.6rem;letter-spacing:6px}
+.stern{color:var(--line);display:inline-block}
+.stern.an{color:var(--warm);animation:sternAn .5s both}
+@keyframes sternAn{0%{transform:scale(0);opacity:0}70%{transform:scale(1.4)}100%{transform:none;opacity:1}}
+.loesungsmenge{font-family:var(--math);font-size:1.25rem;margin:10px 0}
+.knopfreihe{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.gl{color:var(--sec);border-bottom:2px dotted var(--sec);cursor:help;font-weight:600}
+.popover{position:absolute;z-index:60;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px 14px;font-size:.92rem;animation:popIn .2s}
+.popover p{margin:.4em 0}
+.bsp{color:var(--muted);font-family:var(--math)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:70;display:flex;flex-direction:column;gap:10px;max-width:320px}
+.toast{background:var(--card);border-left:5px solid var(--warm);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px 14px;display:flex;gap:10px;align-items:center;animation:toastIn .5s cubic-bezier(.2,1.4,.4,1)}
+.toast.weg{animation:toastOut .4s forwards}
+.toast .t-icon{font-size:1.8rem}
+@keyframes toastIn{from{transform:translateX(120%)}to{transform:none}}
+@keyframes toastOut{to{transform:translateX(120%);opacity:0}}
+.float-punkte{position:fixed;z-index:80;pointer-events:none;font-weight:900;color:var(--ok);font-size:1.3rem;text-shadow:0 2px 6px rgba(0,0,0,.15);animation:aufsteigen 1.3s ease-out forwards;transform:translateX(-50%)}
+.float-punkte.bonus{color:var(--warm)}
+@keyframes aufsteigen{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-70px}}
+#konfetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);z-index:85;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-inhalt{background:var(--card);border-radius:18px;padding:28px;text-align:center;max-width:360px;animation:huepf .6s}
+.modal-inhalt .gross-icon{font-size:4rem}
+/* Werkzeugkasten & Wiederholung */
+.werkzeug-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fallkarte{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:.92rem;background:var(--card)}
+.fallkarte b{display:block;margin-top:4px;font-family:var(--math)}
+.skizze{width:100%;height:auto;max-height:170px;display:block}
+.skizze .ax{stroke:var(--muted);stroke-width:1;opacity:.5}
+.skizze .kurve{fill:none;stroke:var(--kurve);stroke-width:2.6}
+.skizze .gerade{stroke:var(--gerade);stroke-width:2}
+.skizze .achse{stroke:var(--warm);stroke-width:2;stroke-dasharray:4 4}
+.skizze .pkt{fill:var(--ink);stroke:var(--card);stroke-width:2}
+.skizze text{font-size:13px;fill:var(--ink);font-weight:700;font-family:var(--math)}
+ol.fahrplan{padding-left:1.4em;margin:.4em 0}
+ol.fahrplan li{margin:4px 0}
+.merke{background:var(--sec-soft);border:1px solid var(--sec-bar);border-radius:10px;padding:10px 14px;margin-top:10px}
+.merke .m{white-space:nowrap}
+table.werte{border-collapse:collapse;width:100%;font-family:var(--math);text-align:center}
+table.werte td,table.werte th{border:1px solid var(--line);padding:6px}
+table.werte th{background:var(--sec-soft)}
+.tabelle-wrap{overflow-x:auto}
+table.rechnung{border-collapse:collapse;width:100%;margin:8px 0}
+table.rechnung td{padding:6px 8px;vertical-align:top;border-bottom:1px dashed var(--line)}
+table.rechnung td.gl-z{font-family:var(--math);font-size:1.08rem;white-space:nowrap}
+table.rechnung td.op{font-family:var(--math);color:var(--sec);white-space:nowrap}
+table.rechnung td.ex{font-size:.92rem;color:var(--muted)}
+table.rechnung tr.neu{animation:fadeUp .35s}
+@media (max-width:620px){
+  table.rechnung td.gl-z{white-space:normal}
+  table.rechnung tr{display:grid;grid-template-columns:1fr auto}
+  table.rechnung td.ex{grid-column:1/-1;border-bottom:1px dashed var(--line)}
+  table.rechnung td.gl-z,table.rechnung td.op{border-bottom:0}
+}
+.wdh-check{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.wdh-frage{margin:10px 0}
+.wdh-frage .optionen{margin:6px 0}
+.wdh-frage .option{padding:8px 12px;font-family:inherit;font-size:.98rem}
+.wdh-fb{font-size:.92rem}
+/* Glossar */
+.leitsatz{background:var(--sec-soft);border-left:5px solid var(--chrome);border-radius:8px;padding:10px 14px;margin:10px 0;font-family:var(--math)}
+.leitsatz b{font-family:Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+.sprung{display:flex;gap:8px;flex-wrap:wrap}
+.sprung .btn{padding:6px 12px;font-size:.9rem}
+.glossar-teil{margin:26px 0 10px;padding:6px 12px;background:var(--sec-bar);border:1px solid rgba(0,0,0,.45);scroll-margin-top:90px}
+.glossar-eintrag{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 18px;margin:0 0 12px;scroll-margin-top:90px}
+.glossar-eintrag h3{margin:0 0 6px;font-size:1.12rem}
+.g-text ul,.g-text ol{margin:.4em 0;padding-left:1.4em}
+.g-text li{margin:3px 0}
+.g-box{border-radius:8px;padding:7px 12px;margin-top:8px;font-size:.95rem}
+.g-bsp{background:var(--sec-soft)}
+.g-merk{background:var(--blau-soft)}
+.g-fehler{background:var(--bad-soft)}
+.g-tipp{background:var(--warm-soft)}
+.g-siehe{margin-top:10px;font-size:.88rem;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.siehe{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;cursor:pointer;font-size:.85rem}
+.siehe:hover{background:var(--sec-soft)}
+table.faelle{font-family:inherit;font-size:.92rem;margin-top:8px}
+table.faelle td:first-child{font-family:var(--math);white-space:nowrap}
+.checkliste{list-style:none;padding:0;margin:0}
+.checkliste li{margin:6px 0}
+.checkliste input{transform:scale(1.2);margin-right:8px}
+.glossar-eintrag.blink{animation:blink 1.2s}
+@keyframes blink{30%{box-shadow:0 0 0 4px var(--warm)}}
+/* Erfolge */
+.abz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.abz{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:.85rem}
+.abz .a-icon{font-size:2.2rem;display:block}
+.abz.gesperrt{opacity:.35;filter:grayscale(1)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat-box{background:var(--sec-soft);border-radius:10px;padding:12px;text-align:center}
+.stat-box b{display:block;font-size:1.5rem}
+/* Blitzrunde */
+.blitz-start{text-align:center}
+.blitz-icon{font-size:3.5rem;animation:pulse 1.5s infinite}
+.blitz-top{display:flex;justify-content:space-between;font-size:1.1rem}
+.bar.zeit{height:12px}
+.bar.zeit i{background:linear-gradient(90deg,var(--bad),var(--warm),var(--ok));transition:width .1s linear}
+.bz-frage{font-size:1.2rem;margin:16px 0 4px;min-height:3em}
+.bz-frage b{font-family:var(--math)}
+.countdown{font-size:5rem;font-weight:900;text-align:center;color:var(--chrome);animation:huepf .8s}
+@media (max-width:560px){
+  .gleichung{font-size:1.3rem}
+  .optionen{grid-template-columns:1fr}
+  .level{min-width:130px}
+  .card{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <div class="brand">
+    <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8"/><path d="M2 11 C 6 0, 11 0, 17 11 S 28 22, 32 11"/></svg>
+    <span id="appTitel"></span>
+  </div>
+  <div class="stats">
+    <span class="stat" id="punkteBox" title="Punkte">⭐ <b id="punkte">0</b></span>
+    <span class="stat" id="serieBox" title="Serie: Schritte in Folge sofort richtig">🔥 <b id="serie">0</b></span>
+    <div class="level"><div class="level-name" id="levelName"></div><div class="bar"><i id="levelBar"></i></div><div class="level-info" id="levelInfo"></div></div>
+  </div>
+</div></header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="aufgaben" class="active">📝 Aufgaben</button>
+  <button data-view="wiederholung">🔄 Wiederholung</button>
+  <button data-view="werkzeug">🧰 Werkzeugkasten</button>
+  <button data-view="glossar">📖 Glossar</button>
+  <button data-view="blitz">⚡ Blitzrunde</button>
+  <button data-view="erfolge">🏅 Erfolge</button>
+</nav>
+
+<main>
+  <section class="view active" id="view-aufgaben">
+    <div id="aufgabenListe"></div>
+    <div id="aufgabeDetail" hidden></div>
+  </section>
+  <section class="view" id="view-wiederholung"></section>
+  <section class="view" id="view-werkzeug"></section>
+  <section class="view" id="view-glossar"></section>
+  <section class="view" id="view-blitz"></section>
+  <section class="view" id="view-erfolge"></section>
+</main>
+
+<div id="popover" class="popover" hidden></div>
+<div id="toasts"></div>
+<div id="modal" class="modal" hidden></div>
+<canvas id="konfetti"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Hilfsfunktionen ---------- */
+const $ = s => document.querySelector(s);
+function el(tag, cls, html){ const e = document.createElement(tag); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
+function mischen(arr){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function zufall(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+const reduziert = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sterneTxt(n){ return '<span class="st">' + "★".repeat(n) + "☆".repeat(3 - n) + "</span>"; }
+function thema(blau){ return blau ? "thema-blau" : "thema-gruen"; }
+const BLATT = {
+  false: { nr: "06.1", titel: "Lösen trigonometrischer Gleichungen für sin(x) oder cos(x)", info: "für Periode p = 2π" },
+  true:  { nr: "06.2", titel: "Lösen trigonometrischer Gleichungen für sin(bx) oder cos(bx)", info: "für beliebige Perioden p – mit Substitution" }
+};
+
+/* ---------- Speicher ---------- */
+const KEY = "trigoWerkstatt_v2";
+function neuerStand(){ return { punkte: 0, serie: 0, besteSerie: 0, erledigt: {}, laufend: {}, abzeichen: [], blitzRekord: 0, glossarGelesen: [], wdh: {} }; }
+function laden(){ try{ const t = localStorage.getItem(KEY); if(t) return Object.assign(neuerStand(), JSON.parse(t)); }catch(e){} return neuerStand(); }
+function speichern(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let S = laden();
+
+/* ---------- Glossar-Verlinkung ---------- */
+const GL = {};
+const GLOSSAR_ALLE = [];
+GLOSSAR.forEach(t => t.eintraege.forEach(g => { GLOSSAR_ALLE.push(g); [g.begriff].concat(g.auch || []).forEach(n => { GL[n.toLowerCase()] = g; }); }));
+function fmt(t){
+  if(t == null) return "";
+  return String(t)
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, b, anz) => '<span class="gl" tabindex="0" data-t="' + b + '">' + (anz || b) + '</span>')
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest(".gl");
+  const pop = $("#popover");
+  if(t){ e.preventDefault(); e.stopPropagation(); zeigeBegriff(t); return; }
+  if(!e.target.closest("#popover")) pop.hidden = true;
+}, true);
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target.classList && e.target.classList.contains("gl")) zeigeBegriff(e.target);
+  if(e.key === "Escape") $("#popover").hidden = true;
+});
+function zeigeBegriff(t){
+  const g = GL[t.dataset.t.toLowerCase()];
+  if(!g) return;
+  const pop = $("#popover");
+  pop.innerHTML = "<b>" + g.begriff + "</b><p>" + fmt(g.kurz) + "</p>" + '<button class="btn link" id="zumGlossar">Zum Glossar →</button>';
+  pop.hidden = false;
+  const r = t.getBoundingClientRect();
+  const left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - 330));
+  pop.style.left = left + "px";
+  pop.style.top = (r.bottom + window.scrollY + 6) + "px";
+  $("#zumGlossar").onclick = () => { pop.hidden = true; zeigeView("glossar"); markiereGlossar(g.begriff); };
+  if(!S.glossarGelesen.includes(g.begriff)){ S.glossarGelesen.push(g.begriff); speichern(); }
+  if(S.glossarGelesen.length >= 3) abzeichen("leser");
+}
+
+/* ---------- Punkte, Level, Animationen ---------- */
+function levelIndex(p){ let i = 0; LEVEL.forEach((l, k) => { if(p >= l.ab) i = k; }); return i; }
+let angezeigt = S.punkte;
+function updateHeader(){
+  const li = levelIndex(S.punkte), lv = LEVEL[li], nx = LEVEL[li + 1];
+  $("#levelName").textContent = lv.icon + " " + lv.name;
+  $("#levelBar").style.width = (nx ? (S.punkte - lv.ab) / (nx.ab - lv.ab) * 100 : 100) + "%";
+  $("#levelInfo").textContent = nx ? "noch " + (nx.ab - S.punkte) + " bis " + nx.name : "Höchstes Level erreicht!";
+  $("#serie").textContent = S.serie;
+  $("#serieBox").classList.toggle("heiss", S.serie >= PUNKTE.serienLaenge);
+  zaehle();
+}
+function zaehle(){
+  const ziel = S.punkte, start = angezeigt, t0 = performance.now(), dauer = 600;
+  if(start === ziel){ $("#punkte").textContent = ziel; return; }
+  const box = $("#punkteBox"); box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump");
+  function f(t){
+    const k = Math.min(1, (t - t0) / dauer);
+    angezeigt = Math.round(start + (ziel - start) * k);
+    $("#punkte").textContent = angezeigt;
+    if(k < 1) requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+}
+function gibPunkte(n, anker, label, verz){
+  if(!n) return;
+  const alt = levelIndex(S.punkte);
+  S.punkte += n; speichern();
+  setTimeout(() => {
+    floatText((label || "+") + n, anker, !!label);
+    updateHeader();
+    const neu = levelIndex(S.punkte);
+    if(neu > alt) setTimeout(() => levelUp(neu), 800);
+  }, verz || 0);
+}
+function floatText(txt, anker, bonus){
+  const r = anker ? anker.getBoundingClientRect() : { left: innerWidth / 2, width: 0, top: innerHeight / 2 };
+  const s = el("span", "float-punkte" + (bonus ? " bonus" : ""), txt);
+  s.style.left = (r.left + r.width / 2) + "px";
+  s.style.top = (r.top - 10) + "px";
+  document.body.append(s);
+  setTimeout(() => s.remove(), 1400);
+}
+function levelUp(i){
+  const m = $("#modal"), l = LEVEL[i];
+  m.innerHTML = '<div class="modal-inhalt"><div class="gross-icon">' + l.icon + '</div><h2>Level ' + (i + 1) + '!</h2><p>Du bist jetzt <b>' + l.name + '</b>.</p><button class="btn primaer" id="modalOk">Weiter so!</button></div>';
+  m.hidden = false;
+  $("#modalOk").onclick = () => { m.hidden = true; };
+  konfetti(220);
+}
+function toast(icon, titel, text){
+  const t = el("div", "toast", '<span class="t-icon">' + icon + '</span><div><b>' + titel + '</b><br><small>' + text + '</small></div>');
+  $("#toasts").append(t);
+  setTimeout(() => { t.classList.add("weg"); setTimeout(() => t.remove(), 450); }, 3800);
+}
+function abzeichen(id){
+  if(S.abzeichen.includes(id)) return;
+  const b = ABZEICHEN.find(x => x.id === id);
+  if(!b) return;
+  S.abzeichen.push(id); speichern();
+  toast(b.icon, "Abzeichen: " + b.name, b.text);
+}
+
+/* Konfetti in Blatt-Farben */
+const cv = $("#konfetti"), ctx = cv.getContext("2d");
+let teile = [], laeuft = false;
+function konfetti(n){
+  if(reduziert) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const farben = ["#9cc2e5", "#2e74b5", "#a8d08d", "#538135", "#e00000", "#f5b800"];
+  for(let i = 0; i < n; i++){
+    teile.push({ x: innerWidth / 2 + (Math.random() - .5) * 240, y: innerHeight * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 15 - 4,
+      w: Math.random() * 7 + 4, h: Math.random() * 4 + 3, c: zufall(farben), a: Math.random() * 6, va: (Math.random() - .5) * .35 });
+  }
+  if(!laeuft){ laeuft = true; requestAnimationFrame(konfettiSchritt); }
+}
+function konfettiSchritt(){
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  teile.forEach(p => {
+    p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+  });
+  teile = teile.filter(p => p.y < cv.height + 30);
+  if(teile.length) requestAnimationFrame(konfettiSchritt);
+  else { laeuft = false; ctx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ---------- Navigation ---------- */
+let blitz = null;
+function zeigeView(v){
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + v));
+  if(v !== "blitz" && blitz) blitzAbbruch();
+  if(v === "erfolge") renderErfolge();
+  if(v === "aufgaben" && !aktuelleAufgabe) renderListe();
+  $("#popover").hidden = true;
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => zeigeView(b.dataset.view));
+
+/* ---------- Aufgabenliste ---------- */
+function renderListe(){
+  const box = $("#aufgabenListe");
+  box.innerHTML = "";
+  const intro = el("div", "card");
+  intro.innerHTML = "<h2>Trigonometrische Gleichungen lösen</h2><p>Rechne wie auf den Arbeitsblättern: isolieren → x₁ mit sin⁻¹/cos⁻¹ → x₂ über die Symmetrie → um die Periode springen → Lösungsmenge. Hol dir bei Bedarf gezielt Hilfen 💡. Unsicher? Schau in die <b>Wiederholung</b> oder den <b>Werkzeugkasten</b>.</p>" +
+    '<div class="legende"><span class="thema-blau"><span class="chip">06.1 · Periode p = 2π</span></span><span class="thema-gruen"><span class="chip">06.2 · beliebige Periode p</span></span></div>' +
+    '<div class="regeln">' +
+    '<div class="regel">✅ Sofort richtig: <b>+' + PUNKTE.ersterVersuch + '</b><br>2. Versuch: +' + PUNKTE.zweiterVersuch + ', danach +' + PUNKTE.spaeter + '</div>' +
+    '<div class="regel">💡 Jede Hilfe: <b>−' + PUNKTE.hilfeKosten + '</b> auf den Schritt<br>(mindestens 1 Punkt bleibt)</div>' +
+    '<div class="regel">🔥 ' + PUNKTE.serienLaenge + ' Schritte in Folge sofort richtig: <b>+' + PUNKTE.serienBonus + ' Bonus</b></div>' +
+    '<div class="regel">🏁 Aufgabe gelöst: <b>+' + PUNKTE.aufgabeFertig + '</b><br>★★★ ohne Fehler und ohne Hilfe</div></div>';
+  box.append(intro);
+  [false, true].forEach(sub => {
+    const B = BLATT[sub];
+    const g = el("div", thema(!sub));
+    g.append(el("div", "blatt-kopf", "<h3>" + B.nr + " " + B.titel + "</h3><small>(" + B.info + ")</small>"));
+    const grid = el("div", "karten");
+    AUFGABEN.filter(a => !!a.substitution === sub).forEach(a => {
+      const e = S.erledigt[a.id], l = S.laufend[a.id];
+      const status = e ? sterneTxt(e.sterne) + (l ? " · ▶ Übung läuft" : "") : l ? "▶ angefangen – Schritt " + (l.schritt + 1) + "/" + a.schritte.length : "neu";
+      const k = el("button", "karte" + (e ? " fertig" : ""),
+        '<span class="k-id">Aufgabe ' + a.id + '</span><span class="k-titel">' + a.titel + '</span><span class="k-gl">' + a.gleichung + '</span><span class="k-iv">' + a.intervall + '</span><span class="k-status">' + status + "</span>");
+      k.onclick = () => oeffneAufgabe(a.id);
+      grid.append(k);
+    });
+    g.append(grid);
+    box.append(g);
+  });
+}
+
+/* ---------- Aufgabe ---------- */
+let aktuelleAufgabe = null, ggbApi = null, ggbZaehler = 0, knopfLoesungen = null;
+
+function schrittDaten(s){
+  if(s.fall){
+    const keys = Object.keys(FAELLE);
+    return { frage: s.frage || "Welcher Fall liegt vor?", antworten: [FAELLE[s.fall]].concat(keys.filter(k => k !== s.fall).map(k => FAELLE[k])), hilfen: s.hilfen || [], erklaerung: s.erklaerung || "" };
+  }
+  return { frage: s.frage, antworten: s.antworten, hilfen: s.hilfen || [], erklaerung: s.erklaerung || "" };
+}
+function neuerLauf(id, wiederholung){
+  S.laufend[id] = { schritt: 0, versuche: 0, hilfen: 0, falsch: [], fehlerGesamt: 0, hilfenGesamt: 0, punkte: 0, wiederholung: wiederholung, reihenfolge: {} };
+  speichern();
+}
+function oeffneAufgabe(id){
+  const a = AUFGABEN.find(x => x.id === id);
+  aktuelleAufgabe = a; ggbApi = null;
+  if(!S.laufend[id] && !S.erledigt[id]) neuerLauf(id, false);
+  $("#aufgabenListe").hidden = true;
+  const d = $("#aufgabeDetail");
+  d.hidden = false;
+  d.className = thema(!a.substitution);
+  const L = S.laufend[id];
+  renderDetail(null);
+  if(L && L.schritt >= a.schritte.length) abschluss(a);
+  window.scrollTo({ top: 0, behavior: reduziert ? "auto" : "smooth" });
+}
+function zurListe(){
+  aktuelleAufgabe = null; ggbApi = null;
+  $("#aufgabeDetail").hidden = true; $("#aufgabeDetail").innerHTML = "";
+  $("#aufgabenListe").hidden = false;
+  renderListe();
+  window.scrollTo({ top: 0 });
+}
+function renderDetail(ergebnis){
+  const a = aktuelleAufgabe, d = $("#aufgabeDetail"), L = S.laufend[a.id], E = S.erledigt[a.id], B = BLATT[!!a.substitution];
+  d.innerHTML = "";
+  const zur = el("button", "btn link", "← Alle Aufgaben"); zur.onclick = zurListe; d.append(zur);
+  const kopf = el("div", "card");
+  kopf.innerHTML = '<span class="balken">' + B.nr + " · Aufgabe " + a.id + ": " + a.titel + "</span>" +
+    '<div class="tags"><span class="tag">' + B.info + "</span>" +
+    (L && L.wiederholung ? '<span class="tag tag-uebung">Übungsmodus – keine Punkte</span>' : "") +
+    (E ? '<span class="tag">' + sterneTxt(E.sterne) + "</span>" : "") + "</div>" +
+    (a.einleitung ? "<p>" + fmt(a.einleitung) + "</p>" : "") +
+    '<div class="gleichung">' + a.gleichung + '</div><div class="intervall">Gesucht: alle Lösungen für <b>' + a.intervall + "</b>" + (a.intervall.indexOf("ℝ") < 0 ? " und auf ℝ" : "") + "</div>";
+  kopf.append(el("div", "dots", "")); kopf.lastChild.id = "dots";
+  const gk = el("div", "graph-knoepfe");
+  const gb = el("button", "btn", "📈 Schaubild anzeigen");
+  const lb = el("button", "btn", "📍 Lösungen markieren");
+  lb.disabled = !E; lb.title = E ? "" : "Wird nach dem Lösen freigeschaltet";
+  knopfLoesungen = lb;
+  gk.append(gb, lb); kopf.append(gk);
+  const gbox = el("div", "ggb-box"); gbox.hidden = true; kopf.append(gbox);
+  const glg = el("div", "ggb-legende", '<i style="background:#e00000"></i>f' + (a.ggb.g ? '<i style="background:#1d3fd8"></i>g' : '<i style="background:#1d3fd8"></i>y = ' + String(a.ggb.c).replace(".", ",")) + (a.ggb.d != null ? '<i style="background:#9aa3ad"></i>Mittellinie' : "") + (a.ggb.intervall ? '<i style="background:#e69500"></i>Intervallgrenzen' : ""));
+  glg.hidden = true; kopf.append(glg);
+  gb.onclick = () => {
+    if(gbox.hidden){ gbox.hidden = false; glg.hidden = false; gb.textContent = "📈 Schaubild ausblenden"; zeigeGraph(a, gbox, false); abzeichen("graph"); }
+    else { gbox.hidden = true; glg.hidden = true; gbox.innerHTML = ""; ggbApi = null; gb.textContent = "📈 Schaubild anzeigen"; }
+  };
+  lb.onclick = () => {
+    if(gbox.hidden){ gbox.hidden = false; glg.hidden = false; gb.textContent = "📈 Schaubild ausblenden"; zeigeGraph(a, gbox, true); abzeichen("graph"); }
+    else if(ggbApi) loesungenZeigen(ggbApi, a);
+  };
+  d.append(kopf);
+  const liste = el("div", ""); liste.id = "schrittListe"; d.append(liste);
+  renderSchritte(ergebnis);
+}
+function updateDots(){
+  const a = aktuelleAufgabe, L = S.laufend[a.id], E = S.erledigt[a.id], box = $("#dots");
+  if(!box) return;
+  box.innerHTML = "";
+  a.schritte.forEach((_, i) => {
+    const voll = L ? i < L.schritt : !!E;
+    box.append(el("span", "dot" + (voll ? " voll" : "") + (L && i === L.schritt ? " jetzt" : "")));
+  });
+}
+function renderSchritte(ergebnis){
+  const a = aktuelleAufgabe, L = S.laufend[a.id], box = $("#schrittListe");
+  box.innerHTML = "";
+  const bis = L ? Math.min(L.schritt, a.schritte.length) : a.schritte.length;
+  for(let i = 0; i < bis; i++) box.append(erledigterSchritt(a, i));
+  if(L && L.schritt < a.schritte.length) box.append(aktiverSchritt(a, L));
+  else if(!L) box.append(zusammenfassung(a, ergebnis));
+  updateDots();
+}
+function erledigterSchritt(a, i){
+  const s = schrittDaten(a.schritte[i]);
+  return el("details", "schritt erledigt",
+    '<summary><span class="haken">✓</span><span><span class="s-frage">' + (i + 1) + ". " + fmt(s.frage) + '</span><span class="s-antwort">' + fmt(s.antworten[0]) + "</span></span></summary>" +
+    (s.erklaerung ? '<div class="erkl">' + fmt(s.erklaerung) + "</div>" : ""));
+}
+function hilfeKarte(text, h, anim){ return el("div", "hilfe" + (anim ? " pop-in" : ""), '<span class="h-nr">Hilfe ' + (h + 1) + ":</span>" + fmt(text)); }
+
+function aktiverSchritt(a, L){
+  const i = L.schritt, s = schrittDaten(a.schritte[i]);
+  L.reihenfolge = L.reihenfolge || {};
+  L.falsch = L.falsch || [];
+  if(!L.reihenfolge[i]){ L.reihenfolge[i] = mischen(s.antworten.map((_, j) => j)); speichern(); }
+  const c = el("div", "card schritt aktiv pop-in");
+  c.append(el("div", "s-kopf", "Schritt " + (i + 1) + " von " + a.schritte.length));
+  c.append(el("h3", "", fmt(s.frage)));
+  const opts = el("div", "optionen");
+  L.reihenfolge[i].forEach(j => {
+    const b = el("button", "option", fmt(s.antworten[j]));
+    if(L.falsch.includes(j)){ b.disabled = true; b.classList.add("falsch"); }
+    b.onclick = () => beantworten(a, L, s, j, b, c);
+    opts.append(b);
+  });
+  c.append(opts);
+  const hl = el("div", "hilfen"); c.append(hl);
+  for(let h = 0; h < L.hilfen && h < s.hilfen.length; h++) hl.append(hilfeKarte(s.hilfen[h], h, false));
+  const hb = el("button", "btn hilfe-btn"); c.append(hb);
+  const setHB = () => {
+    if(L.hilfen >= s.hilfen.length){ hb.hidden = true; return; }
+    hb.innerHTML = "💡 Hilfe " + (L.hilfen + 1) + " von " + s.hilfen.length + (L.wiederholung ? "" : " <small>(−" + PUNKTE.hilfeKosten + " Punkte)</small>");
+  };
+  setHB();
+  hb.onclick = () => { hl.append(hilfeKarte(s.hilfen[L.hilfen], L.hilfen, true)); L.hilfen++; L.hilfenGesamt++; speichern(); setHB(); };
+  c._hb = hb;
+  c.append(el("div", "feedback"));
+  return c;
+}
+const LOB = ["Richtig!", "Stark!", "Genau!", "Super!", "Klasse!", "Perfekt!", "Sauber gelöst!"];
+function beantworten(a, L, s, j, btn, card){
+  if(card.dataset.fertig) return;
+  const fb = card.querySelector(".feedback");
+  if(j === 0){
+    card.dataset.fertig = "1";
+    card.querySelectorAll(".option").forEach(b => b.disabled = true);
+    btn.classList.add("richtig", "jubel");
+    card._hb.hidden = true;
+    const erster = L.versuche === 0;
+    let p = 0;
+    if(!L.wiederholung){
+      const basis = L.versuche === 0 ? PUNKTE.ersterVersuch : L.versuche === 1 ? PUNKTE.zweiterVersuch : PUNKTE.spaeter;
+      p = Math.max(1, basis - L.hilfen * PUNKTE.hilfeKosten);
+    }
+    L.punkte += p;
+    L.schritt++; L.versuche = 0; L.hilfen = 0; L.falsch = [];
+    if(erster){ S.serie++; S.besteSerie = Math.max(S.besteSerie, S.serie); }
+    let bonus = 0;
+    if(erster && !L.wiederholung && S.serie % PUNKTE.serienLaenge === 0){ bonus = PUNKTE.serienBonus; L.punkte += bonus; }
+    speichern();
+    gibPunkte(p, btn);
+    if(bonus) gibPunkte(bonus, $("#serieBox"), "🔥 Serie +", 550);
+    if(S.serie >= 5) abzeichen("serie5");
+    if(S.serie >= 15) abzeichen("serie15");
+    updateHeader();
+    fb.className = "feedback ok";
+    fb.innerHTML = "<b>" + (erster ? zufall(LOB) : "Richtig – diesmal hat's geklappt!") + "</b> " + fmt(s.erklaerung);
+    const letzter = L.schritt >= a.schritte.length;
+    const zeile = el("div", "weiter-zeile");
+    const w = el("button", "btn primaer", letzter ? "Aufgabe abschließen 🎉" : "Weiter →");
+    w.onclick = () => {
+      if(letzter) abschluss(a);
+      else { renderSchritte(null); const akt = $("#schrittListe").lastElementChild; if(akt) akt.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "center" }); }
+    };
+    zeile.append(w); fb.append(zeile);
+    updateDots();
+    w.focus({ preventScroll: true });
+  } else {
+    btn.disabled = true;
+    btn.classList.add("falsch");
+    btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+    L.versuche++; L.fehlerGesamt++; L.falsch.push(j);
+    const alteSerie = S.serie;
+    S.serie = 0; speichern(); updateHeader();
+    fb.className = "feedback nein";
+    fb.innerHTML = "<b>Nicht ganz.</b> " + (L.hilfen < s.hilfen.length ? "Hol dir eine Hilfe 💡 oder versuche es noch einmal." : "Lies die Hilfen noch einmal genau durch.") +
+      (alteSerie >= PUNKTE.serienLaenge ? " <small>(Deine Serie von " + alteSerie + " ist gerissen – fang eine neue an!)</small>" : "");
+  }
+}
+function abschluss(a){
+  const L = S.laufend[a.id];
+  if(!L) return;
+  const minus = L.fehlerGesamt + L.hilfenGesamt;
+  const st = minus === 0 ? 3 : minus <= 2 ? 2 : 1;
+  const vorher = S.erledigt[a.id];
+  const bonus = (!vorher && !L.wiederholung) ? PUNKTE.aufgabeFertig : 0;
+  S.erledigt[a.id] = { sterne: Math.max(st, vorher ? vorher.sterne : 0) };
+  delete S.laufend[a.id];
+  speichern();
+  renderDetail({ sterne: st, punkte: L.punkte + bonus, wiederholung: L.wiederholung });
+  const karte = document.querySelector(".fertig-karte");
+  if(karte) karte.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "center" });
+  if(bonus) gibPunkte(bonus, karte ? karte.querySelector(".pokal") : null, "🏁 Aufgabe +", 300);
+  konfetti(st === 3 ? 240 : 140);
+  abzeichen("erste");
+  if(st === 3) abzeichen("perfekt");
+  if(a.substitution) abzeichen("sub");
+  if(AUFGABEN.filter(x => !x.substitution).every(x => S.erledigt[x.id])) abzeichen("alleOhne");
+  if(AUFGABEN.filter(x => x.substitution).every(x => S.erledigt[x.id])) abzeichen("alleMit");
+  if(AUFGABEN.every(x => S.erledigt[x.id] && S.erledigt[x.id].sterne === 3)) abzeichen("alle3");
+}
+function zusammenfassung(a, erg){
+  const st = erg ? erg.sterne : (S.erledigt[a.id] ? S.erledigt[a.id].sterne : 0);
+  const c = el("div", "card fertig-karte pop-in");
+  c.innerHTML = '<div class="pokal">' + (erg ? "🏆" : "✅") + "</div><h3>" + (erg ? "Geschafft!" : "Diese Aufgabe hast du schon gelöst") + "</h3>" +
+    '<div class="grosse-sterne">' + [1, 2, 3].map(k => '<span class="stern ' + (k <= st ? "an" : "") + '" style="animation-delay:' + (k * .25) + 's">★</span>').join("") + "</div>" +
+    (erg ? "<p>" + (erg.wiederholung ? "Übungsmodus – keine Punkte, aber gut trainiert! 💪" : "+" + erg.punkte + " Punkte in dieser Aufgabe") + "</p>" : "") +
+    '<div class="loesungsmenge">' + a.loesungsmenge + "</div>" + (a.antwortsatz ? "<p>" + fmt(a.antwortsatz) + "</p>" : "") +
+    '<p class="muted"><small>★★★ ohne Fehler und Hilfen · ★★ höchstens 2 Fehler/Hilfen · ★ geschafft</small></p>';
+  const reihe = el("div", "knopfreihe");
+  const graph = el("button", "btn", "📍 Lösungen im Schaubild");
+  graph.onclick = () => { if(knopfLoesungen){ knopfLoesungen.disabled = false; knopfLoesungen.click(); knopfLoesungen.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" }); } };
+  const nochmal = el("button", "btn", "🔄 Nochmal üben");
+  nochmal.onclick = () => { neuerLauf(a.id, true); oeffneAufgabe(a.id); };
+  const idx = AUFGABEN.indexOf(a), naechste = AUFGABEN[idx + 1];
+  const weiter = el("button", "btn primaer", naechste ? "Nächste Aufgabe →" : "Zur Übersicht");
+  weiter.onclick = () => naechste ? oeffneAufgabe(naechste.id) : zurListe();
+  reihe.append(graph, nochmal, weiter);
+  c.append(reihe);
+  return c;
+}
+
+/* ---------- GeoGebra ---------- */
+let ggbLaden = null;
+function ladeGGB(){
+  if(window.GGBApplet) return Promise.resolve();
+  if(ggbLaden) return ggbLaden;
+  ggbLaden = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://www.geogebra.org/apps/deployggb.js";
+    s.onload = res;
+    s.onerror = () => { ggbLaden = null; rej(); };
+    document.head.append(s);
+  });
+  return ggbLaden;
+}
+function zeigeGraph(a, box, mitLoesungen){
+  box.innerHTML = '<div class="ggb-meldung">GeoGebra wird geladen …</div>';
+  ladeGGB().then(() => {
+    const id = "ggb" + (++ggbZaehler);
+    box.innerHTML = '<div id="' + id + '"></div>';
+    const w = Math.max(280, Math.min(box.clientWidth || 700, 940));
+    const params = {
+      appName: "graphing", width: w, height: Math.round(Math.max(260, Math.min(440, w * .6))),
+      perspective: "G", showToolBar: false, showAlgebraInput: false, showMenuBar: false,
+      showResetIcon: true, enableRightClick: false, enableShiftDragZoom: true, showZoomButtons: true,
+      appletOnLoad: api => { ggbApi = api; ggbAufbauen(api, a, mitLoesungen); }
+    };
+    new GGBApplet(params, true).inject(id);
+  }).catch(() => {
+    box.innerHTML = '<div class="ggb-meldung">GeoGebra konnte nicht geladen werden.<br>Bitte Internetverbindung prüfen.</div>';
+  });
+}
+function ggbAufbauen(api, a, mitL){
+  const g = a.ggb, cmd = c => { try{ api.evalCommand(c); }catch(e){} };
+  cmd("f(x)=" + g.f); cmd('SetColor(f,"#E00000")'); cmd("SetLineThickness(f,7)"); cmd("ShowLabel(f,true)");
+  cmd("g(x)=" + (g.g || g.c)); cmd('SetColor(g,"#1D3FD8")'); cmd("SetLineThickness(g,5)");
+  if(!g.g){ cmd('SetCaption(g,"y = ' + String(g.c).replace(".", ",") + '")'); }
+  cmd("ShowLabel(g,true)");
+  if(g.d != null && g.d !== g.c){ cmd("m(x)=" + g.d); cmd('SetColor(m,"#9AA3AD")'); cmd("SetLineStyle(m,1)"); cmd("ShowLabel(m,false)"); }
+  if(g.intervall){
+    cmd("r_1: x=" + g.intervall[0]); cmd("r_2: x=" + g.intervall[1]);
+    ["r_1", "r_2"].forEach(n => { cmd('SetColor(' + n + ',"#E69500")'); cmd("SetLineStyle(" + n + ",2)"); cmd("SetLineThickness(" + n + ",4)"); cmd("ShowLabel(" + n + ",false)"); });
+  }
+  if(g.fenster) cmd("ZoomIn(" + g.fenster[0] + "," + g.fenster[2] + "," + g.fenster[1] + "," + g.fenster[3] + ")");
+  if(mitL) loesungenZeigen(api, a);
+}
+function loesungenZeigen(api, a){
+  (a.ggb.loesungen || []).forEach((x, i) => {
+    const n = "S_{" + (i + 1) + "}";
+    try{
+      api.evalCommand(n + "=(" + x + ", f(" + x + "))");
+      api.evalCommand('SetColor(' + n + ',"#111111")');
+      api.evalCommand("SetPointSize(" + n + ",6)");
+      api.evalCommand("ShowLabel(" + n + ",true)");
+    }catch(e){}
+  });
+}
+
+/* ---------- Skizzen (SVG) ---------- */
+function skizze(o){
+  const W = o.w || 260, H = o.h || 120, b = o.b || 1;
+  const x0 = o.xmin != null ? o.xmin : -0.3, x1 = o.xmax != null ? o.xmax : 2 * Math.PI + 0.3, y0 = -1.6, y1 = 1.6;
+  const X = x => (x - x0) / (x1 - x0) * W, Y = y => H - (y - y0) / (y1 - y0) * H;
+  const fn = o.trig === "cos" ? Math.cos : Math.sin;
+  let d = "";
+  for(let k = 0; k <= 300; k++){ const x = x0 + (x1 - x0) * k / 300; d += (k ? "L" : "M") + X(x).toFixed(1) + " " + Y(fn(b * x)).toFixed(1); }
+  let s = '<svg viewBox="0 0 ' + W + " " + H + '" class="skizze" role="img" aria-label="Skizze">';
+  s += '<line class="ax" x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+  if(x0 < 0) s += '<line class="ax" y1="0" y2="' + H + '" x1="' + X(0) + '" x2="' + X(0) + '"/>';
+  if(o.achse != null) s += '<line class="achse" y1="4" y2="' + (H - 4) + '" x1="' + X(o.achse) + '" x2="' + X(o.achse) + '"/>';
+  s += '<path class="kurve" d="' + d + '"/>';
+  if(o.v != null){
+    s += '<line class="gerade" x1="0" x2="' + W + '" y1="' + Y(o.v) + '" y2="' + Y(o.v) + '"/>';
+    if(Math.abs(o.v) <= 1){
+      const basis = o.trig === "cos" ? [Math.acos(o.v), -Math.acos(o.v)] : [Math.asin(o.v), Math.PI - Math.asin(o.v)];
+      const pkte = [];
+      basis.forEach(z => { for(let k = -6; k <= 6; k++){ const x = (z + 2 * Math.PI * k) / b; if(x >= x0 - 1e-9 && x <= x1 + 1e-9 && !pkte.some(p => Math.abs(p - x) < 1e-6)) pkte.push(x); } });
+      pkte.forEach(x => { s += '<circle class="pkt" r="4.5" cx="' + X(x) + '" cy="' + Y(o.v) + '"/>'; });
+    }
+  }
+  const ty = o.v != null && o.v > 0.6 ? Y(o.v) + 22 : Y(o.v != null ? o.v : 0) - 10;
+  (o.marken || []).forEach(m => { s += '<text x="' + X(m.x) + '" y="' + ty + '" text-anchor="middle">' + m.t + "</text>"; });
+  return s + "</svg>";
+}
+
+/* ---------- Wiederholung ---------- */
+function renderWiederholung(){
+  const v = $("#view-wiederholung");
+  v.innerHTML = '<div class="card"><h2>🔄 Wiederholung</h2><p>Die Wiederholungen von den Arbeitsblättern – Schritt für Schritt zum Aufdecken, mit Kurz-Check (je +' + PUNKTE.wdhFrage + ' Punkte, wenn du beim ersten Versuch richtig liegst).</p></div>';
+  WIEDERHOLUNG.forEach(w => {
+    const blau = w.blatt === "06.1";
+    const c = el("div", "card " + thema(blau));
+    c.innerHTML = '<span class="balken">' + w.blatt + " · " + w.titel + "</span>" + (w.text ? "<p>" + fmt(w.text) + "</p>" : "") + (w.skizze ? skizze(w.skizze) : "");
+    const tab = el("table", "rechnung");
+    c.append(tab);
+    let gezeigt = 0;
+    const knoepfe = el("div", "knopfreihe");
+    const nb = el("button", "btn primaer", "Nächster Schritt ▸");
+    const ab = el("button", "btn", "Alles zeigen");
+    knoepfe.append(nb, ab);
+    c.append(knoepfe);
+    const nach = el("p", "muted", fmt(w.nachsatz || "")); nach.hidden = true; c.append(nach);
+    const zeige = () => {
+      const r = w.rechnung[gezeigt];
+      const tr = el("tr", "neu", '<td class="gl-z">' + r[0] + '</td><td class="op">' + (r[1] || "") + '</td><td class="ex">' + fmt(r[2] || "") + "</td>");
+      tab.append(tr); gezeigt++;
+      if(gezeigt >= w.rechnung.length){ knoepfe.hidden = true; nach.hidden = !w.nachsatz; }
+    };
+    nb.onclick = zeige;
+    ab.onclick = () => { while(gezeigt < w.rechnung.length) zeige(); };
+    zeige();
+    const chk = el("div", "wdh-check", "<b>Kurz-Check</b>");
+    w.fragen.forEach((f, qi) => chk.append(wdhFrage(w.id + "_" + qi, f)));
+    c.append(chk);
+    v.append(c);
+  });
+}
+function wdhFrage(key, f){
+  const box = el("div", "wdh-frage", "<div>" + fmt(f.frage) + "</div>");
+  const opts = el("div", "optionen");
+  const fb = el("div", "wdh-fb");
+  let versuche = 0;
+  const geloest = !!S.wdh[key];
+  mischen(f.antworten.map((_, j) => j)).forEach(j => {
+    const b = el("button", "option", fmt(f.antworten[j]));
+    if(geloest){ b.disabled = true; if(j === 0) b.classList.add("richtig"); }
+    b.onclick = () => {
+      if(S.wdh[key]) return;
+      if(j === 0){
+        S.wdh[key] = true; speichern();
+        b.classList.add("richtig", "jubel");
+        opts.querySelectorAll(".option").forEach(o => o.disabled = true);
+        fb.innerHTML = "✅ " + fmt(f.erklaerung || "");
+        if(versuche === 0) gibPunkte(PUNKTE.wdhFrage, b);
+        const alle = WIEDERHOLUNG.every(w => w.fragen.every((_, qi) => S.wdh[w.id + "_" + qi]));
+        if(alle) abzeichen("wdh");
+      } else {
+        versuche++;
+        b.disabled = true; b.classList.add("falsch", "shake");
+        fb.textContent = "Nicht ganz – versuch's nochmal.";
+      }
+    };
+    opts.append(b);
+  });
+  if(geloest) fb.innerHTML = "✅ " + fmt(f.erklaerung || "");
+  box.append(opts, fb);
+  return box;
+}
+
+/* ---------- Werkzeugkasten ---------- */
+function renderWerkzeug(){
+  const v = $("#view-werkzeug");
+  v.innerHTML =
+    '<div class="card thema-blau"><span class="balken">06.1 · sin(x) oder cos(x) – Periode p = 2π</span><ol class="fahrplan">' +
+    "<li><b>Isolieren:</b> sin(x) bzw. cos(x) allein auf eine Seite bringen.</li>" +
+    "<li><b>Fall prüfen:</b> ±1, 0 oder allgemeiner Wert r?</li>" +
+    "<li><b>Umkehren:</b> x₁ = sin⁻¹(…) bzw. cos⁻¹(…) – Taschenrechner auf <b>RAD</b>.</li>" +
+    "<li><b>Zweite Lösung:</b> Sinus x₂ = π − x₁, Cosinus x₂ = −x₁.</li>" +
+    "<li><b>Springen:</b> von x₁ und x₂ um Vielfache von 2π nach links und rechts.</li>" +
+    "<li><b>Filtern:</b> nur Lösungen im Intervall in L aufnehmen.</li>" +
+    "<li><b>Auf ℝ:</b> x₁ₖ = x₁ + k·2π, x₂ₖ = x₂ + k·2π, k ∈ ℤ.</li></ol>" +
+    '<h3>Die Fälle</h3><div class="werkzeug-grid">' +
+    '<div class="fallkarte">' + skizze({ trig: "cos", v: 1 }) + "<b>cos(x) = ±1</b>Hoch-/Tiefpunkt: 1 Lösung pro Periode, weitere mit ± 2π</div>" +
+    '<div class="fallkarte">' + skizze({ trig: "cos", v: 0 }) + "<b>cos(x) = 0</b>2 Lösungen pro Periode, weitere mit ± π (halbe Periode)</div>" +
+    '<div class="fallkarte">' + skizze({ trig: "cos", v: 0.71 }) + "<b>cos(x) = r</b>2 Lösungen pro Periode, zweite über die Symmetrie</div>" +
+    '<div class="fallkarte">' + skizze({ trig: "cos", v: 1.35 }) + "<b>|r| > 1</b>keine Lösung</div>" +
+    '</div><h3 style="margin-top:14px">Zweite Lösung finden</h3><div class="werkzeug-grid">' +
+    '<div class="fallkarte">' + skizze({ trig: "sin", v: 0.71, achse: Math.PI / 2, marken: [{ x: Math.PI / 4, t: "x₁" }, { x: 3 * Math.PI / 4, t: "x₂" }] }) +
+    "<b>Sinus: x₂ = π − x₁</b>Symmetrieachse bei x = π/2</div>" +
+    '<div class="fallkarte">' + skizze({ trig: "cos", v: 0.71, xmin: -Math.PI - .3, xmax: Math.PI + .3, achse: 0, marken: [{ x: -Math.PI / 4, t: "−x₁" }, { x: Math.PI / 4, t: "x₁" }] }) +
+    "<b>Cosinus: x₂ = −x₁</b>achsensymmetrisch zur y-Achse</div>" +
+    '</div><div class="merke"><b>Merke:</b> Löse trigonometrische Gleichungen mithilfe des Arcussinus und Arcuscosinus (sin⁻¹ und cos⁻¹). Du findest dann <b>eine</b> Lösung x₁. Es gibt aber <b>unendlich</b> viele Lösungen. Weitere Lösungen findest du durch Addieren und Subtrahieren von Vielfachen der <b>Periode</b>.</div></div>' +
+
+    '<div class="card thema-gruen"><span class="balken">06.2 · sin(bx) oder cos(bx) – beliebige Periode p</span><ol class="fahrplan">' +
+    "<li><b>Isolieren:</b> sin(bx) bzw. cos(bx) allein stellen.</li>" +
+    "<li><b>Substituieren:</b> das Argument ersetzen, z. B. <span class=\"m\">π/3·x = z</span>.</li>" +
+    "<li><b>Für z lösen:</b> z₁ = sin⁻¹(…) bzw. cos⁻¹(…).</li>" +
+    "<li><b>z₂ bestimmen</b> mit den Regeln von 06.1: cos → z₂ = −z₁, sin → z₂ = π − z₁. (Bei Hoch-/Tiefpunkten nur z₁.)</li>" +
+    "<li><b>Re-Substitution:</b> zurücktauschen und nach x auflösen → x₁, x₂.</li>" +
+    "<li><b>Periode:</b> <span class=\"m\">p = 2π/b</span>.</li>" +
+    "<li><b>Springen</b> um Vielfache von <b>p</b> (nicht 2π!) und Lösungen im Intervall sammeln.</li>" +
+    "<li><b>Lösungsmenge</b> angeben, ggf. <span class=\"m\">x₁ₖ = x₁ + k·p, x₂ₖ = x₂ + k·p</span>.</li></ol>" +
+    '<div class="merke"><b>Denke immer daran:</b> sin⁻¹ und cos⁻¹ passen nur zur Periode 2π – darum erst substituieren. Liegt x₂ außerhalb des Intervalls, brauchst du es trotzdem zum Weiterspringen. Erst in der Lösungsmenge lässt du es weg.</div></div>' +
+
+    '<div class="card"><span class="balken">Exakte Werte</span><div class="tabelle-wrap"><table class="werte">' +
+    "<tr><th>x</th><td>0</td><td>π/6</td><td>π/4</td><td>π/3</td><td>π/2</td><td>π</td><td>3π/2</td></tr>" +
+    "<tr><th>sin(x)</th><td>0</td><td>1/2</td><td>√2/2</td><td>√3/2</td><td>1</td><td>0</td><td>−1</td></tr>" +
+    "<tr><th>cos(x)</th><td>1</td><td>√3/2</td><td>√2/2</td><td>1/2</td><td>0</td><td>−1</td><td>0</td></tr>" +
+    "</table></div></div>";
+}
+
+/* ---------- Glossar (untereinander, nach Lösungsweg) ---------- */
+function gId(b){ return "gl-" + b.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-"); }
+function renderGlossar(){
+  const v = $("#view-glossar");
+  v.innerHTML = '<div class="card"><h2>📖 Glossar</h2><p class="muted">Geordnet nach dem Lösungsweg – von oben nach unten gelesen ist das Glossar eine Anleitung.</p>' +
+    '<div class="leitsatz"><b>Der Lösungsweg in einem Satz:</b><br>' + GLOSSAR_LEITSATZ + "</div>" +
+    '<div class="sprung">' + GLOSSAR.map((t, i) => '<button class="btn" data-ziel="teil' + i + '">' + t.teil.split(" · ")[1] + "</button>").join("") +
+    '<button class="btn" data-ziel="teilCheck">Checkliste</button></div></div>';
+  GLOSSAR.forEach((t, i) => {
+    v.append(el("h3", "glossar-teil", t.teil)); v.lastChild.id = "teil" + i;
+    t.eintraege.forEach(g => {
+      const e = el("article", "glossar-eintrag");
+      e.id = gId(g.begriff); e.dataset.b = g.begriff;
+      let html = "<h3>" + g.begriff + "</h3><div class=\"g-text\">" + fmt(g.text) + "</div>";
+      if(g.beispiel) html += '<div class="g-box g-bsp"><b>Beispiel:</b> <span class="m">' + g.beispiel + "</span></div>";
+      if(g.merk) html += '<div class="g-box g-merk"><b>🧠 Merkhilfe:</b> ' + g.merk + "</div>";
+      if(g.fehler) html += '<div class="g-box g-fehler"><b>⚠️ Typischer Fehler:</b> ' + fmt(g.fehler) + "</div>";
+      if(g.tipp) html += '<div class="g-box g-tipp"><b>💡 Tipp:</b> ' + fmt(g.tipp) + "</div>";
+      if(g.siehe && g.siehe.length) html += '<div class="g-siehe">Siehe auch: ' + g.siehe.map(s => '<button class="siehe" data-b="' + s + '">' + s + "</button>").join("") + "</div>";
+      e.innerHTML = html;
+      v.append(e);
+    });
+  });
+  v.append(el("h3", "glossar-teil", "Teil 4 · Checkliste vor der Abgabe")); v.lastChild.id = "teilCheck";
+  const cl = el("article", "glossar-eintrag");
+  cl.innerHTML = '<ul class="checkliste">' + GLOSSAR_CHECKLISTE.map((c, i) => '<li><label><input type="checkbox" id="chk' + i + '"> ' + c + "</label></li>").join("") + "</ul>";
+  v.append(cl);
+  v.querySelectorAll(".sprung button").forEach(b => b.onclick = () => document.getElementById(b.dataset.ziel).scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "start" }));
+  v.querySelectorAll(".siehe").forEach(b => b.onclick = () => markiereGlossar(GL[b.dataset.b.toLowerCase()].begriff));
+}
+function markiereGlossar(b){
+  const d = document.getElementById(gId(b));
+  if(!d) return;
+  setTimeout(() => {
+    d.scrollIntoView({ behavior: reduziert ? "auto" : "smooth", block: "center" });
+    d.classList.remove("blink"); void d.offsetWidth; d.classList.add("blink");
+  }, 50);
+}
+
+/* ---------- Erfolge ---------- */
+function renderErfolge(){
+  const v = $("#view-erfolge");
+  const gel = AUFGABEN.filter(a => S.erledigt[a.id]).length;
+  const st = AUFGABEN.reduce((s, a) => s + (S.erledigt[a.id] ? S.erledigt[a.id].sterne : 0), 0);
+  const lv = LEVEL[levelIndex(S.punkte)];
+  const blau = AUFGABEN.filter(a => !a.substitution), gruen = AUFGABEN.filter(a => a.substitution);
+  v.innerHTML = '<div class="card"><h2>🏅 Deine Erfolge</h2><div class="stat-grid">' +
+    '<div class="stat-box"><b>' + S.punkte + "</b>Punkte</div>" +
+    '<div class="stat-box"><b>' + lv.icon + "</b>" + lv.name + "</div>" +
+    '<div class="stat-box thema-blau"><b>' + blau.filter(a => S.erledigt[a.id]).length + "/" + blau.length + "</b>Blatt 06.1</div>" +
+    '<div class="stat-box thema-gruen"><b>' + gruen.filter(a => S.erledigt[a.id]).length + "/" + gruen.length + "</b>Blatt 06.2</div>" +
+    '<div class="stat-box"><b>' + st + "/" + (AUFGABEN.length * 3) + "</b>Sterne</div>" +
+    '<div class="stat-box"><b>' + S.besteSerie + "</b>beste Serie 🔥</div>" +
+    '<div class="stat-box"><b>' + S.blitzRekord + "</b>Blitz-Rekord ⚡</div></div></div>" +
+    '<div class="card"><h3>Abzeichen (' + S.abzeichen.length + "/" + ABZEICHEN.length + ')</h3><div class="abz-grid">' +
+    ABZEICHEN.map(b => '<div class="abz ' + (S.abzeichen.includes(b.id) ? "" : "gesperrt") + '"><span class="a-icon">' + b.icon + "</span><b>" + b.name + "</b><br><small>" + b.text + "</small></div>").join("") +
+    '</div></div><div class="card"><h3>Level-Übersicht</h3><p>' +
+    LEVEL.map((l, i) => (i <= levelIndex(S.punkte) ? "<b>" : '<span class="muted">') + l.icon + " " + l.name + " (ab " + l.ab + ")" + (i <= levelIndex(S.punkte) ? "</b>" : "</span>")).join(" · ") +
+    '</p><button class="btn gefahr" id="reset">Fortschritt zurücksetzen</button></div>';
+  $("#reset").onclick = () => {
+    if(confirm("Wirklich alle Punkte, Sterne und Abzeichen löschen?")){
+      S = neuerStand(); speichern(); angezeigt = 0; updateHeader(); renderErfolge(); renderListe(); renderWiederholung(); renderBlitzStart();
+    }
+  };
+}
+
+/* ---------- Blitzrunde ---------- */
+function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while(b){ [a, b] = [b, a % b]; } return a || 1; }
+function piTxt(n, d){
+  if(n === 0) return "0";
+  const g = gcd(n, d); n /= g; d /= g;
+  const z = (n === 1 ? "" : String(n)) + "π";
+  return d === 1 ? z : z + "/" + d;
+}
+function mitDistraktoren(richtig, pool){
+  return [richtig].concat(mischen(pool.filter(x => x !== richtig)).slice(0, 3));
+}
+function blitzAnzahl(){
+  const t = zufall(["sin", "cos"]);
+  const w = zufall([{ t: "1", n: 1 }, { t: "−1", n: 1 }, { t: "0", n: 2 }, { t: "1/2", n: 2 }, { t: "−√3/2", n: 2 }, { t: "0,8", n: 2 }, { t: "1,2", n: 0 }, { t: "−2", n: 0 }, { t: "√2/2", n: 2 }, { t: "−0,4", n: 2 }]);
+  const txt = ["keine Lösung", "1 Lösung", "2 Lösungen"];
+  return { frage: "Wie viele Lösungen hat <b>" + t + "(x) = " + w.t + "</b> pro Periode?", antworten: [txt[w.n]].concat(txt.filter((_, i) => i !== w.n)) };
+}
+function blitzZweite(){
+  const t = zufall(["sin", "cos"]);
+  const n = zufall([2, 3, 4, 8, 9, 10]);
+  const richtig = t === "sin" ? 12 - n : -n;
+  const ant = [richtig];
+  [12 - n, -n, n + 12, 24 - n, n + 6, 6 - n].forEach(k => { if(!ant.includes(k) && k !== n && ant.length < 4) ant.push(k); });
+  const f = k => k < 0 ? "−" + piTxt(-k, 12) : piTxt(k, 12);
+  return { frage: "<b>" + t + "(x) = c</b> hat die Lösung x₁ = " + piTxt(n, 12) + ". Wie lautet x₂ nach der Regel von Blatt 06.1?", antworten: ant.map(k => "x₂ = " + f(k)) };
+}
+function blitzSprung(){
+  const w = zufall([
+    { q: "sin(x) = 0, x₁ = 0", a: "± π" }, { q: "cos(x) = 1, x₁ = 0", a: "± 2π" }, { q: "cos(x) = 0, x₁ = π/2", a: "± π" },
+    { q: "sin(x) = −1, x₁ = 3π/2", a: "± 2π" }, { q: "cos(2x) = 0 (p = π), x₁ = π/4", a: "± π/2" },
+    { q: "sin(π/2·x) = 1 (p = 4), x₁ = 1", a: "± 4" }, { q: "cos(π/4·x) = 0 (p = 8), x₁ = 2", a: "± 4" },
+    { q: "sin(π/3·x) = −1 (p = 6), x₁ = 4,5", a: "± 6" }
+  ]);
+  return { frage: "<b>" + w.q + "</b>. Um wie viel springst du zu den nächsten Lösungen?", antworten: mitDistraktoren(w.a, ["± π", "± 2π", "± π/2", "± 4", "± 2", "± 6", "± 8", "± 3"]) };
+}
+function blitzPeriode(){
+  const w = zufall([{ a: "2x", p: "π" }, { a: "3x", p: "2π/3" }, { a: "4x", p: "π/2" }, { a: "x/2", p: "4π" }, { a: "π·x", p: "2" }, { a: "π/2·x", p: "4" }, { a: "π/3·x", p: "6" }, { a: "π/6·x", p: "12" }, { a: "π/4·x", p: "8" }]);
+  const t = zufall(["sin", "cos"]);
+  return { frage: "Welche Periode hat <b>f(x) = " + t + "(" + w.a + ")</b>?", antworten: mitDistraktoren(w.p, ["π", "2π/3", "π/2", "4π", "2", "4", "6", "12", "2π", "8", "π/3"]).map(x => "p = " + x) };
+}
+function blitzResub(){
+  const w = zufall([
+    { s: "2x = z", z: "π/3", x: "π/6", d: ["2π/3", "π/3", "π/2"] },
+    { s: "π/2·x = z", z: "π/6", x: "1/3", d: ["π²/12", "π/3", "3"] },
+    { s: "π/3·x = z", z: "π/3", x: "1", d: ["π²/9", "π/9", "3"] },
+    { s: "3x = z", z: "π/2", x: "π/6", d: ["3π/2", "π/2", "π/3"] },
+    { s: "π/4·x = z", z: "π/2", x: "2", d: ["π²/8", "1/2", "π/8"] },
+    { s: "π/6·x = z", z: "5π/6", x: "5", d: ["5π²/36", "5/6", "1/5"] },
+    { s: "2x = z", z: "−π/3", x: "−π/6", d: ["−2π/3", "π/6", "−π/3"] }
+  ]);
+  return { frage: "Re-Substitution: <b>" + w.s + "</b> und z₁ = " + w.z + ". Wie groß ist x₁?", antworten: [w.x].concat(w.d).map(x => "x₁ = " + x) };
+}
+const BLITZ_TYPEN = [blitzAnzahl, blitzZweite, blitzZweite, blitzSprung, blitzPeriode, blitzResub];
+
+function renderBlitzStart(){
+  const v = $("#view-blitz");
+  v.innerHTML = '<div class="card blitz-start"><div class="blitz-icon">⚡</div><h2>Blitzrunde</h2>' +
+    "<p>" + PUNKTE.blitzDauer + " Sekunden – so viele Fragen wie möglich: Anzahl der Lösungen, zweite Lösung, Springen, Periode und Re-Substitution.</p>" +
+    "<p>Jede richtige Antwort: <b>+" + PUNKTE.blitzRichtig + " Punkte</b>. Dein Rekord: <b>" + S.blitzRekord + "</b> richtige.</p>" +
+    '<button class="btn primaer gross" id="blitzLos">Los geht\'s!</button></div>';
+  $("#blitzLos").onclick = blitzCountdown;
+}
+function blitzCountdown(){
+  const v = $("#view-blitz");
+  blitz = { countdown: true };
+  let n = 3;
+  const zeige = () => {
+    if(!blitz) return;
+    if(n === 0){ blitzStart(); return; }
+    v.innerHTML = '<div class="card"><div class="countdown">' + n + "</div></div>";
+    n--; blitz.cd = setTimeout(zeige, 800);
+  };
+  zeige();
+}
+function blitzStart(){
+  const v = $("#view-blitz");
+  blitz = { richtig: 0, falsch: 0, ende: Date.now() + PUNKTE.blitzDauer * 1000, sperre: false };
+  v.innerHTML = '<div class="card"><div class="blitz-top"><span>⏱ <b id="bzZeit">' + PUNKTE.blitzDauer + '</b> s</span><span>✔ <b id="bzRichtig">0</b></span></div>' +
+    '<div class="bar zeit"><i id="bzBar" style="width:100%"></i></div><div class="bz-frage" id="bzFrage"></div><div class="optionen" id="bzOpt"></div></div>';
+  blitzFrage();
+  blitz.timer = setInterval(() => {
+    const rest = blitz.ende - Date.now();
+    $("#bzZeit").textContent = Math.max(0, Math.ceil(rest / 1000));
+    $("#bzBar").style.width = Math.max(0, rest / (PUNKTE.blitzDauer * 10)) + "%";
+    if(rest <= 0) blitzEnde();
+  }, 100);
+}
+function blitzFrage(){
+  const q = zufall(BLITZ_TYPEN)();
+  $("#bzFrage").innerHTML = q.frage;
+  const box = $("#bzOpt"); box.innerHTML = "";
+  blitz.sperre = false;
+  mischen(q.antworten.map((_, j) => j)).forEach(j => {
+    const b = el("button", "option", q.antworten[j]);
+    b.dataset.j = j;
+    b.onclick = () => {
+      if(!blitz || blitz.sperre) return;
+      blitz.sperre = true;
+      if(j === 0){
+        blitz.richtig++; $("#bzRichtig").textContent = blitz.richtig;
+        b.classList.add("richtig", "jubel");
+        gibPunkte(PUNKTE.blitzRichtig, b);
+        setTimeout(() => blitz && blitzFrage(), 380);
+      } else {
+        blitz.falsch++;
+        b.classList.add("falsch", "shake");
+        box.querySelectorAll(".option").forEach(o => { if(o.dataset.j === "0") o.classList.add("richtig"); });
+        setTimeout(() => blitz && blitzFrage(), 1100);
+      }
+    };
+    box.append(b);
+  });
+}
+function blitzEnde(){
+  if(!blitz) return;
+  clearInterval(blitz.timer);
+  const r = blitz.richtig, f = blitz.falsch;
+  const rekord = r > S.blitzRekord;
+  if(rekord){ S.blitzRekord = r; speichern(); }
+  if(r >= PUNKTE.blitzAbzeichen) abzeichen("blitz");
+  blitz = null;
+  const v = $("#view-blitz");
+  v.innerHTML = '<div class="card blitz-start pop-in"><div class="pokal">' + (rekord ? "🏆" : "⚡") + "</div><h2>" + (rekord ? "Neuer Rekord!" : "Zeit um!") + "</h2>" +
+    "<p><b>" + r + "</b> richtig, " + f + " falsch → <b>+" + (r * PUNKTE.blitzRichtig) + " Punkte</b></p><p class=\"muted\">Rekord: " + S.blitzRekord + "</p>" +
+    '<button class="btn primaer gross" id="blitzNochmal">Nochmal!</button></div>';
+  $("#blitzNochmal").onclick = blitzCountdown;
+  if(rekord && r > 0) konfetti(200);
+}
+function blitzAbbruch(){
+  if(blitz){ clearInterval(blitz.timer); clearTimeout(blitz.cd); }
+  blitz = null;
+  renderBlitzStart();
+}
+
+/* ---------- Start ---------- */
+document.title = APP_TITEL;
+$("#appTitel").textContent = APP_TITEL;
+$("#punkte").textContent = S.punkte;
+renderListe();
+renderWiederholung();
+renderWerkzeug();
+renderGlossar();
+renderBlitzStart();
+updateHeader();
+window.addEventListener("resize", () => { if(laeuft){ cv.width = innerWidth; cv.height = innerHeight; } });
+})();
+</script>
+</body>
+</html>
