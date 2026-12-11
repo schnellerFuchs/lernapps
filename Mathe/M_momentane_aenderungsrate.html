@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Von der Durchschnitts- zur Momentangeschwindigkeit</title>
+<style>
+:root{--blue:#2563eb;--orange:#ea580c;--green:#16a34a;--purple:#7c3aed;--ink:#1e293b;--muted:#64748b;--bg:#f1f5f9;--line:#e2e8f0}
+*{box-sizing:border-box}
+html{font-size:16px}
+html.big{font-size:20px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:.5rem .8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+header h1{font-size:1rem;margin:0 .6rem 0 0;white-space:nowrap}
+nav{display:flex;gap:.3rem;flex-wrap:wrap;flex:1}
+nav button{border:1px solid var(--line);background:#f8fafc;border-radius:999px;padding:.3rem .75rem;font:inherit;font-size:.85rem;cursor:pointer;color:var(--ink)}
+nav button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+#bigBtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:.3rem .6rem;font:inherit;font-size:.85rem;cursor:pointer}
+main{max-width:1150px;margin:0 auto;padding:1rem}
+section{display:none}
+section.active{display:block}
+h2{font-size:1.4rem;margin:.3rem 0 .8rem}
+h3{font-size:1.05rem;margin:.2rem 0 .5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;margin:0 0 1rem}
+.auftrag{border-left:6px solid var(--blue);background:#eff6ff}
+.merke{border-left:6px solid var(--green);background:#f0fdf4}
+.hinweis{border-left:6px solid #f59e0b;background:#fffbeb}
+.auftrag>b:first-child,.merke>b:first-child,.hinweis>b:first-child{display:block;margin-bottom:.3rem;font-size:1.02rem}
+.auftrag ol,.merke ul{margin:.2rem 0;padding-left:1.3rem}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:1rem;align-items:start}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+@media(max-width:820px){.grid2,.grid2e{grid-template-columns:1fr}}
+svg.chart{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+svg.drag{touch-action:none;cursor:crosshair}
+svg.scene{width:100%;height:auto;display:block}
+svg.gauge{width:100%;max-width:260px;display:block;margin:0 auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.55rem 0}
+.ctrl label{display:flex;align-items:center;gap:.4rem}
+button.b{border:1px solid #cbd5e1;background:#fff;border-radius:9px;padding:.38rem .75rem;font:inherit;font-size:.92rem;cursor:pointer;color:var(--ink)}
+button.b:hover{background:#f1f5f9}
+button.b.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff}
+button.p:hover{background:#1d4ed8}
+input[type=range]{width:220px;max-width:60vw;accent-color:var(--blue)}
+.readout{font-variant-numeric:tabular-nums;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-size:1.02rem}
+.readout .big{font-size:1.25rem;font-weight:700}
+.or{color:var(--orange);font-weight:700}
+.gr{color:var(--green);font-weight:700}
+.bl{color:var(--blue);font-weight:700}
+.pu{color:var(--purple);font-weight:700}
+.muted{color:var(--muted);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:right}
+th{background:#f8fafc;text-align:center}
+td:first-child{text-align:center}
+tr.newrow td{animation:hl 1.2s ease}
+@keyframes hl{from{background:#fef3c7}to{background:transparent}}
+.navbtns{display:flex;justify-content:space-between;margin:1rem 0 2rem}
+.formula{font-size:1.15rem;text-align:center;margin:.5rem 0;font-family:"Cambria Math","Times New Roman",serif}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .2em}
+.task{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:0 0 .9rem;background:#fff}
+.task h3 .pts{float:right;color:var(--muted);font-weight:400;font-size:.85rem}
+.task input[type=text]{width:7.5rem;font:inherit;padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:7px;text-align:right}
+.task input.ok{border-color:var(--green);background:#f0fdf4}
+.task input.bad{border-color:#dc2626;background:#fef2f2}
+.fb{margin-left:.4rem;font-weight:600}
+.fb.ok{color:var(--green)}
+.fb.bad{color:#dc2626}
+.sol{display:none;margin-top:.5rem;background:#f8fafc;border-radius:8px;padding:.5rem .7rem;border:1px dashed #cbd5e1}
+.sol.show{display:block}
+.mc label{display:block;padding:.25rem .3rem;border-radius:6px;cursor:pointer}
+.mc label:hover{background:#f1f5f9}
+.reveal{display:none}
+.reveal.show{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.88rem;margin:.3rem 0}
+.legend span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:.35rem;vertical-align:middle;background:currentColor}
+.flash{transition:opacity .6s}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 Momentane Änderungsrate</h1>
+  <nav id="nav"></nav>
+  <button id="bigBtn" title="Größere Schrift für den Beamer">A+ Beamer</button>
+</header>
+<main>
+
+<!-- ===================== SCHRITT 1 ===================== -->
+<section id="s1" data-title="1 Die Fahrt">
+<h2>1 · Von Bruchsal nach Frankfurt: die Durchschnittsgeschwindigkeit</h2>
+<div class="card">
+  Familie Weber fährt von <b>Bruchsal</b> nach <b>Frankfurt</b>. Die Strecke ist (vereinfacht) <b>120 km</b> lang, die Fahrt dauert <b>1,5 h</b> (= 90 min).
+  Unterwegs geht es durch die Stadt, über die Autobahn, durch eine Baustelle und zum Schluss durch die Frankfurter Innenstadt.
+  Das <span class="bl">Weg-Zeit-Schaubild</span> zeigt, welche Strecke <i>s</i> (in km) nach der Zeit <i>t</i> (in h) zurückgelegt ist.
+</div>
+<div class="card auftrag"><b>Arbeitsauftrag</b>
+<ol>
+  <li>Berechne die Durchschnittsgeschwindigkeit für die gesamte Fahrt.</li>
+  <li>Starte die Animation. Neben dem echten Auto fährt ein grau gestricheltes <b>„Durchschnittsauto“</b> mit immer gleicher Geschwindigkeit. Vergleiche die beiden Autos und ihre Graphen.</li>
+  <li>Wähle mit den Reglern (oder durch Ziehen im Schaubild) andere Zeitabschnitte, z. B. das Autobahnstück. Wie hängen die Steigung der <span class="or">orangen Geraden</span> und die Durchschnittsgeschwindigkeit zusammen?</li>
+</ol>
+</div>
+<div class="card">
+  <svg id="tripRoad" class="scene"></svg>
+  <div class="ctrl"><button class="b p" id="tripPlay">▶ Fahrt abspielen</button><span id="tripClock" class="muted"></span></div>
+  <div class="grid2">
+    <div>
+      <h3>Weg-Zeit-Schaubild</h3>
+      <svg id="tripChart" class="chart drag"></svg>
+      <div class="legend"><span style="color:var(--blue)">Fahrt s(t)</span><span style="color:var(--orange)">Sekante</span><span style="color:#94a3b8">Durchschnittsauto</span></div>
+    </div>
+    <div>
+      <h3>Tacho</h3>
+      <svg id="tripGauge" class="gauge"></svg>
+      <h3>Geschwindigkeit-Zeit-Schaubild</h3>
+      <svg id="tripV" class="chart"></svg>
+      <div class="legend"><span style="color:var(--purple)">Tachogeschw. v(t)</span><span style="color:var(--orange)">Ø im Intervall</span></div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <label>Start t₁ <input type="range" id="t1" min="0" max="1.5" step="0.05" value="0"><b id="t1v"></b></label>
+    <label>Ende t₂ <input type="range" id="t2" min="0" max="1.5" step="0.05" value="1.5"><b id="t2v"></b></label>
+  </div>
+  <div class="ctrl">
+    <button class="b" data-iv="0,1.5">Gesamte Fahrt</button>
+    <button class="b" data-iv="0.25,1">Autobahnstück</button>
+    <button class="b" data-iv="0,0.25">Stadt (Anfang)</button>
+    <button class="b" data-iv="1,1.5">Baustelle + Innenstadt</button>
+  </div>
+  <div class="readout" id="tripRead"></div>
+</div>
+<div class="card merke"><b>Merke: Durchschnittsgeschwindigkeit = Sekantensteigung</b>
+  Die Durchschnittsgeschwindigkeit im Zeitintervall [t₁; t₂] ist die Steigung der <span class="or">Sekante</span> durch die Punkte (t₁ | s(t₁)) und (t₂ | s(t₂)):
+  <div class="formula">v<sub>D</sub> = <span class="frac"><span>Δs</span><span>Δt</span></span> = <span class="frac"><span>s(t₂) − s(t₁)</span><span>t₂ − t₁</span></span></div>
+  Diesen Quotienten nennt man <b>Differenzenquotient</b>. Er gibt die <b>mittlere (durchschnittliche) Änderungsrate</b> im Intervall [t₁; t₂] an.<br>
+  <b>Aber:</b> Über eine lange Zeit sagt v<sub>D</sub> kaum etwas darüber, wie schnell das Auto in einem <i>bestimmten Moment</i> ist. Der Tacho zeigt ganz andere Werte. Deshalb betrachten wir als Nächstes <b>immer kürzere Zeitintervalle</b>.
+</div>
+<div class="navbtns"><span></span><button class="b p" data-go="2">Weiter: Der Blitzer →</button></div>
+</section>
+
+<!-- ===================== SCHRITT 2 ===================== -->
+<section id="s2" data-title="2 Der Blitzer">
+<h2>2 · Der Blitzer: Messen auf immer kürzeren Intervallen</h2>
+<div class="card">
+  Ein Blitzer kann nicht „in einem Zeitpunkt“ messen. Ein <b>Laser-Blitzer</b> am Straßenrand schickt kurz hintereinander Laserimpulse auf das Auto und misst so <b>zweimal</b>, wo das Auto gerade ist.
+  Aus dem gefahrenen Weg Δs zwischen den beiden Messungen und der Zeit Δt dazwischen berechnet er eine <b>Durchschnittsgeschwindigkeit</b>. Echte Geräte messen dabei nur Sekundenbruchteile lang.<br>
+  Ein Auto beschleunigt nach dem Ortsausgang. Für seinen Weg gilt <b>s(t) = t²</b> (t in Sekunden, s in Metern).
+  Die <b>1. Messung (Punkt P)</b> erfolgt nach <b>t = 10 s</b>, das Auto ist dann bei s(10) = 100 m. Die <b>2. Messung (Punkt Q)</b> folgt Δt Sekunden später. Wie schnell ist das Auto <i>genau</i> bei der 1. Messung?
+</div>
+<div class="card hinweis"><b>⚠ Hinweis zu den Einheiten</b>
+  Weil die Messzeiten hier nur Sekunden oder Bruchteile davon dauern, rechnen wir in diesem Abschnitt mit <b>Metern</b> und <b>Sekunden</b>. Die Geschwindigkeit kommt dann in <b>m/s</b> heraus.
+  Zum Vergleich mit dem Tacho rechnen wir in km/h um:
+  <div class="formula">1 <span class="frac"><span>m</span><span>s</span></span> = <span class="frac"><span>3600 m</span><span>1 h</span></span> = 3,6 <span class="frac"><span>km</span><span>h</span></span> &nbsp;&nbsp;⇒&nbsp;&nbsp; <b>m/s · 3,6 = km/h</b></div>
+  Die App zeigt deshalb immer beide Einheiten an.
+</div>
+<div class="card auftrag"><b>Arbeitsauftrag</b>
+<ol>
+  <li>Spiele die Blitzer-Szene ab und beobachte die beiden Messungen.</li>
+  <li>Wähle nacheinander Δt = 4 s; 2 s; 1 s; 0,5 s; 0,1 s; 0,01 s. Die Werte landen automatisch in der Tabelle.</li>
+  <li>Beschreibe, wie sich die <span class="or">Sekante</span> und die Durchschnittsgeschwindigkeit verändern.</li>
+  <li>Zoome in das Schaubild hinein. Was fällt dir am Graphen auf?</li>
+  <li>Gegen welchen Wert „strebt“ die Durchschnittsgeschwindigkeit? Prüfe auch mit „Q links von P“.</li>
+</ol>
+</div>
+<div class="card">
+  <h3>Messtabelle <span class="muted">(Q rechts von P)</span></h3>
+  <table id="secTable"><thead><tr><th>Δt in s</th><th>Δs = s(10+Δt) − s(10) in m</th><th>v<sub>D</sub> = Δs/Δt in m/s</th><th>v<sub>D</sub> in km/h</th></tr></thead><tbody></tbody></table>
+  <div class="ctrl"><button class="b" id="addRow">Aktuellen Wert eintragen</button><button class="b" id="clearTab">Tabelle leeren</button></div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:1rem 0">
+  <svg id="radarScene" class="scene"></svg>
+  <div class="ctrl"><button class="b p" id="radarPlay">▶ Szene abspielen</button><span id="radarClock" class="muted"></span></div>
+  <div class="grid2">
+    <div>
+      <svg id="secChart" class="chart"></svg>
+      <div class="legend"><span style="color:var(--blue)">s(t) = t²</span><span style="color:var(--orange)">Sekante PQ (1. und 2. Messung)</span><span style="color:var(--green)">Tangente in P</span></div>
+      <div class="ctrl"><span>Zoom:</span>
+        <button class="b zoom on" data-z="1">1×</button><button class="b zoom" data-z="4">4×</button><button class="b zoom" data-z="20">20×</button><button class="b zoom" data-z="100">100×</button>
+      </div>
+    </div>
+    <div>
+      <div class="ctrl" style="margin-top:0"><span>Δt =</span>
+        <button class="b dtb" data-dt="4">4</button><button class="b dtb" data-dt="2">2</button><button class="b dtb" data-dt="1">1</button><button class="b dtb" data-dt="0.5">0,5</button><button class="b dtb" data-dt="0.1">0,1</button><button class="b dtb" data-dt="0.01">0,01</button><button class="b dtb" data-dt="0.001">0,001</button>
+      </div>
+      <div class="ctrl"><label>feiner: <input type="range" id="dtSlider" min="0" max="1000" value="700"></label></div>
+      <div class="ctrl">
+        <label><input type="checkbox" id="leftChk"> Q links von P</label>
+        <label><input type="checkbox" id="tanChk"> Tangente zeigen</label>
+      </div>
+      <div class="ctrl"><button class="b p" id="limitAnim">▶ Δt → 0 animieren</button></div>
+      <div class="readout" id="secRead"></div>
+    </div>
+  </div>
+</div>
+<div class="card merke"><b>Merke: Von der Sekante zur Tangente</b>
+  <ul>
+    <li>Wird Δt immer kleiner, nähert sich die Durchschnittsgeschwindigkeit immer mehr einem festen Wert, hier <b>20 m/s = 72 km/h</b>. Diesen Wert nennt man die <b>Momentangeschwindigkeit</b> (Tachogeschwindigkeit) zum Zeitpunkt t = 10 s.</li>
+    <li>Die <span class="or">Sekanten</span> nähern sich dabei immer mehr einer Grenzgeraden, der <span class="gr">Tangente</span> in P.</li>
+    <li>Zoomt man stark hinein, sieht der Graph fast wie eine Gerade aus, nämlich wie die Tangente.</li>
+  </ul>
+  <b>Die Steigung der Tangente in P ist die Momentangeschwindigkeit zum Zeitpunkt t = 10 s.</b>
+</div>
+<div class="navbtns"><button class="b" data-go="1">← Zurück</button><button class="b p" data-go="3">Weiter: Tangente und Tacho →</button></div>
+</section>
+
+<!-- ===================== SCHRITT 3 ===================== -->
+<section id="s3" data-title="3 Tangente = Tacho">
+<h2>3 · Tangentensteigung = Tachogeschwindigkeit</h2>
+<div class="card">
+  Wir bleiben beim Auto mit <b>s(t) = t²</b>. Jetzt kannst du den Punkt P frei verschieben. Die <span class="gr">Tangente</span> mit ihrem Steigungsdreieck (Δt = 1 s) zeigt dir die Steigung des Graphen in P. Daneben läuft der Tacho mit.
+</div>
+<div class="card auftrag"><b>Arbeitsauftrag</b>
+<ol>
+  <li>Verschiebe P mit dem Regler oder durch Ziehen im Schaubild. Vergleiche die Steigung der Tangente mit dem Tacho.</li>
+  <li>Bestimme die Momentangeschwindigkeit für t = 2 s, 5 s, 8 s und 12 s. Stelle eine Vermutung für v(t) auf.</li>
+  <li>Beobachte die <span class="pu">Spur</span> im Geschwindigkeit-Zeit-Schaubild. Woher kennst du das schon? (Stichwort: grafisches Differenzieren)</li>
+</ol>
+</div>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <h3>Weg-Zeit-Schaubild</h3>
+      <svg id="tanChart" class="chart drag"></svg>
+      <div class="ctrl"><label>t₀ <input type="range" id="t0" min="0" max="14" step="0.1" value="10"><b id="t0v"></b></label>
+        <button class="b p" id="tanPlay">▶ Abspielen</button></div>
+    </div>
+    <div>
+      <h3>Tacho</h3>
+      <svg id="tanGauge" class="gauge"></svg>
+      <div class="readout" id="tanRead"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:.8rem">Geschwindigkeit-Zeit-Schaubild</h3>
+  <svg id="tanV" class="chart" style="max-width:760px"></svg>
+  <div class="ctrl"><label><input type="checkbox" id="showVfull"> ganzen Graphen von v zeigen</label><button class="b" id="clearTrace">Spur löschen</button></div>
+</div>
+<div class="card merke"><b>Merke</b>
+  Die <b>Momentangeschwindigkeit</b> zum Zeitpunkt t₀ ist die <span class="gr">Steigung der Tangente</span> an das Weg-Zeit-Schaubild im Punkt P(t₀ | s(t₀)).
+  Trägt man diese Steigungen für alle Zeitpunkte auf, erhält man das <span class="pu">Geschwindigkeit-Zeit-Schaubild</span>. Das ist das Schaubild der <b>Ableitungsfunktion</b>: <b>v(t) = s′(t)</b>.
+</div>
+<div class="navbtns"><button class="b" data-go="2">← Zurück</button><button class="b p" data-go="4">Weiter: Zurück zur Fahrt →</button></div>
+</section>
+
+<!-- ===================== SCHRITT 4 ===================== -->
+<section id="s4" data-title="4 Tacho der Fahrt">
+<h2>4 · Zurück zur Fahrt: der Tacho im Schaubild</h2>
+<div class="card">
+  Jetzt sehen wir uns die Fahrt Bruchsal–Frankfurt noch einmal an, aber mit der <span class="gr">Tangente</span> statt mit der Sekante. Hier rechnen wir wieder in <b>km</b> und <b>h</b>. Das Steigungsdreieck hat die Breite Δt = 0,25 h (= 15 min).
+</div>
+<div class="card auftrag"><b>Arbeitsauftrag</b>
+<ol>
+  <li>Finde die Stelle, an der der Tacho den größten Wert anzeigt. Wie sieht der Graph dort aus?</li>
+  <li>Wo zeigt der Tacho etwa 80 km/h? Kontrolliere über das Steigungsdreieck.</li>
+  <li>Wie sieht der Graph aus, wenn das Auto steht oder sehr langsam fährt?</li>
+</ol>
+</div>
+<div class="card">
+  <div class="grid2">
+    <div>
+      <svg id="trip2Chart" class="chart drag"></svg>
+      <div class="ctrl"><label>t <input type="range" id="tT" min="0" max="1.5" step="0.01" value="0.55"><b id="tTv"></b></label>
+        <button class="b p" id="trip2Play">▶ Abspielen</button></div>
+    </div>
+    <div>
+      <svg id="trip2Gauge" class="gauge"></svg>
+      <div class="readout" id="trip2Read"></div>
+    </div>
+  </div>
+  <svg id="trip2V" class="chart" style="max-width:760px;margin-top:.6rem"></svg>
+</div>
+<div class="card merke"><b>Merke: Zusammenfassung</b>
+  <table>
+    <tr><th></th><th>im Schaubild</th><th>rechnerisch</th><th>bei Weg-Zeit</th></tr>
+    <tr><td><b>mittlere Änderungsrate</b><br><span class="muted">= Differenzenquotient</span></td><td style="text-align:left"><span class="or">Sekantensteigung</span></td>
+      <td style="text-align:center"><div class="formula" style="margin:.2rem 0"><span class="frac"><span>s(t₂) − s(t₁)</span><span>t₂ − t₁</span></span></div></td>
+      <td style="text-align:left">Durchschnittsgeschwindigkeit v<sub>D</sub></td></tr>
+    <tr><td><b>momentane Änderungsrate</b><br><span class="muted">= erste Ableitung an der Stelle t₀</span></td><td style="text-align:left"><span class="gr">Tangentensteigung</span></td>
+      <td style="text-align:center"><div class="formula" style="margin:.2rem 0">s′(t₀)</div></td>
+      <td style="text-align:left">Momentangeschwindigkeit (Tacho)<br>= <b>erste Ableitung an der Stelle t₀</b>: v(t₀) = s′(t₀)</td></tr>
+  </table>
+  <p style="margin:.6rem 0 0">Die momentane Änderungsrate erhält man, indem man die mittlere Änderungsrate auf immer kleineren Intervallen berechnet. Die Sekante geht dabei in die Tangente über.</p>
+</div>
+<div class="navbtns"><button class="b" data-go="3">← Zurück</button><button class="b p" data-go="5">Weiter: Mit dem Term →</button></div>
+</section>
+
+<!-- ===================== SCHRITT 5 ===================== -->
+<section id="s5" data-title="5 Mit dem Term">
+<h2>5 · Mit dem Funktionsterm: die Ableitung rechnet für uns</h2>
+<div class="card">
+  In Schritt 2 haben wir mühsam immer kürzere Intervalle ausgerechnet und gesehen: v<sub>D</sub> strebt gegen 20 m/s. Die <b>Ableitungsregeln</b>, die ihr schon kennt, liefern dieses Ergebnis direkt.
+  <div class="ctrl"><button class="b p" id="revealBtn">Nächster Schritt ▶</button></div>
+  <div class="reveal" data-r="1"><div class="formula">s(t) = t²</div></div>
+  <div class="reveal" data-r="2"><div class="formula">Potenzregel: &nbsp; s′(t) = 2t</div></div>
+  <div class="reveal" data-r="3"><div class="formula">s′(10) = 2 · 10 = <b>20</b> &nbsp;&nbsp;→&nbsp;&nbsp; v(10) = 20 m/s = 20 · 3,6 km/h = <b>72 km/h</b></div></div>
+  <div class="reveal" data-r="4"><p>✔ Genau der Wert, gegen den die Durchschnittsgeschwindigkeiten in der Messtabelle gestrebt sind!<br>
+  Die Ableitungsfunktion s′ gibt also zu jedem Zeitpunkt die <b>Momentangeschwindigkeit</b> an: <b>v(t) = s′(t)</b>.</p></div>
+</div>
+<div class="card">
+  <h3>Rechner: Ableitung vs. kleines Intervall</h3>
+  <p style="margin:.2rem 0">Funktion: <b>s(t) = t²</b> &nbsp;(t in s, s in m) &nbsp;&nbsp;⇒&nbsp;&nbsp; <b>s′(t) = 2t</b></p>
+  <div class="ctrl"><label>t₀ = <input type="text" id="calcT" value="7" style="width:5rem;font:inherit;padding:.25rem .4rem;border:1px solid #cbd5e1;border-radius:7px;text-align:right"> s</label><button class="b p" id="calcBtn">Berechnen</button></div>
+  <div class="readout" id="calcRead"></div>
+</div>
+<div class="card merke"><b>Merke: Ableitung als momentane Änderungsrate</b>
+  Für eine Funktion f ist <b>f′(x₀)</b>
+  <ul>
+    <li><b>grafisch</b> die Steigung der Tangente an das Schaubild von f im Punkt P(x₀ | f(x₀)),</li>
+    <li><b>inhaltlich</b> die <b>momentane Änderungsrate</b> von f an der Stelle x₀.</li>
+  </ul>
+  Die Einheit der Änderungsrate ist immer <b>„Einheit von y pro Einheit von x“</b>, z. B. km pro h, m pro s, Liter pro Minute oder € pro Stück.
+  <table style="margin-top:.6rem">
+    <tr><th>Bestand f</th><th>Änderungsrate f′</th></tr>
+    <tr><td>Weg s(t) in km</td><td style="text-align:left">Geschwindigkeit in km/h</td></tr>
+    <tr><td>Wassermenge V(t) in Litern</td><td style="text-align:left">Zufluss in Litern pro Minute</td></tr>
+    <tr><td>Gesamtkosten K(x) in €</td><td style="text-align:left">Grenzkosten in € pro Stück</td></tr>
+    <tr><td>Einwohnerzahl N(t)</td><td style="text-align:left">Wachstum in Einwohnern pro Jahr</td></tr>
+  </table>
+</div>
+<div class="navbtns"><button class="b" data-go="4">← Zurück</button><button class="b p" data-go="6">Weiter: Übungen →</button></div>
+</section>
+
+<!-- ===================== SCHRITT 6 ===================== -->
+<section id="s6" data-title="6 Übungen">
+<h2>6 · Übungen</h2>
+<p class="muted">Gib Dezimalzahlen mit Komma oder Punkt ein. Mit „Prüfen“ bekommst du sofort eine Rückmeldung.</p>
+
+<div class="task">
+  <h3>Aufgabe 1 · Zugfahrt</h3>
+  Ein Regionalzug legt 180 km in 1,5 h zurück. Berechne seine Durchschnittsgeschwindigkeit.
+  <div class="ctrl">v<sub>D</sub> = <input type="text" data-ans="120"> km/h <button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: v<sub>D</sub> = Δs / Δt</div>
+  <div class="sol">v<sub>D</sub> = 180 km : 1,5 h = <b>120 km/h</b></div>
+</div>
+
+<div class="task">
+  <h3>Aufgabe 2 · Aus dem Schaubild ablesen</h3>
+  Das Schaubild zeigt wieder die Fahrt Bruchsal–Frankfurt. Bestimme die Durchschnittsgeschwindigkeit zwischen t = 1 h und t = 1,5 h.
+  <svg id="taskChart2" class="chart" style="max-width:620px"></svg>
+  <div class="ctrl">v<sub>D</sub> = <input type="text" data-ans="40"> km/h <button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: Lies s(1) und s(1,5) ab. Δs = s(1,5) − s(1), Δt = 0,5 h.</div>
+  <div class="sol">s(1) = 100 km, s(1,5) = 120 km ⇒ v<sub>D</sub> = (120 − 100) km : 0,5 h = <b>40 km/h</b>. Im Vergleich zum Autobahnstück ist das langsam: Baustelle und Innenstadt.</div>
+</div>
+
+<div class="task">
+  <h3>Aufgabe 3 · ICE beim Anfahren</h3>
+  Ein ICE beschleunigt aus dem Bahnhof. Für die ersten 15 Minuten gilt näherungsweise <b>s(t) = 600t²</b> (t in h, s in km, 0 ≤ t ≤ 0,25).
+  <div class="ctrl">a) Durchschnittsgeschwindigkeit in den ersten 0,25 h: v<sub>D</sub> = <input type="text" data-ans="150"> km/h</div>
+  <div class="ctrl">b) Momentangeschwindigkeit nach 0,25 h: v(0,25) = <input type="text" data-ans="300"> km/h</div>
+  <div class="ctrl"><button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: a) s(0,25) ausrechnen und durch 0,25 teilen. b) Erst s′(t) bilden, dann t = 0,25 einsetzen.</div>
+  <div class="sol">a) s(0,25) = 600 · 0,0625 = 37,5 km ⇒ v<sub>D</sub> = 37,5 km : 0,25 h = <b>150 km/h</b><br>
+  b) s′(t) = 1200t ⇒ v(0,25) = s′(0,25) = <b>300 km/h</b>. Die Momentangeschwindigkeit am Ende ist doppelt so groß wie die Durchschnittsgeschwindigkeit.</div>
+</div>
+
+<div class="task">
+  <h3>Aufgabe 4 · Blitzer, numerisch und mit Ableitung</h3>
+  Ein Auto fährt nach s(t) = t² (t in s, s in m). <span class="muted">(Einheiten: m und s, Umrechnung: m/s · 3,6 = km/h)</span>
+  <div class="ctrl">a) Durchschnittsgeschwindigkeit zwischen t = 4 s und t = 4,1 s: v<sub>D</sub> = <input type="text" data-ans="8.1"> m/s</div>
+  <div class="ctrl">b) Momentangeschwindigkeit bei t = 4 s: v(4) = <input type="text" data-ans="8"> m/s = <input type="text" data-ans="28.8"> km/h</div>
+  <div class="ctrl"><button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: a) s(4,1) = 4,1² = 16,81. b) s′(t) = 2t, danach · 3,6.</div>
+  <div class="sol">a) v<sub>D</sub> = (16,81 − 16) m : 0,1 s = <b>8,1 m/s</b><br>b) s′(t) = 2t ⇒ v(4) = <b>8 m/s</b> = 8 · 3,6 km/h = <b>28,8 km/h</b>. Der Wert aus a) ist schon eine gute Näherung.</div>
+</div>
+
+<div class="task mc" data-correct="b">
+  <h3>Aufgabe 5 · Was zeigt der Tacho?</h3>
+  Um 14:00 Uhr zeigt der Tacho eines Autos 100 km/h. Welche Aussage ist richtig?
+  <label><input type="radio" name="q5" value="a"> Das Auto fährt in der nächsten Stunde genau 100 km.</label>
+  <label><input type="radio" name="q5" value="b"> Das Auto würde in einer Stunde 100 km fahren, <i>wenn</i> es so schnell bliebe wie in diesem Moment.</label>
+  <label><input type="radio" name="q5" value="c"> Das Auto ist bisher im Durchschnitt 100 km/h gefahren.</label>
+  <label><input type="radio" name="q5" value="d"> Das Auto hat bis 14:00 Uhr 100 km zurückgelegt.</label>
+  <div class="ctrl"><button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: Der Tacho zeigt eine momentane Änderungsrate, keine Durchschnittsgeschwindigkeit und keine Strecke.</div>
+  <div class="sol"><b>b)</b> 100 km/h ist die Momentangeschwindigkeit, also die Steigung der Tangente im Weg-Zeit-Schaubild um 14:00 Uhr. Wie weit das Auto tatsächlich fährt, hängt davon ab, wie sich die Geschwindigkeit danach ändert.</div>
+</div>
+
+<div class="task mc" data-correct="B">
+  <h3>Aufgabe 6 · Wo am schnellsten?</h3>
+  An welchem der markierten Punkte zeigt der Tacho den größten Wert?
+  <svg id="taskChart6" class="chart" style="max-width:620px"></svg>
+  <label><input type="radio" name="q6" value="A"> A</label>
+  <label><input type="radio" name="q6" value="B"> B</label>
+  <label><input type="radio" name="q6" value="C"> C</label>
+  <label><input type="radio" name="q6" value="D"> D</label>
+  <div class="ctrl"><button class="b check">Prüfen</button><button class="b solb">Lösung</button><span class="fb"></span></div>
+  <div class="hint muted" style="display:none">Tipp: Stell dir in jedem Punkt die Tangente vor. Wo ist sie am steilsten?</div>
+  <div class="sol"><b>B</b>: Dort ist der Graph (und damit die Tangente) am steilsten, das Auto ist auf der Autobahn. In D ist der Graph fast waagerecht, dort fährt das Auto sehr langsam.</div>
+</div>
+<div class="navbtns"><button class="b" data-go="5">← Zurück</button><span></span></div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ================= Hilfsfunktionen ================= */
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return "–";
+  const f = Math.pow(10, d);
+  let s = (Math.round(x * f) / f).toFixed(d);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  if (s === "-0") s = "0";
+  return s.replace(".", ",").replace("-", "−");
+}
+function niceStep(range) {
+  const raw = range / 7, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function decimalsOf(step) {
+  let d = 0;
+  while (d < 8 && Math.abs(Math.round(step * Math.pow(10, d)) - step * Math.pow(10, d)) > 1e-7) d++;
+  return d;
+}
+const HALO = "paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round";
+const COL = { blue: "#2563eb", orange: "#ea580c", green: "#16a34a", purple: "#7c3aed", grey: "#94a3b8", ink: "#1e293b" };
+
+/* ================= Diagramm-Klasse ================= */
+let clipCounter = 0;
+class Chart {
+  constructor(svg, o) {
+    this.svg = svg; this.W = 640; this.H = 380;
+    this.m = { l: 64, r: 18, t: 18, b: 50 };
+    Object.assign(this, o || {});
+    svg.setAttribute("viewBox", `0 0 ${this.W} ${this.H}`);
+    this.cid = "clip" + (clipCounter++);
+  }
+  setDomain(x0, x1, y0, y1) { this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1; }
+  sx(x) { return this.m.l + (x - this.x0) / (this.x1 - this.x0) * (this.W - this.m.l - this.m.r); }
+  sy(y) { return this.H - this.m.b - (y - this.y0) / (this.y1 - this.y0) * (this.H - this.m.t - this.m.b); }
+  ix(px) { return this.x0 + (px - this.m.l) / (this.W - this.m.l - this.m.r) * (this.x1 - this.x0); }
+  iy(py) { return this.y0 + (this.H - this.m.b - py) / (this.H - this.m.t - this.m.b) * (this.y1 - this.y0); }
+  pickStep(pref, range) { return (pref && range / pref >= 3 && range / pref <= 16) ? pref : niceStep(range); }
+  begin() {
+    const s = this.svg; s.innerHTML = "";
+    const defs = el("defs", {}, s);
+    const cp = el("clipPath", { id: this.cid }, defs);
+    const pw = this.W - this.m.l - this.m.r, ph = this.H - this.m.t - this.m.b;
+    el("rect", { x: this.m.l, y: this.m.t, width: pw, height: ph }, cp);
+    this.bg = el("g", {}, s);
+    el("rect", { x: this.m.l, y: this.m.t, width: pw, height: ph, fill: "#fff" }, this.bg);
+    const xs = this.pickStep(this.xstep, this.x1 - this.x0), ys = this.pickStep(this.ystep, this.y1 - this.y0);
+    const xd = decimalsOf(xs), yd = decimalsOf(ys);
+    for (let x = Math.ceil(this.x0 / xs - 1e-9) * xs; x <= this.x1 + 1e-9; x += xs) {
+      const px = this.sx(x);
+      el("line", { x1: px, x2: px, y1: this.m.t, y2: this.H - this.m.b, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      el("text", { x: px, y: this.H - this.m.b + 18, "text-anchor": "middle", "font-size": 13, fill: "#475569" }, this.bg).textContent = fmt(x, xd);
+    }
+    for (let y = Math.ceil(this.y0 / ys - 1e-9) * ys; y <= this.y1 + 1e-9; y += ys) {
+      const py = this.sy(y);
+      el("line", { x1: this.m.l, x2: this.W - this.m.r, y1: py, y2: py, stroke: "#e2e8f0", "stroke-width": 1 }, this.bg);
+      el("text", { x: this.m.l - 7, y: py + 4.5, "text-anchor": "end", "font-size": 13, fill: "#475569" }, this.bg).textContent = fmt(y, yd);
+    }
+    el("line", { x1: this.m.l, x2: this.m.l, y1: this.m.t, y2: this.H - this.m.b, stroke: "#334155", "stroke-width": 1.6 }, this.bg);
+    el("line", { x1: this.m.l, x2: this.W - this.m.r, y1: this.H - this.m.b, y2: this.H - this.m.b, stroke: "#334155", "stroke-width": 1.6 }, this.bg);
+    if (this.xlabel) el("text", { x: this.W - this.m.r, y: this.H - 8, "text-anchor": "end", "font-size": 14, "font-weight": 600, fill: "#334155" }, this.bg).textContent = this.xlabel;
+    if (this.ylabel) {
+      const t = el("text", { x: 15, y: this.m.t + ph / 2, "text-anchor": "middle", "font-size": 14, "font-weight": 600, fill: "#334155", transform: `rotate(-90 15 ${this.m.t + ph / 2})` }, this.bg);
+      t.textContent = this.ylabel;
+    }
+    this.g = el("g", { "clip-path": `url(#${this.cid})` }, s);
+    this.fg = el("g", {}, s);
+  }
+  inside(x, y) { return x >= this.x0 && x <= this.x1 && y >= this.y0 && y <= this.y1; }
+  cl(v) { return Math.max(-5000, Math.min(5000, v)); }
+  fn(f, a, b, attrs) {
+    a = Math.max(a === undefined ? this.x0 : a, this.x0); b = Math.min(b === undefined ? this.x1 : b, this.x1);
+    if (b <= a) return;
+    const n = 400; let d = "";
+    for (let i = 0; i <= n; i++) {
+      const x = a + (b - a) * i / n;
+      d += (i ? "L" : "M") + this.sx(x).toFixed(2) + "," + this.cl(this.sy(f(x))).toFixed(2);
+    }
+    return el("path", Object.assign({ d, fill: "none", stroke: COL.blue, "stroke-width": 3.2, "stroke-linejoin": "round" }, attrs), this.g);
+  }
+  line(xa, ya, xb, yb, attrs) {
+    return el("line", Object.assign({ x1: this.sx(xa), y1: this.cl(this.sy(ya)), x2: this.sx(xb), y2: this.cl(this.sy(yb)), stroke: COL.ink, "stroke-width": 2 }, attrs), this.g);
+  }
+  infLine(x, y, m, attrs) {
+    const w = this.x1 - this.x0;
+    const xa = this.x0 - w, xb = this.x1 + w;
+    return this.line(xa, y + m * (xa - x), xb, y + m * (xb - x), attrs);
+  }
+  dot(x, y, color, r = 6.5) {
+    if (!this.inside(x, y)) return;
+    return el("circle", { cx: this.sx(x), cy: this.sy(y), r, fill: color, stroke: "#fff", "stroke-width": 2 }, this.fg);
+  }
+  label(x, y, str, attrs, dx = 0, dy = 0) {
+    if (!this.inside(x, y)) return;
+    const t = el("text", Object.assign({ x: this.sx(x) + dx, y: this.sy(y) + dy, "font-size": 15, "font-weight": 700, style: HALO }, attrs), this.fg);
+    t.textContent = str; return t;
+  }
+  pxText(px, py, str, attrs) {
+    const t = el("text", Object.assign({ x: px, y: py, "font-size": 15, "font-weight": 700, style: HALO }, attrs), this.fg);
+    t.textContent = str; return t;
+  }
+  /* Steigungsdreieck: A = linker Punkt, B = rechter Punkt */
+  triangle(xa, ya, xb, yb, color, fill, dxText, dyText) {
+    if (xb < xa) { [xa, xb] = [xb, xa]; [ya, yb] = [yb, ya]; }
+    const pA = [this.sx(xa), this.sy(ya)], pC = [this.sx(xb), this.sy(ya)], pB = [this.sx(xb), this.sy(yb)];
+    el("polygon", { points: [pA, pC, pB].map(p => p.map(v => this.cl(v)).join(",")).join(" "), fill, stroke: "none" }, this.g);
+    el("line", { x1: pA[0], y1: pA[1], x2: pC[0], y2: pC[1], stroke: color, "stroke-width": 2.4 }, this.g);
+    el("line", { x1: pC[0], y1: this.cl(pC[1]), x2: pB[0], y2: this.cl(pB[1]), stroke: color, "stroke-width": 2.4 }, this.g);
+    const w = Math.abs(pC[0] - pA[0]), h = Math.abs(pB[1] - pC[1]);
+    const plotR = this.W - this.m.r, plotB = this.H - this.m.b;
+    let shown = true;
+    if (w >= 26) {
+      const mx = (pA[0] + pC[0]) / 2;
+      let ty = pA[1] + (yb >= ya ? 20 : -9);
+      if (ty > plotB - 4) ty = pA[1] - 9;
+      if (mx > this.m.l && mx < plotR) this.pxText(mx, ty, dxText, { "text-anchor": "middle", fill: color });
+    } else shown = false;
+    if (h >= 18) {
+      const my = (pC[1] + pB[1]) / 2;
+      const right = pC[0] + 8 + 120 < plotR;
+      if (my > this.m.t && my < plotB) this.pxText(right ? pC[0] + 8 : pC[0] - 8, my + 5, dyText, { "text-anchor": right ? "start" : "end", fill: color });
+    } else shown = false;
+    return shown;
+  }
+  enableDrag(cb) {
+    const s = this.svg; let down = false;
+    const h = e => {
+      const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+      const q = p.matrixTransform(s.getScreenCTM().inverse());
+      cb(this.ix(q.x), this.iy(q.y), e.type);
+    };
+    s.addEventListener("pointerdown", e => { down = true; s.setPointerCapture(e.pointerId); h(e); e.preventDefault(); });
+    s.addEventListener("pointermove", e => { if (down) h(e); });
+    const up = () => { down = false; };
+    s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
+  }
+}
+
+/* ================= Tacho ================= */
+class Gauge {
+  constructor(svg, max, step) {
+    this.max = max; const cx = 120, cy = 108, r = 92; this.cx = cx; this.cy = cy;
+    svg.setAttribute("viewBox", "0 0 240 190"); svg.innerHTML = "";
+    const ang = v => 150 + 240 * v / max;
+    const P = (a, rr) => [cx + rr * Math.cos(a * Math.PI / 180), cy + rr * Math.sin(a * Math.PI / 180)];
+    el("circle", { cx, cy, r: r + 10, fill: "#1e293b" }, svg);
+    const a0 = P(150, r), a1 = P(30, r);
+    el("path", { d: `M${a0[0]},${a0[1]} A${r},${r} 0 1 1 ${a1[0]},${a1[1]}`, fill: "none", stroke: "#475569", "stroke-width": 3 }, svg);
+    for (let v = 0; v <= max + 1e-9; v += step / 2) {
+      const major = Math.abs(v / step - Math.round(v / step)) < 1e-9;
+      const p1 = P(ang(v), r), p2 = P(ang(v), r - (major ? 13 : 7));
+      el("line", { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], stroke: "#fff", "stroke-width": major ? 2.5 : 1.3 }, svg);
+      if (major) { const pt = P(ang(v), r - 27); el("text", { x: pt[0], y: pt[1] + 5, "text-anchor": "middle", "font-size": 13, fill: "#e2e8f0" }, svg).textContent = v; }
+    }
+    el("text", { x: cx, y: cy + 34, "text-anchor": "middle", "font-size": 12, fill: "#94a3b8" }, svg).textContent = "km/h";
+    this.needle = el("g", {}, svg);
+    el("line", { x1: cx - 12, y1: cy, x2: cx + r - 14, y2: cy, stroke: "#f97316", "stroke-width": 4, "stroke-linecap": "round" }, this.needle);
+    el("circle", { cx, cy, r: 8, fill: "#f97316" }, svg);
+    this.txt = el("text", { x: cx, y: cy + 62, "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "#fff" }, svg);
+    this.ang = ang;
+  }
+  set(kmh, text) {
+    const v = Math.max(0, Math.min(this.max * 1.02, kmh));
+    this.needle.setAttribute("transform", `rotate(${this.ang(v)} ${this.cx} ${this.cy})`);
+    this.txt.textContent = text !== undefined ? text : fmt(kmh, 0) + " km/h";
+  }
+}
+
+function carShape(parent, color, dashed) {
+  const g = el("g", {}, parent);
+  const st = dashed ? { fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": "4 3" } : { fill: color };
+  el("path", Object.assign({ d: "M-22,-4 L-22,-14 L-12,-15 L-6,-24 L10,-24 L16,-15 L22,-13 L22,-4 Z" }, st), g);
+  el("circle", Object.assign({ cx: -12, cy: -3, r: 5 }, dashed ? st : { fill: "#111" }), g);
+  el("circle", Object.assign({ cx: 12, cy: -3, r: 5 }, dashed ? st : { fill: "#111" }), g);
+  return g;
+}
+
+/* ================= Navigation ================= */
+const sections = [...document.querySelectorAll("section")];
+const nav = $("nav");
+const onShow = {};
+function show(n) {
+  sections.forEach((s, i) => s.classList.toggle("active", i === n - 1));
+  [...nav.children].forEach((b, i) => b.classList.toggle("active", i === n - 1));
+  window.scrollTo({ top: 0 });
+  if (onShow[n]) onShow[n]();
+}
+sections.forEach((s, i) => {
+  const b = document.createElement("button"); b.textContent = s.dataset.title;
+  b.onclick = () => show(i + 1); nav.appendChild(b);
+});
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => show(+b.dataset.go));
+$("bigBtn").onclick = () => document.documentElement.classList.toggle("big");
+
+/* ================= Modell der Fahrt (km, h) ================= */
+/* stückweise kubische Hermite-Interpolation: Stützstellen (t | s | v) */
+const TT = [0, 0.1, 0.25, 0.55, 0.8, 1.0, 1.15, 1.3, 1.5];
+const SS = [0, 3, 10, 48, 77, 100, 112, 117, 120];
+const VV = [0, 50, 110, 130, 110, 100, 80, 40, 0];
+function hermite(t, deriv) {
+  t = Math.max(0, Math.min(1.5, t));
+  let i = 0; while (i < TT.length - 2 && t > TT[i + 1]) i++;
+  const h = TT[i + 1] - TT[i], u = (t - TT[i]) / h;
+  if (!deriv) {
+    const h00 = 2 * u ** 3 - 3 * u ** 2 + 1, h10 = u ** 3 - 2 * u ** 2 + u, h01 = -2 * u ** 3 + 3 * u ** 2, h11 = u ** 3 - u ** 2;
+    return h00 * SS[i] + h10 * h * VV[i] + h01 * SS[i + 1] + h11 * h * VV[i + 1];
+  }
+  const d00 = 6 * u * u - 6 * u, d10 = 3 * u * u - 4 * u + 1, d01 = -6 * u * u + 6 * u, d11 = 3 * u * u - 2 * u;
+  return (d00 * SS[i] + d10 * h * VV[i] + d01 * SS[i + 1] + d11 * h * VV[i + 1]) / h;
+}
+const sTrip = t => hermite(t, false);
+const vTrip = t => hermite(t, true);
+const PHASES = [[0, 0.25, "Stadt", "#fef9c3"], [0.25, 1.0, "Autobahn", "#e0f2fe"], [1.0, 1.15, "Baustelle", "#ffedd5"], [1.15, 1.5, "Innenstadt", "#fef9c3"]];
+function drawPhases(c) {
+  PHASES.forEach(([a, b, name, col]) => {
+    el("rect", { x: c.sx(a), y: c.m.t, width: c.sx(b) - c.sx(a), height: c.H - c.m.t - c.m.b, fill: col, opacity: 0.55 }, c.g);
+    el("text", { x: (c.sx(a) + c.sx(b)) / 2, y: c.m.t + 15, "text-anchor": "middle", "font-size": 11.5, fill: "#64748b" }, c.g).textContent = name;
+  });
+}
+function hmin(h) { return fmt(h, 2) + " h" + (Math.abs(h * 60 - Math.round(h * 60)) < 1e-6 ? " (" + Math.round(h * 60) + " min)" : ""); }
+
+/* ================= SCHRITT 1 ================= */
+(function () {
+  const chart = new Chart($("tripChart"), { xlabel: "t in h", ylabel: "s in km", xstep: 0.25, ystep: 20 });
+  const vchart = new Chart($("tripV"), { xlabel: "t in h", ylabel: "v in km/h", xstep: 0.25, ystep: 40, H: 300 });
+  const gauge = new Gauge($("tripGauge"), 160, 20);
+  const road = $("tripRoad"); road.setAttribute("viewBox", "0 0 640 120");
+  const RX0 = 50, RX1 = 590, rx = s => RX0 + (RX1 - RX0) * s / 120;
+  el("rect", { x: 20, y: 62, width: 600, height: 26, rx: 4, fill: "#475569" }, road);
+  el("line", { x1: 20, x2: 620, y1: 75, y2: 75, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "14 10" }, road);
+  for (let k = 0; k <= 120; k += 20) {
+    el("line", { x1: rx(k), x2: rx(k), y1: 88, y2: 96, stroke: "#334155" }, road);
+    el("text", { x: rx(k), y: 110, "text-anchor": "middle", "font-size": 12, fill: "#475569" }, road).textContent = k + " km";
+  }
+  el("text", { x: RX0, y: 18, "text-anchor": "middle", "font-size": 14, "font-weight": 700 }, road).textContent = "Bruchsal";
+  el("text", { x: RX1, y: 18, "text-anchor": "middle", "font-size": 14, "font-weight": 700 }, road).textContent = "Frankfurt";
+  const ghost = carShape(road, COL.grey, true), car = carShape(road, COL.blue, false);
+
+  let t1 = 0, t2 = 1.5, tp = null, playing = false;
+  function draw() {
+    $("t1").value = t1; $("t2").value = t2; $("t1v").textContent = fmt(t1, 2) + " h"; $("t2v").textContent = fmt(t2, 2) + " h";
+    const a = Math.min(t1, t2), b = Math.max(t1, t2), sa = sTrip(a), sb = sTrip(b);
+    const dt = b - a, ds = sb - sa, vm = dt > 0 ? ds / dt : NaN;
+    // Weg-Zeit
+    chart.setDomain(0, 1.6, 0, 130); chart.begin(); drawPhases(chart);
+    if (tp !== null) chart.line(0, 0, Math.min(tp, 1.5), 80 * Math.min(tp, 1.5), { stroke: COL.grey, "stroke-width": 2.5, "stroke-dasharray": "7 5" });
+    chart.fn(sTrip, 0, 1.5);
+    if (dt > 0) {
+      chart.infLine(a, sa, vm, { stroke: COL.orange, "stroke-width": 2.4 });
+      chart.triangle(a, sa, b, sb, COL.orange, "rgba(234,88,12,.12)", "Δt = " + fmt(dt, 2) + " h", "Δs = " + fmt(ds, 1) + " km");
+      chart.pxText(chart.m.l + 10, chart.m.t + 38, "Sekantensteigung: " + fmt(vm, 1) + " km/h", { fill: COL.orange, "font-size": 14 });
+    }
+    chart.dot(a, sa, COL.orange); chart.dot(b, sb, COL.orange);
+    chart.label(a, sa, "P₁", { fill: COL.orange }, -24, -8); chart.label(b, sb, "P₂", { fill: COL.orange }, 8, 18);
+    if (tp !== null) { chart.dot(Math.min(tp, 1.5), sTrip(tp), COL.blue, 7); }
+    // v-t
+    vchart.setDomain(0, 1.6, 0, 160); vchart.begin(); drawPhases(vchart);
+    vchart.fn(vTrip, 0, 1.5, { stroke: COL.purple });
+    if (dt > 0) vchart.line(a, vm, b, vm, { stroke: COL.orange, "stroke-width": 3, "stroke-dasharray": "8 5" });
+    if (tp !== null) vchart.dot(Math.min(tp, 1.5), vTrip(tp), COL.purple);
+    // Anzeige
+    $("tripRead").innerHTML = dt > 0
+      ? `Δt = t₂ − t₁ = ${fmt(b, 2)} h − ${fmt(a, 2)} h = <b>${hmin(dt)}</b><br>Δs = s(t₂) − s(t₁) = ${fmt(sb, 1)} km − ${fmt(sa, 1)} km = <b>${fmt(ds, 1)} km</b><br>
+         <div class="formula or" style="text-align:left">v<sub>D</sub> = <span class="frac"><span>Δs</span><span>Δt</span></span> = <span class="frac"><span>${fmt(ds, 1)} km</span><span>${fmt(dt, 2)} h</span></span> = ${fmt(vm, 1)} km/h</div>`
+      : "Bitte zwei verschiedene Zeitpunkte wählen.";
+    const tt = tp === null ? 0 : Math.min(tp, 1.5);
+    car.setAttribute("transform", `translate(${rx(sTrip(tt))},62)`);
+    ghost.setAttribute("transform", `translate(${rx(80 * tt)},${tp === null ? 62 : 62})`);
+    ghost.style.display = tp === null ? "none" : "";
+    gauge.set(tp === null ? 0 : vTrip(tt));
+    $("tripClock").textContent = tp === null ? "" : `t = ${fmt(tt, 2)} h (${Math.round(tt * 60)} min) · echtes Auto: ${fmt(sTrip(tt), 1)} km · Durchschnittsauto (80 km/h): ${fmt(80 * tt, 1)} km`;
+  }
+  $("t1").oninput = e => { t1 = +e.target.value; draw(); };
+  $("t2").oninput = e => { t2 = +e.target.value; draw(); };
+  document.querySelectorAll("[data-iv]").forEach(b => b.onclick = () => { const [a, c] = b.dataset.iv.split(",").map(Number); t1 = a; t2 = c; draw(); });
+  chart.enableDrag((x) => {
+    x = Math.max(0, Math.min(1.5, Math.round(x / 0.05) * 0.05));
+    if (Math.abs(x - t1) <= Math.abs(x - t2)) t1 = x; else t2 = x; draw();
+  });
+  $("tripPlay").onclick = () => {
+    if (playing) return; playing = true; const start = performance.now(), D = 9000;
+    const step = now => {
+      const f = Math.min(1, (now - start) / D); tp = 1.5 * f; draw();
+      if (f < 1) requestAnimationFrame(step); else { playing = false; $("tripClock").textContent += " → beide kommen gleichzeitig an!"; }
+    };
+    requestAnimationFrame(step);
+  };
+  onShow[1] = draw; draw();
+})();
+
+/* ================= SCHRITT 2 ================= */
+(function () {
+  const s = t => t * t, T0 = 10;
+  const chart = new Chart($("secChart"), { xlabel: "t in s", ylabel: "s in m" });
+  let dt = 1, left = false, zoom = 1, showTan = false, animating = false;
+  const rows = new Map();
+  // Szene
+  const sc = $("radarScene"); sc.setAttribute("viewBox", "0 0 640 170");
+  const RX0 = 30, RX1 = 610, rx = m => RX0 + (RX1 - RX0) * m / 200, RY = 92;
+  el("rect", { x: 10, y: RY, width: 620, height: 26, rx: 4, fill: "#475569" }, sc);
+  el("line", { x1: 10, x2: 630, y1: RY + 13, y2: RY + 13, stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "14 10" }, sc);
+  for (let k = 0; k <= 200; k += 25) {
+    el("line", { x1: rx(k), x2: rx(k), y1: RY + 26, y2: RY + 32, stroke: "#334155" }, sc);
+    el("text", { x: rx(k), y: 164, "text-anchor": "middle", "font-size": 11.5, fill: "#64748b" }, sc).textContent = k + " m";
+  }
+  // ein einziges Messgerät: Laser-Blitzer am Straßenrand
+  const LX = 548, LY = 36;
+  el("rect", { x: 562, y: 50, width: 7, height: RY - 50, fill: "#94a3b8" }, sc);
+  el("rect", { x: 538, y: 20, width: 52, height: 32, rx: 5, fill: "#1e293b" }, sc);
+  el("circle", { cx: LX, cy: LY, r: 7, fill: "#ef4444", stroke: "#fca5a5", "stroke-width": 2 }, sc);
+  el("text", { x: 564, y: 13, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: "#1e293b" }, sc).textContent = "Laser-Blitzer";
+  const lensFlash = el("circle", { cx: LX, cy: LY, r: 20, fill: "#fde047", opacity: 0, class: "flash" }, sc);
+  const beams = el("g", {}, sc), ghosts = el("g", {}, sc), marks = el("g", {}, sc);
+  const car = carShape(sc, COL.blue, false);
+  let tB = 0, shown1 = true, shown2 = true;
+  function flash() { lensFlash.style.transition = "none"; lensFlash.setAttribute("opacity", 1); requestAnimationFrame(() => { lensFlash.style.transition = "opacity .6s"; lensFlash.setAttribute("opacity", 0); }); }
+  function drawScene() {
+    beams.innerHTML = ""; ghosts.innerHTML = ""; marks.innerHTML = "";
+    const tQ = tq();
+    // Messungen in zeitlicher Reihenfolge
+    const ms = [[T0, "P"], [tQ, "Q"]].sort((x, y) => x[0] - y[0]);
+    ms.forEach(([t, name], i) => {
+      if (i === 0 ? !shown1 : !shown2) return;
+      const x = rx(s(t));
+      el("line", { x1: LX, y1: LY, x2: x + 18, y2: RY - 12, stroke: "#ef4444", "stroke-width": 1.8, "stroke-dasharray": "6 4", opacity: 0.85 }, beams);
+      const g = carShape(ghosts, COL.orange, true); g.setAttribute("transform", `translate(${x},${RY})`);
+      el("line", { x1: x, x2: x, y1: RY, y2: RY + 26, stroke: COL.orange, "stroke-width": 3 }, marks);
+      el("text", { x: i === 0 ? x - 6 : x + 6, y: RY + 46, "text-anchor": i === 0 ? "end" : "start", "font-size": 13, "font-weight": 700, fill: COL.orange, style: HALO }, marks)
+        .textContent = (i === 0 ? "1. Messung: " : "2. Messung: ") + name;
+    });
+    if (shown1 && shown2) {
+      const xa = rx(s(ms[0][0])), xb = rx(s(ms[1][0]));
+      if (xb - xa > 30) {
+        el("line", { x1: xa, x2: xb, y1: RY + 21, y2: RY + 21, stroke: "#fde047", "stroke-width": 2.5 }, marks);
+        el("text", { x: (xa + xb) / 2, y: RY + 18, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#fde047" }, marks).textContent = "Δs";
+      }
+    }
+    car.setAttribute("transform", `translate(${rx(s(tB))},${RY})`);
+  }
+  function tq() { return left ? T0 - dt : T0 + dt; }
+  function draw() {
+    const tQ = tq(), sP = s(T0), sQ = s(tQ), a = Math.min(T0, tQ), b = Math.max(T0, tQ);
+    const ds = s(b) - s(a), vm = ds / dt;
+    if (zoom === 1) chart.setDomain(0, 14.5, 0, 210);
+    else { const hw = 7.25 / zoom, hh = 105 / zoom; chart.setDomain(T0 - hw, T0 + hw, sP - hh, sP + hh); }
+    chart.begin();
+    chart.fn(s, Math.max(0, chart.x0), chart.x1);
+    if (showTan) chart.infLine(T0, sP, 20, { stroke: COL.green, "stroke-width": 2.4, "stroke-dasharray": "9 5" });
+    chart.infLine(T0, sP, vm, { stroke: COL.orange, "stroke-width": 2.4 });
+    const ok = chart.triangle(a, s(a), b, s(b), COL.orange, "rgba(234,88,12,.13)", "Δt = " + fmtDt(dt) + " s", "Δs = " + fmt(ds, 6) + " m");
+    chart.dot(T0, sP, COL.orange); chart.dot(tQ, sQ, COL.orange);
+    chart.label(T0, sP, "P", { fill: COL.orange }, left ? 9 : -20, left ? 18 : -8);
+    chart.label(tQ, sQ, "Q", { fill: COL.orange }, left ? -20 : 9, left ? -8 : -6);
+    chart.pxText(chart.m.l + 10, chart.m.t + 20, "Sekantensteigung: " + fmt(vm, 6) + " m/s", { fill: COL.orange, "font-size": 14 });
+    if (!ok) chart.pxText(chart.W - chart.m.r - 8, chart.H - chart.m.b - 10, "Dreieck zu klein zum Beschriften → hineinzoomen!", { "text-anchor": "end", fill: "#64748b", "font-size": 12.5, "font-weight": 600 });
+    $("secRead").innerHTML =
+      `P(10 | 100), Q(${fmtDt(tQ)} | ${fmt(sQ, 6)})<br>Δt = <b>${fmtDt(dt)} s</b><br>Δs = <b>${fmt(ds, 6)} m</b><br>` +
+      `<div class="formula or" style="text-align:left">v<sub>D</sub> = <span class="frac"><span>Δs</span><span>Δt</span></span> = <span class="frac"><span>${fmt(ds, 6)} m</span><span>${fmtDt(dt)} s</span></span> = ${fmt(vm, 6)} m/s</div>= ${fmt(vm, 6)} · 3,6 km/h = <b>${fmt(vm * 3.6, 6)} km/h</b>`;
+    drawScene();
+  }
+  function fmtDt(x) { return fmt(x, x >= 0.1 ? 3 : 5); }
+  function setDt(v) { dt = v; $("dtSlider").value = Math.round((Math.log10(v) + 3) / 3.6 * 1000); draw(); }
+  function addRow() {
+    if (left) return;
+    const key = dt.toPrecision(6); if (rows.has(key)) return;
+    rows.set(key, dt); renderTable(key);
+  }
+  function renderTable(newKey) {
+    const tb = $("secTable").querySelector("tbody"); tb.innerHTML = "";
+    [...rows.entries()].sort((x, y) => y[1] - x[1]).forEach(([k, d]) => {
+      const ds = s(T0 + d) - s(T0), v = ds / d, tr = document.createElement("tr");
+      if (k === newKey) tr.className = "newrow";
+      tr.innerHTML = `<td>${fmtDt(d)}</td><td>${fmt(ds, 6)}</td><td><b>${fmt(v, 6)}</b></td><td>${fmt(v * 3.6, 6)}</td>`;
+      tb.appendChild(tr);
+    });
+  }
+  document.querySelectorAll(".dtb").forEach(b => b.onclick = () => { setDt(+b.dataset.dt); addRow(); });
+  $("dtSlider").oninput = e => { dt = +Math.pow(10, -3 + 3.6 * e.target.value / 1000).toPrecision(2); draw(); };
+  $("leftChk").onchange = e => { left = e.target.checked; draw(); };
+  $("tanChk").onchange = e => { showTan = e.target.checked; draw(); };
+  document.querySelectorAll(".zoom").forEach(b => b.onclick = () => {
+    zoom = +b.dataset.z; document.querySelectorAll(".zoom").forEach(x => x.classList.toggle("on", x === b)); draw();
+  });
+  $("addRow").onclick = addRow;
+  $("clearTab").onclick = () => { rows.clear(); renderTable(); };
+  $("limitAnim").onclick = () => {
+    if (animating) return; animating = true; const start = performance.now(), D = 6000;
+    const st = now => {
+      const f = Math.min(1, (now - start) / D);
+      dt = Math.pow(10, Math.log10(4) + (Math.log10(0.001) - Math.log10(4)) * f);
+      $("dtSlider").value = Math.round((Math.log10(dt) + 3) / 3.6 * 1000); draw();
+      if (f < 1) requestAnimationFrame(st);
+      else { animating = false; dt = 0.001; showTan = true; $("tanChk").checked = true; draw(); }
+    };
+    requestAnimationFrame(st);
+  };
+  let playing = false;
+  $("radarPlay").onclick = () => {
+    if (playing) return; playing = true; const start = performance.now(), D = 7000; let fP = false, fQ = false;
+    shown1 = false; shown2 = false;
+    const st = now => {
+      const f = Math.min(1, (now - start) / D); tB = 14 * f;
+      const ta = Math.min(T0, tq()), tb2 = Math.max(T0, tq());
+      if (!fP && tB >= ta) { fP = true; shown1 = true; flash(); }
+      if (!fQ && tB >= tb2) { fQ = true; shown2 = true; flash(); }
+      $("radarClock").textContent = `t = ${fmt(tB, 1)} s · s = ${fmt(s(tB), 1)} m` + (fQ ? ` · Blitzer misst: ${fmt((s(tb2) - s(ta)), 4)} m in ${fmtDt(dt)} s ⇒ ${fmt((s(tb2) - s(ta)) / dt, 4)} m/s = ${fmt((s(tb2) - s(ta)) / dt * 3.6, 3)} km/h` : "");
+      draw();
+      if (f < 1) requestAnimationFrame(st); else { playing = false; shown1 = shown2 = true; draw(); }
+    };
+    requestAnimationFrame(st);
+  };
+  onShow[2] = draw;
+  setDt(1);
+})();
+
+/* ================= SCHRITT 3 ================= */
+(function () {
+  const s = t => t * t;
+  const chart = new Chart($("tanChart"), { xlabel: "t in s", ylabel: "s in m" });
+  const vchart = new Chart($("tanV"), { xlabel: "t in s", ylabel: "v in m/s", H: 280, ystep: 5 });
+  const gauge = new Gauge($("tanGauge"), 120, 20);
+  let t0 = 10, showFull = false; const trace = new Set();
+  function draw() {
+    $("t0").value = t0; $("t0v").textContent = fmt(t0, 1) + " s";
+    const m = 2 * t0, sP = s(t0);
+    trace.add(Math.round(t0 * 10));
+    chart.setDomain(0, 14.5, 0, 210); chart.begin();
+    chart.fn(s, 0, 14.5);
+    chart.infLine(t0, sP, m, { stroke: COL.green, "stroke-width": 2.6 });
+    const right = t0 + 1 <= 14.3;
+    if (right) chart.triangle(t0, sP, t0 + 1, sP + m, COL.green, "rgba(22,163,74,.15)", "Δt = 1 s", "Δs = " + fmt(m, 1) + " m");
+    else chart.triangle(t0 - 1, sP - m, t0, sP, COL.green, "rgba(22,163,74,.15)", "Δt = 1 s", "Δs = " + fmt(m, 1) + " m");
+    chart.dot(t0, sP, COL.green); chart.label(t0, sP, "P", { fill: COL.green }, -20, -8);
+    chart.pxText(chart.m.l + 10, chart.m.t + 20, "Tangentensteigung: " + fmt(m, 2) + " m/s", { fill: COL.green, "font-size": 14 });
+    vchart.setDomain(0, 14.5, 0, 30); vchart.begin();
+    if (showFull) vchart.fn(t => 2 * t, 0, 14.5, { stroke: COL.purple, "stroke-width": 2.5, opacity: 0.6 });
+    [...trace].forEach(k => { const t = k / 10; el("circle", { cx: vchart.sx(t), cy: vchart.sy(2 * t), r: 3, fill: COL.purple, opacity: 0.55 }, vchart.g); });
+    vchart.line(t0, 0, t0, m, { stroke: COL.purple, "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+    vchart.dot(t0, m, COL.purple, 7);
+    vchart.label(t0, m, "v(" + fmt(t0, 1) + ") = " + fmt(m, 1) + " m/s", { fill: COL.purple, "font-size": 13.5, "text-anchor": t0 > 8 ? "end" : "start" }, t0 > 8 ? -10 : 10, -8);
+    gauge.set(m * 3.6);
+    $("tanRead").innerHTML = `Zeitpunkt t₀ = <b>${fmt(t0, 1)} s</b>, Weg s = ${fmt(sP, 2)} m<br>Tangentensteigung = Δs/Δt = ${fmt(m, 1)} m / 1 s<br>
+      <span class="big gr">v = ${fmt(m, 2)} m/s</span> = ${fmt(m, 2)} · 3,6 = <b>${fmt(m * 3.6, 2)} km/h</b>`;
+  }
+  $("t0").oninput = e => { t0 = +e.target.value; draw(); };
+  chart.enableDrag(x => { t0 = Math.max(0, Math.min(14, Math.round(x * 10) / 10)); draw(); });
+  $("showVfull").onchange = e => { showFull = e.target.checked; draw(); };
+  $("clearTrace").onclick = () => { trace.clear(); draw(); };
+  let playing = false;
+  $("tanPlay").onclick = () => {
+    if (playing) return; playing = true; const start = performance.now(), D = 7000;
+    const st = now => { const f = Math.min(1, (now - start) / D); t0 = Math.round(140 * f) / 10; draw(); if (f < 1) requestAnimationFrame(st); else playing = false; };
+    requestAnimationFrame(st);
+  };
+  onShow[3] = draw; draw();
+})();
+
+/* ================= SCHRITT 4 ================= */
+(function () {
+  const chart = new Chart($("trip2Chart"), { xlabel: "t in h", ylabel: "s in km", xstep: 0.25, ystep: 20 });
+  const vchart = new Chart($("trip2V"), { xlabel: "t in h", ylabel: "v in km/h", xstep: 0.25, ystep: 40, H: 280 });
+  const gauge = new Gauge($("trip2Gauge"), 160, 20);
+  let t = 0.55;
+  function draw() {
+    $("tT").value = t; $("tTv").textContent = fmt(t, 2) + " h (" + Math.round(t * 60) + " min)";
+    const sP = sTrip(t), v = vTrip(t), D = 0.25;
+    chart.setDomain(0, 1.6, 0, 130); chart.begin(); drawPhases(chart);
+    chart.fn(sTrip, 0, 1.5);
+    chart.infLine(t, sP, v, { stroke: COL.green, "stroke-width": 2.6 });
+    if (t + D <= 1.58) chart.triangle(t, sP, t + D, sP + v * D, COL.green, "rgba(22,163,74,.15)", "Δt = 0,25 h", "Δs = " + fmt(v * D, 1) + " km");
+    else chart.triangle(t - D, sP - v * D, t, sP, COL.green, "rgba(22,163,74,.15)", "Δt = 0,25 h", "Δs = " + fmt(v * D, 1) + " km");
+    chart.dot(t, sP, COL.green);
+    chart.pxText(chart.m.l + 10, chart.m.t + 38, "Tangentensteigung: " + fmt(v, 1) + " km/h", { fill: COL.green, "font-size": 14 });
+    vchart.setDomain(0, 1.6, 0, 160); vchart.begin(); drawPhases(vchart);
+    vchart.fn(vTrip, 0, 1.5, { stroke: COL.purple });
+    vchart.line(t, 0, t, v, { stroke: COL.purple, "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+    vchart.dot(t, v, COL.purple, 7);
+    gauge.set(v);
+    $("trip2Read").innerHTML = `t = <b>${fmt(t, 2)} h</b>, gefahrene Strecke s = ${fmt(sP, 1)} km<br>Tangentensteigung = Δs/Δt = ${fmt(v * D, 1)} km / 0,25 h<br><span class="big gr">v = ${fmt(v, 1)} km/h</span>`;
+  }
+  $("tT").oninput = e => { t = +e.target.value; draw(); };
+  chart.enableDrag(x => { t = Math.max(0, Math.min(1.5, Math.round(x * 100) / 100)); draw(); });
+  let playing = false;
+  $("trip2Play").onclick = () => {
+    if (playing) return; playing = true; const start = performance.now(), Dur = 9000;
+    const st = now => { const f = Math.min(1, (now - start) / Dur); t = Math.round(150 * f) / 100; draw(); if (f < 1) requestAnimationFrame(st); else playing = false; };
+    requestAnimationFrame(st);
+  };
+  onShow[4] = draw; draw();
+})();
+
+/* ================= SCHRITT 5 ================= */
+(function () {
+  let r = 0;
+  $("revealBtn").onclick = () => {
+    r = Math.min(4, r + 1);
+    document.querySelectorAll(".reveal").forEach(d => d.classList.toggle("show", +d.dataset.r <= r));
+    if (r === 4) $("revealBtn").textContent = "✔ fertig";
+  };
+  function calc() {
+    const t0 = parseFloat($("calcT").value.replace(",", "."));
+    if (!isFinite(t0)) { $("calcRead").textContent = "Bitte eine Zahl eingeben."; return; }
+    const h = 0.001, vm = ((t0 + h) ** 2 - t0 ** 2) / h, v = 2 * t0;
+    const T = fmt(t0, 3), T2 = fmt(t0 + h, 3);
+    $("calcRead").innerHTML =
+      `<b>Numerisch</b> (Differenzenquotient mit Δt = 0,001 s):` +
+      `<div class="formula or">v<sub>D</sub> = <span class="frac"><span>s(${T2}) − s(${T})</span><span>${T2} − ${T}</span></span> = <span class="frac"><span>${fmt((t0 + h) ** 2, 6)} − ${fmt(t0 * t0, 6)}</span><span>0,001</span></span> = ${fmt(vm, 4)} m/s</div>` +
+      `<b>Mit der Ableitung</b>:` +
+      `<div class="formula gr">v(${T}) = s′(${T}) = 2 · ${T} = ${fmt(v, 4)} m/s &nbsp;=&nbsp; ${fmt(v * 3.6, 3)} km/h</div>` +
+      `<span class="muted">Die Ableitung liefert den exakten Wert, der Differenzenquotient auf einem kleinen Intervall nur eine sehr gute Näherung.</span>`;
+  }
+  $("calcBtn").onclick = calc; $("calcT").onkeydown = e => { if (e.key === "Enter") calc(); };
+  calc();
+})();
+
+/* ================= SCHRITT 6: Aufgaben ================= */
+(function () {
+  const c2 = new Chart($("taskChart2"), { xlabel: "t in h", ylabel: "s in km", xstep: 0.25, ystep: 10, H: 340 });
+  c2.setDomain(0, 1.6, 0, 130); c2.begin(); c2.fn(sTrip, 0, 1.5);
+  const c6 = new Chart($("taskChart6"), { xlabel: "t in h", ylabel: "s in km", xstep: 0.25, ystep: 20, H: 340 });
+  c6.setDomain(0, 1.6, 0, 130); c6.begin(); c6.fn(sTrip, 0, 1.5);
+  [["A", 0.05], ["B", 0.5], ["C", 1.08], ["D", 1.45]].forEach(([n, t]) => { c6.dot(t, sTrip(t), COL.orange); c6.label(t, sTrip(t), n, { fill: COL.orange }, -18, -10); });
+
+  const num = s => parseFloat(String(s).replace(/\s/g, "").replace(",", ".").replace(/[^\d.\-]/g, ""));
+  document.querySelectorAll(".task").forEach(task => {
+    const fb = task.querySelector(".fb"), hint = task.querySelector(".hint");
+    task.querySelector(".check").onclick = () => {
+      let allOk = true;
+      if (task.classList.contains("mc")) {
+        const sel = task.querySelector("input[type=radio]:checked");
+        allOk = !!sel && sel.value === task.dataset.correct;
+        if (!sel) { fb.textContent = "Bitte eine Antwort wählen."; fb.className = "fb bad"; return; }
+      } else {
+        task.querySelectorAll("input[data-ans]").forEach(inp => {
+          const v = num(inp.value), a = +inp.dataset.ans;
+          const ok = isFinite(v) && Math.abs(v - a) <= Math.max(0.01, 0.005 * Math.abs(a));
+          inp.classList.toggle("ok", ok); inp.classList.toggle("bad", !ok);
+          if (!ok) allOk = false;
+        });
+      }
+      fb.textContent = allOk ? "✔ Richtig!" : "✘ Noch nicht ganz.";
+      fb.className = "fb " + (allOk ? "ok" : "bad");
+      if (hint) hint.style.display = allOk ? "none" : "block";
+    };
+    task.querySelector(".solb").onclick = () => task.querySelector(".sol").classList.toggle("show");
+  });
+})();
+
+show(1);
+</script>
+</body>
+</html>
