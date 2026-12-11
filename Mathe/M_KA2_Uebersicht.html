@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Vorbereitung auf die Klassenarbeit Nr. 2 am 15.12.2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef2f7;color:#1e293b;line-height:1.45}
+.w{max-width:720px;margin:0 auto;padding:16px 14px 30px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#7c3aed);color:#fff;border-radius:20px;padding:18px 18px 16px;margin-bottom:14px}
+.hero h1{font-size:1.35rem;margin:0 0 4px;line-height:1.25}
+.hero .sub{opacity:.85;font-size:.95rem}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 10px;font-size:.9rem}
+.stat b{font-size:1.1rem}
+a.t{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:18px;padding:14px;margin:12px 0;text-decoration:none;color:inherit;box-shadow:0 2px 8px rgba(15,23,42,.08);border:2px solid transparent}
+a.t:active{transform:scale(.99)}
+.ic{font-size:2rem;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;flex:none}
+.n{display:inline-block;background:#1e3a8a;color:#fff;border-radius:99px;font-size:.75rem;font-weight:800;padding:1px 8px;margin-right:6px;vertical-align:middle}
+.tt{font-weight:800;font-size:1.1rem}
+.ds{color:#64748b;font-size:.9rem;margin-top:2px}
+.pb{height:8px;background:#e2e8f0;border-radius:99px;margin-top:9px;overflow:hidden}
+.pb>div{height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:99px}
+.pt{font-size:.8rem;color:#475569;margin-top:3px}
+.body{flex:1;min-width:0}
+h2{font-size:1rem;margin:20px 0 4px;color:#475569}
+.hint{background:#fff;border-left:6px solid #16a34a;border-radius:12px;padding:10px 13px;font-size:.92rem;margin-top:14px}
+.hint ol{margin:4px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hero">
+    <h1>Vorbereitung auf die Klassenarbeit Nr. 2 am 15.12.2026</h1>
+    <div class="sub">Verknüpfung & Verkettung · Differentialrechnung</div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="list"></div>
+  <h2>Aus dem Unterricht</h2>
+  <div id="list2"></div>
+  <div class="hint"><b>💾 So bleibt dein Spielstand gespeichert</b>
+    <ol><li>Öffne diese Seite in <b>Safari</b> (nicht als Datei aus OneDrive oder OneNote).</li>
+    <li>Tippe auf <b>Teilen → Zum Home-Bildschirm</b> und starte alle Apps von dort aus über diese Übersicht.</li>
+    <li>Dann teilen sich alle Apps denselben Speicher, und du siehst hier deinen Stand.</li></ol></div>
+</div>
+<script>
+"use strict";
+const BASE = "https://schnellerfuchs.github.io/lernapps/Mathe/";
+const LEVELS = [[0, "Ableitungs-Neuling", "🌱"], [60, "Steigungs-Sucher", "🔍"], [150, "Tangenten-Tüftler", "📐"], [280, "Regel-Kenner", "📘"], [450, "Ketten-Knacker", "🔗"], [650, "Produkt-Profi", "✖️"], [900, "Änderungs-Experte", "🚀"], [1200, "Ableitungs-Ass", "💎"], [1550, "Differential-Meister", "🏆"], [2000, "Mathe-Legende", "👑"]];
+function read(k) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } }
+const T = read("ableitungsTrainer_v1"), IK = read("ichkann_KA2_v1");
+function prog(secs) {
+  if (!T || !T.totals) return null;
+  let d = 0, t = 0, seen = false;
+  secs.forEach(s => { if (T.totals[s]) { seen = true; t += T.totals[s]; d += Object.keys(T.solved || {}).filter(k => k.startsWith(s + "-")).length; } });
+  return seen ? { d, t } : null;
+}
+const APPS = [
+  { href: "M_Ich_kann_Liste_KA2.html", ic: "📝", bg: "#fef3c7", t: "Ich-kann-Liste", ds: "Selbsteinschätzung mit Testfragen: Was kannst du schon sicher?", ik: true },
+  { href: "M_Verknuepfung_Verkettung.html", ic: "🧩", bg: "#e0f2fe", t: "Verknüpfung & Verkettung", ds: "Summe und Produkt von Funktionen, Schaubilder zuordnen, innere und äußere Funktion", secs: ["vgrund", "vtrig", "vexp", "vweitere", "vkette"] },
+  { href: "M_Ableitungsregeln.html", ic: "🧮", bg: "#dbeafe", t: "Ableitungsregeln üben", ds: "Potenzregel, e-Funktion, sin & cos, Kettenregel, Produktregel", secs: ["potenz", "efkt", "trig", "kette", "produkt"] },
+  { href: "M_Ableitung_Anwendung.html", ic: "🔭", bg: "#ede9fe", t: "Anwendung üben", ds: "Tangentensteigung, Änderungsrate, Tangentengleichung, parallele Tangenten, Test", secs: ["tang", "rate", "tgl", "par", "skizze", "test"] }
+];
+function card(a, n) {
+  let p = "";
+  if (a.ik) { if (IK && IK.marks) { const s = Object.values(IK.marks).filter(v => v === "s").length, tot = IK.total || 25; p = `<div class="pb"><div style="width:${Math.round(100 * s / tot)}%"></div></div><div class="pt">👍 ${s} von ${tot} Punkten sicher</div>`; } else p = `<div class="pt">noch nicht geöffnet</div>`; }
+  else if (a.secs) { const q = prog(a.secs); p = q ? `<div class="pb"><div style="width:${Math.round(100 * q.d / q.t)}%"></div></div><div class="pt">✅ ${q.d} von ${q.t} Aufgaben gelöst</div>` : `<div class="pt">noch nicht geöffnet</div>`; }
+  return `<a class="t" href="${BASE}${a.href}"><div class="ic" style="background:${a.bg}">${a.ic}</div><div class="body"><div class="tt">${n ? `<span class="n">${n}</span>` : ""}${a.t}</div><div class="ds">${a.ds}</div>${p}</div></a>`;
+}
+document.getElementById("list").innerHTML = APPS.map((a, i) => card(a, i + 1)).join("");
+document.getElementById("list2").innerHTML = card({ href: "M_momentane_aenderungsrate.html", ic: "📈", bg: "#dcfce7", t: "Momentane Änderungsrate", ds: "Lern-App aus dem Unterricht: Blitzer, Tacho, von der Sekante zur Tangente" });
+if (T) { let L = 0; while (L < LEVELS.length - 1 && T.xp >= LEVELS[L + 1][0]) L++; document.getElementById("stats").innerHTML = `<span class="stat">${LEVELS[L][2]} Level <b>${L + 1}</b> · ${LEVELS[L][1]}</span><span class="stat">⭐ <b>${T.xp}</b> XP</span><span class="stat">🏅 <b>${Object.keys(T.badges || {}).length}</b> Abzeichen</span><span class="stat">🔥 beste Serie <b>${T.best || 0}</b></span>`; }
+else document.getElementById("stats").innerHTML = `<span class="stat">Noch kein Spielstand. Leg los mit Nr. 1! 💪</span>`;
+</script>
+</body>
+</html>

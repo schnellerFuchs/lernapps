@@ -444,7 +444,7 @@ function samplePoints(dom, n = 14) {
   return pts;
 }
 const PARAM_VALS = [1.37, -0.83, 2.21, 0.59, -1.6, 3.1];
-function envFor(v, x, k) { return { [v]: x, x, u: x, t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6] }; }
+function envFor(v, x, k) { return { t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6], x, u: x, [v]: x }; }
 function close(a, b, tol = 1e-6) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)); }
 /* vergleicht Term s mit Referenzfunktion ref(env) */
 function sameFn(userF, refF, v = "x", dom) {
@@ -628,7 +628,8 @@ const BASE_BADGES = [
   { id: "x500", ic: "💎", n: "500 XP", d: "500 Erfahrungspunkte gesammelt" },
   { id: "x1000", ic: "🌟", n: "1000 XP", d: "1000 Erfahrungspunkte gesammelt" },
   { id: "chA", ic: "🧮", n: "Regel-Champion", d: "Kapitel Ableitungsregeln komplett" },
-  { id: "chB", ic: "🔭", n: "Anwendungs-Champion", d: "Kapitel Verständnis & Anwendung komplett" }
+  { id: "chB", ic: "🔭", n: "Anwendungs-Champion", d: "Kapitel Verständnis & Anwendung komplett" },
+  { id: "chC", ic: "🧩", n: "Verkettungs-Champion", d: "Kapitel Verknüpfung & Verkettung komplett" }
 ];
 function allBadges() { return BASE_BADGES.filter(b => !/^ch[A-Z]$/.test(b.id) || CHAPTERS.some(c => "ch" + c.id === b.id)).concat(Object.values(SECTIONS).map(s => ({ id: "sec_" + s.id, ic: s.icon, n: s.short || s.title, d: "Abschnitt „" + s.title + "“ komplett gelöst" }))); }
 
@@ -1266,11 +1267,28 @@ const RENDERERS = {
       }
     };
   },
+  /* innere und äußere Funktion einer Verkettung bestimmen (jede gültige Zerlegung zählt) */
+  decomp(t, A) {
+    const F = compileAST(parse(t.src)), dom = t.dom || [-1.5, 1.7];
+    const ru = termRow("Innere Funktion <span class='m'><i>u</i>(<i>x</i>) =</span>"), rh = termRow("Äußere Funktion <span class='m'><i>h</i>(<i>u</i>) =</span>");
+    [[ru, "#dbeafe"], [rh, "#ffedd5"]].forEach(([r, c]) => { r.row.style.background = c; r.row.style.borderRadius = "12px"; r.row.style.padding = ".15rem .5rem"; r.row.style.margin = ".35rem 0"; A.body.appendChild(r.row); });
+    return () => {
+      const u = parseUser(ru.inp, new Set(["x"])); if (u.err) return "u(x): " + u.err;
+      const hh = parseUser(rh.inp, new Set(["u"])); if (hh.err) return "h(u): " + hh.err;
+      const comp = E => hh.f({ u: u.f(E), x: u.f(E) });
+      if (sameFn(u.f, E => E.x, "x", dom)) { ru.inp.classList.add("bad"); return { ok: false, msg: "<span class='m'><i>u</i>(<i>x</i>) = <i>x</i></span> ist keine echte innere Funktion. Was wird beim Einsetzen <b>zuerst</b> gerechnet?" }; }
+      if (sameFn(hh.f, E => E.u, "u", dom)) { rh.inp.classList.add("bad"); return { ok: false, msg: "<span class='m'><i>h</i>(<i>u</i>) = <i>u</i></span> ist keine echte äußere Funktion." }; }
+      const ok = sameFnLoose(comp, F, "x", dom);
+      [ru.inp, rh.inp].forEach(i => { i.classList.toggle("ok", ok); i.classList.toggle("bad", !ok); });
+      return { ok, msg: ok ? "" : "Setzt du <span class='m'><i>u</i>(<i>x</i>)</span> in <span class='m'><i>h</i></span> ein, kommt nicht <span class='m'><i>f</i>(<i>x</i>)</span> heraus. Tipp: In <i>h</i> steht nur die Variable <i>u</i>." };
+    };
+  },
   /* Skizze selbst zeichnen und mit dem echten Schaubild vergleichen */
   draw(t, A) {
     const wrap = h("div", "drawwrap"); const sv = svgEl(); wrap.appendChild(sv);
     const cv = document.createElement("canvas"); wrap.appendChild(cv); A.body.appendChild(wrap);
-    const [x0, x1, y0, y1] = t.view; const ch = new Chart(sv, { W: 640, H: 460 }); ch.setDomain(x0, x1, y0, y1).begin();
+    const [x0, x1, y0, y1] = t.view; const ch = new Chart(sv, { W: 640, H: 460, xstep: t.pi ? Math.PI / 2 : undefined, xlabels: t.pi ? PI_LABELS : undefined }); ch.setDomain(x0, x1, y0, y1).begin();
+    (t.helpers || []).forEach(([f, c]) => ch.fn(fnOf(f), { stroke: c || COL.grey, "stroke-width": 2.4, opacity: .8 }));
     (t.marks || []).forEach(([x, y]) => ch.dot(x, y, COL.ink, 4));
     const ctx = cv.getContext("2d"); let drawing = false, strokes = 0;
     const sizeCv = () => { const r = wrap.getBoundingClientRect(); const dpr = devicePixelRatio || 1; if (!r.width) return; cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 4; ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#ea580c"; };
@@ -1283,8 +1301,8 @@ const RENDERERS = {
     const clr = h("button", "btn sm", "🧽 Löschen"), show = h("button", "btn sm p", "👁 Schaubild einblenden");
     bar.appendChild(clr); bar.appendChild(show); A.body.appendChild(bar);
     const rate = h("div", "tbtns"); rate.style.display = "none";
-    rate.innerHTML = `<span class="muted" style="width:100%">Vergleiche ehrlich: Stimmen Nullstellen, Art (Schnitt/Berühren) und globaler Verlauf?</span>`;
-    const good = h("button", "btn sm g", "✓ Passt (Nullstellen + Verlauf)"), bad = h("button", "btn sm", "✗ Nochmal versuchen");
+    rate.innerHTML = `<span class="muted" style="width:100%">${t.ratetext || "Vergleiche ehrlich: Stimmen Nullstellen, Art (Schnitt/Berühren) und globaler Verlauf?"}</span>`;
+    const good = h("button", "btn sm g", t.goodtext || "✓ Passt (Nullstellen + Verlauf)"), bad = h("button", "btn sm", "✗ Nochmal versuchen");
     rate.appendChild(good); rate.appendChild(bad); A.body.appendChild(rate);
     let shown = null;
     clr.onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); strokes = 0; };
@@ -1470,6 +1488,16 @@ function staticPlot(host, view, curves, opts = {}) {
   (opts.dots || []).forEach(([x, y, col, lab, dx, dy]) => { ch.dot(x, y, col || COL.ink); if (lab) ch.label(x, y, lab, { fill: col || COL.ink }, dx ?? 8, dy ?? -10); });
   return ch;
 }
+/* Schritt-für-Schritt-Musterlösung */
+function stepper(host, steps, label = "Nächster Schritt ▶") {
+  const box = h("div"); host.appendChild(box);
+  const items = steps.map(s => { const d = h("div", "reveal", T(s)); box.appendChild(d); return d; });
+  const bt = h("button", "btn p", label); host.appendChild(bt);
+  let k = 0; const show = () => { items.forEach((d, i) => d.classList.toggle("show", i < k)); bt.textContent = k >= items.length ? "⟲ Nochmal" : label; };
+  bt.onclick = () => { k = k >= items.length ? 0 : k + 1; show(); if (k) items[k - 1].scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  show();
+}
+
 </script>
 <script>
 "use strict";
@@ -1492,16 +1520,6 @@ function progFor(sid) {
 const M = s => `<span class="m">${s}</span>`;
 const fx = (n = "f", v = "x") => M(`<i>${n}</i>(<i>${v}</i>)`), fpx = (n = "f", v = "x") => M(`<i>${n}</i><span class=pr>′</span>(<i>${v}</i>)`);
 const fpAt = (a, n = "f") => M(`<i>${n}</i><span class=pr>′</span>(${a})`), fAt = (a, n = "f") => M(`<i>${n}</i>(${a})`);
-
-/* Schritt-für-Schritt-Musterlösung */
-function stepper(host, steps, label = "Nächster Schritt ▶") {
-  const box = h("div"); host.appendChild(box);
-  const items = steps.map(s => { const d = h("div", "reveal", T(s)); box.appendChild(d); return d; });
-  const bt = h("button", "btn p", label); host.appendChild(bt);
-  let k = 0; const show = () => { items.forEach((d, i) => d.classList.toggle("show", i < k)); bt.textContent = k >= items.length ? "⟲ Nochmal" : label; };
-  bt.onclick = () => { k = k >= items.length ? 0 : k + 1; show(); if (k) items[k - 1].scrollIntoView({ block: "nearest", behavior: "smooth" }); };
-  show();
-}
 
 /* Bestand ↔ Änderungsrate: Beispiele mit zwei Schaubildern */
 const RATE_SC = [
@@ -1683,7 +1701,7 @@ SECTIONS.rate = {
         <tr><td>Zeit</td><td>Ladung <i>Q</i></td><td>Stromstärke <i>I</i></td></tr>
         <tr><td>gefahrene Strecke</td><td>Benzin im Tank</td><td>Verbrauch</td></tr>
         <tr><td>Stückzahl</td><td>Gesamtkosten</td><td>Grenzkosten</td></tr></table></div></div>
-        <div class="card hinweis"><div class="ttl">🔗 Zur Wiederholung</div>Wie man von der Durchschnitts- zur Momentangeschwindigkeit kommt, zeigt die Lern-App <a href="M_momentane_aenderungsrate.html" target="_blank">„Momentane Änderungsrate“ (Blitzer, Tacho)</a>.</div>`,
+        <div class="card hinweis"><div class="ttl">🔗 Zur Wiederholung</div>Wie man von der Durchschnitts- zur Momentangeschwindigkeit kommt, zeigt die Lern-App <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_momentane_aenderungsrate.html" target="_blank">„Momentane Änderungsrate“ (Blitzer, Tacho)</a>.</div>`,
       init(b) { rateExplorer($("#rex", b)); }
     },
     {
@@ -2026,7 +2044,7 @@ SECTIONS.test = {
   desc: "Teste dich wie im Buch S. 104 und finde heraus, was du noch üben solltest",
   learn: [{
     t: "Stand vor dem Test",
-    guide: `Hier siehst du, wie weit du in beiden Trainer-Apps schon bist. Wo du noch unsicher bist, tippe auf „üben“. Dann starte den <b>Test</b> im Reiter ✏️ Üben. Zum Ankreuzen gibt es die <a href="M_Ich_kann_Liste_KA2.html">📝 Ich-kann-Liste</a>.`,
+    guide: `Hier siehst du, wie weit du in beiden Trainer-Apps schon bist. Wo du noch unsicher bist, tippe auf „üben“. Dann starte den <b>Test</b> im Reiter ✏️ Üben. Zum Ankreuzen gibt es die <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ich_kann_Liste_KA2.html">📝 Ich-kann-Liste</a>.`,
     html: `<div class="card" id="ikl"></div>`,
     init(b) {
       const rows = [["Ableitungsregeln (Eingangsklasse), z. B. {{2x^3}}, {{2/x^3}}, <span class='m'><sup>3</sup>√<i>x</i><sup>5</sup></span>, {{2tx^2+3(t-1)x}}", "A/potenz"],
@@ -2034,7 +2052,7 @@ SECTIONS.test = {
         ["Verständnis: <span class='m'><i>f</i><span class=pr>′</span>(<i>x</i>₀)</span> als Tangentensteigung / Steigung des Schaubilds", "B/tang"],
         ["Verständnis: momentane Änderungsrate (z. B. Geschwindigkeit)", "B/rate"], ["Tangentengleichung aufstellen", "B/tgl"],
         ["Anwendungsaufgaben zu Tangenten (parallel, Winkelhalbierende)", "B/par"], ["Schaubild aus der Produktform skizzieren", "B/skizze"]];
-      $("#ikl", b).innerHTML = `<div class="scroll"><table class="t"><tr><th>Ich kann …</th><th>Stand</th><th></th></tr>${rows.map(([t, r]) => { const [c, sid] = r.split("/"); const p = progFor(sid); const pc = p.total ? Math.round(100 * p.done / p.total) : 0; const href = c === "A" ? `M_Ableitungsregeln.html#/A/${sid}/u/0` : `#/B/${sid}/u/0`; return `<tr><td>${T(t)}${c === "A" ? ' <span class="muted">(App Ableitungsregeln)</span>' : ""}</td><td>${p.total ? (pc >= 90 ? "👍" : pc >= 40 ? "👌" : "👎") + " " + pc + " %" : "–"}</td><td><a class="btn sm" style="text-decoration:none" href="${href}">üben</a></td></tr>`; }).join("")}</table></div>
+      $("#ikl", b).innerHTML = `<div class="scroll"><table class="t"><tr><th>Ich kann …</th><th>Stand</th><th></th></tr>${rows.map(([t, r]) => { const [c, sid] = r.split("/"); const p = progFor(sid); const pc = p.total ? Math.round(100 * p.done / p.total) : 0; const href = c === "A" ? `https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitungsregeln.html#/A/${sid}/u/0` : `#/B/${sid}/u/0`; return `<tr><td>${T(t)}${c === "A" ? ' <span class="muted">(App Ableitungsregeln)</span>' : ""}</td><td>${p.total ? (pc >= 90 ? "👍" : pc >= 40 ? "👌" : "👎") + " " + pc + " %" : "–"}</td><td><a class="btn sm" style="text-decoration:none" href="${href}">üben</a></td></tr>`; }).join("")}</table></div>
         <div class="muted" style="margin-top:.4rem">👍 sicher (≥ 90 % gelöst) · 👌 unsicher · 👎 noch nicht geübt · – noch nie geöffnet</div>`;
     }
   }],
@@ -2074,9 +2092,11 @@ SECTIONS.test = {
 </script>
 <script>
 "use strict";
-const APP_INFO = { title: "Verständnis & Anwendung", sub: "Differentialrechnung · Trainer 2", others: [
-  { name: "Ableitungsregeln", href: "M_Ableitungsregeln.html", icon: "🧮" },
-  { name: "Ich-kann-Liste KA 2", href: "M_Ich_kann_Liste_KA2.html", icon: "📝" }] };
+const APP_INFO = { title: "Verständnis & Anwendung", sub: "Differentialrechnung · Trainer", others: [
+  { name: "Übersicht KA 2", href: "https://schnellerfuchs.github.io/lernapps/Mathe/M_KA2_Uebersicht.html", icon: "🏠" },
+  { name: "Ich-kann-Liste KA 2", href: "https://schnellerfuchs.github.io/lernapps/Mathe/M_Ich_kann_Liste_KA2.html", icon: "📝" },
+  { name: "Verknüpfung & Verkettung", href: "https://schnellerfuchs.github.io/lernapps/Mathe/M_Verknuepfung_Verkettung.html", icon: "🧩" },
+  { name: "Ableitungsregeln", href: "https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitungsregeln.html", icon: "🧮" }] };
 assignIds(); storeTotals(); initKbd(); render();
 </script>
 </body>

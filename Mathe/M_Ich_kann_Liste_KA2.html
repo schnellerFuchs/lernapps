@@ -288,7 +288,7 @@ function samplePoints(dom, n = 14) {
   return pts;
 }
 const PARAM_VALS = [1.37, -0.83, 2.21, 0.59, -1.6, 3.1];
-function envFor(v, x, k) { return { [v]: x, x, u: x, t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6] }; }
+function envFor(v, x, k) { return { t: PARAM_VALS[k % 6], a: PARAM_VALS[(k + 2) % 6], b: PARAM_VALS[(k + 3) % 6], k: PARAM_VALS[(k + 4) % 6], x, u: x, [v]: x }; }
 function close(a, b, tol = 1e-6) { return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)); }
 /* vergleicht Term s mit Referenzfunktion ref(env) */
 function sameFn(userF, refF, v = "x", dom) {
@@ -456,62 +456,64 @@ const OP = s => `<span class="op">${s}</span>`;
 const P_ = "<span class=pr>′</span>";
 const Mm = s => `<span class="m">${s}</span>`;
 const fpx_ = (n = "f", v = "x") => Mm(`<i>${n}</i>${P_}(<i>${v}</i>)`);
-const TA = (route, label, sec) => ({ href: "M_Ableitungsregeln.html#/A/" + route, label, sec });
-const TB = (route, label, sec) => ({ href: "M_Ableitung_Anwendung.html#/B/" + route, label, sec });
+const BASE = "https://schnellerfuchs.github.io/lernapps/Mathe/";
+const TA = (route, label, sec) => ({ href: BASE + "M_Ableitungsregeln.html#/A/" + route, label, sec });
+const TB = (route, label, sec) => ({ href: BASE + "M_Ableitung_Anwendung.html#/B/" + route, label, sec });
+const TC = (route, label, sec) => ({ href: BASE + "M_Verknuepfung_Verkettung.html#/C/" + route, label, sec });
 
 const LIST = [
   { sec: "Verketten und Verknüpfen von Funktionen" },
   { id: "t1", title: "Verknüpfung trigonometrischer Funktionen", mat: "OneNote 02.1 · Buch S. 66 bis 69 (ohne gelb)", items: [
-    { id: "t1a", t: "… bei Verknüpfungen wie {{f(x)}} = {{x*sin(x)}} oder {{g(x)}} = {{sin(x)+2}} die Schnittpunkte mit den Koordinatenachsen <b class=op>bestimmen</b>.",
+    { id: "t1a", t: "… bei Verknüpfungen wie {{f(x)}} = {{cos(x)+0.5x}} oder {{g(x)}} = {{-x*cos(x)}} die Schnittpunkte mit den Koordinatenachsen <b class=op>bestimmen</b>.", link: TC("vtrig/u/0", "Trainer: Eigenschaften", "vtrig"),
       ex: `<b>y-Achse:</b> <i>x</i> = 0 einsetzen ⟹ S<sub>y</sub>(0 | <i>f</i>(0)).<br><b>x-Achse:</b> <i>f</i>(<i>x</i>) = 0 lösen. Bei einem <b>Produkt</b> hilft der Satz vom Nullprodukt:<div class="merke">{{x*sin(x)}} = 0 ⟺ <i>x</i> = 0 oder {{sin(x)}} = 0 ⟺ <i>x</i> = <i>k</i>·π</div>Bei Summen wie {{sin(x)+0.5x}} geht das oft nur grafisch oder mit dem WTR.`,
       plot: { view: [-1, 7, -5, 3], fns: ["x*sin(x)"] },
-      qs: [{ q: "Wo schneidet das Schaubild von {{g(x)}} = {{sin(x)+2}} die <i>y</i>-Achse?", o: ["S(0 | 2)", "S(0 | 0)", "S(2 | 0)", "S(π | 2)"], a: 0, why: "{{g(0)}} = sin(0) + 2 = 2" },
+      qs: [{ q: "Wo schneidet das Schaubild von {{f(x)}} = {{cos(x)+0.5x}} die <i>y</i>-Achse?", o: ["S(0 | 1)", "S(0 | 0)", "S(0 | 0,5)", "S(1 | 0)"], a: 0, why: "<i>f</i>(0) = cos(0) + 0 = 1" },
            { q: "Welche Nullstellen hat {{f(x)}} = {{x*sin(x)}} im Intervall [0; 2π]?", o: ["0, π und 2π", "nur 0", "π/2 und 3π/2", "keine"], a: 0, why: "Satz vom Nullprodukt: <i>x</i> = 0 oder sin(<i>x</i>) = 0, also <i>x</i> = 0, π, 2π." }] },
-    { id: "t1b", t: "… die Symmetrie des Schaubilds <b class=op>untersuchen</b>.",
+    { id: "t1b", t: "… die Symmetrie des Schaubilds <b class=op>untersuchen</b>.", link: TC("vgrund/u/0", "Trainer: Grundlagen-Check", "vgrund"),
       ex: `<div class="merke">Achsensymmetrie zur <i>y</i>-Achse: {{f(-x)}} = {{f(x)}}<br>Punktsymmetrie zum Ursprung: {{f(-x)}} = {{-f(x)}}</div>Bausteine: sin(<i>x</i>) und <i>x</i> sind punktsymmetrisch, cos(<i>x</i>) und <i>x</i>² achsensymmetrisch.<br>Summe zweier punktsymmetrischer Teile ⟹ punktsymmetrisch (z. B. {{x+sin(x)}}).<br>Produkt zweier punktsymmetrischer Teile ⟹ achsensymmetrisch (z. B. {{x*sin(x)}}).`,
       qs: [{ q: "Welche Symmetrie hat das Schaubild von {{f(x)}} = {{x+sin(x)}}?", o: ["punktsymmetrisch zum Ursprung", "achsensymmetrisch zur <i>y</i>-Achse", "keine einfache Symmetrie", "achsensymmetrisch zur <i>x</i>-Achse"], a: 0, why: "{{f(-x)}} = −<i>x</i> + sin(−<i>x</i>) = −<i>x</i> − sin(<i>x</i>) = {{-f(x)}}" },
            { q: "Welche Symmetrie hat das Schaubild von {{f(x)}} = {{x*sin(x)}}?", o: ["achsensymmetrisch zur <i>y</i>-Achse", "punktsymmetrisch zum Ursprung", "keine einfache Symmetrie", "punktsymmetrisch zu (π | 0)"], a: 0, why: "(−<i>x</i>)·sin(−<i>x</i>) = (−<i>x</i>)·(−sin(<i>x</i>)) = <i>x</i>·sin(<i>x</i>)" }] },
-    { id: "t1c", t: "… den globalen Verlauf <b class=op>beschreiben</b>.",
+    { id: "t1c", t: "… den globalen Verlauf <b class=op>beschreiben</b> und passende Schaubilder <b class=op>zuordnen</b>.", link: TC("vtrig/u/1", "Trainer: Schaubilder zuordnen", "vtrig"),
       ex: `Bei {{f(x)}} = {{0.5x+sin(x)}} schwingt das Schaubild um die Gerade <i>y</i> = 0,5<i>x</i>. Für große |<i>x</i>| bestimmt der lineare Teil den Verlauf: <b>von links unten nach rechts oben</b>. Der Sinus-Teil bleibt zwischen −1 und 1.`,
       plot: { view: [-7, 7, -5, 5], fns: ["0.5x+sin(x)"], dashed: ["0.5x"] },
       qs: [{ q: "Wie verläuft das Schaubild von {{f(x)}} = {{-x+2sin(x)}} global?", o: ["von links oben nach rechts unten", "von links unten nach rechts oben", "es schwingt um die <i>x</i>-Achse", "von links oben nach rechts oben"], a: 0, why: "Der lineare Teil −<i>x</i> bestimmt den Verlauf, 2sin(<i>x</i>) wackelt nur um höchstens 2." }] },
-    { id: "t1d", t: "… Schaubilder mithilfe der <b>Ordinatenaddition</b> <b class=op>zeichnen</b>.", red: true,
+    { id: "t1d", t: "… Schaubilder von Summen wie {{cos(x)+0.5x}} mithilfe der <b>Ordinatenaddition</b> <b class=op>zeichnen</b>.", red: true, link: TC("vtrig/u/2", "Trainer: Ordinatenaddition", "vtrig"),
       ex: `<ol style="margin:4px 0;padding-left:20px"><li>Beide Teilschaubilder zeichnen, z. B. <i>g</i>(<i>x</i>) = sin(<i>x</i>) und <i>h</i>(<i>x</i>) = 0,5<i>x</i>.</li><li>An vielen Stellen die <i>y</i>-Werte (Ordinaten) addieren, Strecken abtragen.</li><li>Tipp: Wo ein Summand 0 ist, liegt der Punkt auf dem anderen Schaubild.</li></ol>`,
       plot: { view: [-1, 7, -2, 4.5], fns: ["sin(x)+0.5x"], thin: ["sin(x)", "0.5x"] },
       qs: [{ q: "Ordinatenaddition von {{g(x)}} = {{sin(x)}} und {{h(x)}} = {{0.5x}}: Welcher Wert gilt für <i>f</i>(π)?", o: ["0,5π ≈ 1,57", "0", "1", "π"], a: 0, why: "sin(π) = 0, also liegt der Punkt auf der Geraden: <i>f</i>(π) = 0,5π." }] }
   ] },
   { id: "t2", title: "Verknüpfung von Exponentialfunktionen", mat: "OneNote 02.2 · Buch S. 66 bis 69 (ohne gelb)", items: [
-    { id: "t2a", t: "… gemeinsame Punkte mit den Koordinatenachsen <b class=op>bestimmen</b> und dabei Berührpunkte (doppelte Nullstellen) erkennen.",
+    { id: "t2a", t: "… gemeinsame Punkte mit den Koordinatenachsen <b class=op>bestimmen</b> und dabei Berührpunkte (doppelte Nullstellen) erkennen.", link: TC("vexp/u/0", "Trainer: Berechnen", "vexp"),
       ex: `{{e^x}} wird <b>nie 0</b>. Bei einem Produkt wie {{f(x)}} = {{(x-1)^2e^x}} kommen die Nullstellen also nur vom anderen Faktor:<div class="merke">(<i>x</i> − 1)² = 0 ⟹ <i>x</i> = 1 ist eine <b>doppelte</b> Nullstelle ⟹ K <b>berührt</b> die <i>x</i>-Achse.</div>`,
       plot: { view: [-4, 2.5, -1, 4], fns: ["(x-1)^2e^x"] },
       qs: [{ q: "Welche Nullstellen hat {{f(x)}} = {{(x+2)e^x}}?", o: ["<i>x</i> = −2 (Schnittpunkt)", "<i>x</i> = −2 und <i>x</i> = 0", "keine, weil e<sup><i>x</i></sup> nie 0 ist", "<i>x</i> = 2"], a: 0, why: "e<sup><i>x</i></sup> ≠ 0, also nur <i>x</i> + 2 = 0." },
            { q: "{{f(x)}} = {{(x-3)^2e^(0.5x)}} hat bei <i>x</i> = 3 …", o: ["einen Berührpunkt mit der <i>x</i>-Achse", "einen Schnittpunkt mit Vorzeichenwechsel", "keinen gemeinsamen Punkt mit der <i>x</i>-Achse", "eine senkrechte Asymptote"], a: 0, why: "Doppelte Nullstelle ⟹ Berühren." }] },
-    { id: "t2b", t: "… bei Summen wie {{f(x)}} = {{e^x+x}} die schiefe Asymptote <b class=op>erkennen</b> und <b class=op>angeben</b>.",
+    { id: "t2b", t: "… bei Summen wie {{f(x)}} = {{e^x+x}} die schiefe Asymptote <b class=op>erkennen</b> und <b class=op>angeben</b>.", link: TC("vexp/l/0", "Trainer: Summe & Asymptote", "vexp"),
       ex: `Für <i>x</i> → −∞ geht {{e^x}} → 0. Dann gilt {{f(x)}} ≈ <i>x</i>.<div class="merke">Schiefe Asymptote: <i>y</i> = <i>x</i> (für <i>x</i> → −∞)</div>Bei {{e^(-x)}} ist es umgekehrt: {{e^(-x)}} → 0 für <i>x</i> → +∞.`,
       plot: { view: [-5, 3, -5, 6], fns: ["e^x+x"], dashed: ["x"] },
       qs: [{ q: "Welche Asymptote hat {{f(x)}} = {{e^(-x)+2x-1}} für <i>x</i> → +∞?", o: ["<i>y</i> = 2<i>x</i> − 1", "<i>y</i> = 2<i>x</i>", "<i>y</i> = −1", "keine"], a: 0, why: "{{e^(-x)}} → 0 für <i>x</i> → +∞, übrig bleibt 2<i>x</i> − 1." }] },
-    { id: "t2c", t: "… den globalen Verlauf <b class=op>beschreiben</b>.",
+    { id: "t2c", t: "… den globalen Verlauf <b class=op>beschreiben</b> und passende Schaubilder <b class=op>zuordnen</b> (zeichnen musst du hier nicht).", link: TC("vexp/u/1", "Trainer: Schaubilder zuordnen", "vexp"),
       ex: `Für <i>x</i> → +∞ wächst {{e^x}} schneller als jede Potenz und bestimmt den Verlauf. Für <i>x</i> → −∞ ist {{e^x}} ≈ 0, dann bestimmt der andere Summand den Verlauf.<br>Beispiel {{f(x)}} = {{e^x-x}}: rechts {{e^x}} → +∞, links −<i>x</i> → +∞ ⟹ <b>von links oben nach rechts oben</b>.`,
       plot: { view: [-4, 3, -1, 6], fns: ["e^x-x"] },
       qs: [{ q: "Wie verläuft das Schaubild von {{f(x)}} = {{e^x-x}} global?", o: ["von links oben nach rechts oben", "von links unten nach rechts oben", "von links oben nach rechts unten", "es nähert sich rechts der <i>x</i>-Achse"], a: 0 }] }
   ] },
   { id: "t3", title: "Verknüpfung bei weiteren Typen", mat: "OneNote 02.3 · Buch S. 66 bis 69 (ohne gelb)", items: [
-    { id: "t3a", t: "… wiederholen, wie die Schaubilder von {{1/x}} und {{1/x^2}} = {{x^(-2)}} aussehen, und sie <b class=op>skizzieren</b>.",
+    { id: "t3a", t: "… wiederholen, wie die Schaubilder von {{1/x}} und {{1/x^2}} = {{x^(-2)}} aussehen.", link: TC("vweitere/l/0", "Trainer: Weitere Beispiele", "vweitere"),
       ex: `<b>{{1/x}}</b>: Hyperbel im 1. und 3. Quadranten, punktsymmetrisch zum Ursprung.<br><b>{{1/x^2}}</b>: beide Äste oberhalb der <i>x</i>-Achse, achsensymmetrisch zur <i>y</i>-Achse.<div class="merke">Beide haben die Asymptoten <i>x</i> = 0 (senkrecht) und <i>y</i> = 0 (waagrecht).</div>`,
       plot: { view: [-4, 4, -4, 4], fns: ["1/x"], fns2: ["1/x^2"] },
       qs: [{ q: "Welche Aussage gilt für das Schaubild von {{1/x^2}}?", o: ["achsensymmetrisch zur <i>y</i>-Achse, nur positive Funktionswerte", "punktsymmetrisch, Äste im 1. und 3. Quadranten", "schneidet die <i>x</i>-Achse bei <i>x</i> = 0", "es ist eine Gerade"], a: 0 }] }
   ] },
   { id: "t4", title: "Verkettung von Funktionen", mat: "OneNote 02.4 · Buch S. 70/71 (ohne gelb)", items: [
-    { id: "t4a", t: "… bei einer Verkettung die innere und die äußere Funktion <b class=op>bestimmen</b>.", link: TA("kette/l/0", "Trainer: Kettenregel-Idee", "kette"),
+    { id: "t4a", t: "… bei einer Verkettung die innere und die äußere Funktion <b class=op>bestimmen</b>.", link: TC("vkette/u/0", "Trainer: innen & außen", "vkette"),
       ex: `{{f(x)}} = {{h(u(x))}}: Die <b>innere</b> Funktion <i>u</i> wird zuerst berechnet, ihr Ergebnis wird in die <b>äußere</b> Funktion <i>h</i> eingesetzt.<div class="merke">{{(5x-4)^3}}: innen <i>u</i>(<i>x</i>) = 5<i>x</i> − 4, außen <i>h</i>(<i>u</i>) = <i>u</i>³<br>{{e^(3x-1)}}: innen <i>u</i>(<i>x</i>) = 3<i>x</i> − 1, außen <i>h</i>(<i>u</i>) = e<sup><i>u</i></sup></div>`,
       qs: [{ q: "Was ist bei {{f(x)}} = {{e^(3x-1)}} die <b>innere</b> Funktion?", o: ["<i>u</i>(<i>x</i>) = 3<i>x</i> − 1", "<i>u</i>(<i>x</i>) = e<sup><i>x</i></sup>", "<i>u</i>(<i>x</i>) = 3<i>x</i>", "<i>u</i>(<i>x</i>) = e"], a: 0 },
            { q: "Was ist bei {{f(x)}} = {{(x^2+1)^4}} die <b>äußere</b> Funktion?", o: ["<i>h</i>(<i>u</i>) = <i>u</i>⁴", "<i>h</i>(<i>u</i>) = <i>u</i>² + 1", "<i>h</i>(<i>u</i>) = 4<i>u</i>", "<i>h</i>(<i>u</i>) = <i>x</i>⁴"], a: 0 }] },
-    { id: "t4b", t: "… Funktionen in Anwendungsaufgaben <b class=op>verketten</b>.",
-      ex: `Beispiel: Der Radius eines Ölflecks wächst mit {{r(t)}} = 2<i>t</i>, die Fläche ist {{A(r)}} = π<i>r</i>². Die Fläche in Abhängigkeit von der Zeit erhält man durch Einsetzen:<div class="merke"><i>A</i>(<i>r</i>(<i>t</i>)) = π·(2<i>t</i>)² = 4π<i>t</i>²</div>`,
+    { id: "t4b", t: "… Funktionen in Anwendungsaufgaben <b class=op>verketten</b>.", link: TC("vkette/u/2", "Trainer: Anwendungen", "vkette"),
+      ex: `Öltanker: Der Radius wächst mit {{r(t)}} = 3<i>t</i> + 10, die Fläche ist {{A(r)}} = π<i>r</i>². Die Fläche in Abhängigkeit von der Zeit erhält man durch Einsetzen:<div class="merke"><i>A</i>(<i>r</i>(<i>t</i>)) = π·(3<i>t</i> + 10)²</div>`,
       qs: [{ q: "<i>u</i>(<i>x</i>) = 2<i>x</i> + 1 und <i>h</i>(<i>u</i>) = <i>u</i>². Was ist <i>h</i>(<i>u</i>(<i>x</i>))?", o: ["(2<i>x</i> + 1)²", "2<i>x</i>² + 1", "2<i>x</i>² + 2", "(2<i>x</i>)² + 1"], a: 0 },
-           { q: "Radius {{r(t)}} = 2<i>t</i>, Fläche {{A(r)}} = π<i>r</i>². Wie groß ist die Fläche nach <i>t</i> = 3?", o: ["36π", "6π", "12π", "9π"], a: 0, why: "<i>r</i>(3) = 6, <i>A</i>(6) = 36π" }] }
+           { q: "Radius {{r(t)}} = 3<i>t</i> + 10, Fläche {{A(r)}} = π<i>r</i>². Wie groß ist die Fläche nach <i>t</i> = 2?", o: ["256π", "16π", "32π", "100π"], a: 0, why: "<i>r</i>(2) = 16, <i>A</i>(16) = 256π" }] }
   ] },
-  { sec: "Polynomfunktionen" },
+  { sec: "Differentialrechnung" },
   { id: "t5", title: "Ableitungsregeln (Eingangsklasse)", mat: "OneNote 03.1 · Übungen S. 91", items: [
     { id: "t5a", t: "… die Ableitung von Funktionen wie {{f(x)}} = {{2x^3}} mit Potenz-, Faktor- und Summenregel <b class=op>bestimmen</b>.", link: TA("potenz/u/0", "Trainer: Grundlagen", "potenz"),
       ex: `<div class="merke">{{x^n}} ⟹ <i>n</i>·<i>x</i><sup><i>n</i>−1</sup> &nbsp; (Exponent nach vorne, dann minus 1)</div>Faktoren bleiben stehen, Summen einzeln ableiten, Konstanten fallen weg.`,
@@ -724,9 +726,9 @@ function build() {
     <div class="tblwrap" style="overflow-x:auto"><table class="ik"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c3"><col class="c3"></colgroup>
       <thead><tr><th class="inh">INHALT – ICH KANN …</th><th>Material</th><th><span class="thumb">👍</span>Das kann ich sicher</th><th><span class="thumb">🤔</span>Hier bin ich mir unsicher</th><th><span class="thumb">👎</span>Das kann ich gar nicht</th></tr></thead>
       <tbody id="ikBody"></tbody></table></div>
-    <div class="foot no-print">Ich-kann-Liste · Differentialrechnung · Trainer: <a href="M_Ableitungsregeln.html">🧮 Ableitungsregeln</a> · <a href="M_Ableitung_Anwendung.html">🔭 Verständnis & Anwendung</a></div>`;
+    <div class="foot no-print"><a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_KA2_Uebersicht.html">🏠 Übersicht KA 2</a> · Trainer: <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Verknuepfung_Verkettung.html">🧩 Verknüpfung & Verkettung</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitungsregeln.html">🧮 Ableitungsregeln</a> · <a href="https://schnellerfuchs.github.io/lernapps/Mathe/M_Ableitung_Anwendung.html">🔭 Verständnis & Anwendung</a></div>`;
   [["fName", "name"], ["fKlasse", "klasse"], ["fDatum", "datum"]].forEach(([id, k]) => { const i = $("#" + id); i.value = ST[k] || ""; i.oninput = () => { ST[k] = i.value; saveST(); }; });
-  saveST(); if (!canStore) $("#noStore").innerHTML = " <b style='color:#c62828'>Achtung: Hier kann gerade nicht gespeichert werden!</b>";
+  ST.total = ALL.length; saveST(); if (!canStore) $("#noStore").innerHTML = " <b style='color:#c62828'>Achtung: Hier kann gerade nicht gespeichert werden!</b>";
   renderDash(); renderTable();
 }
 build();
