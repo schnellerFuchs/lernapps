@@ -420,8 +420,19 @@ function quadEnd(L, h, D, abc, a, b) {
   else L.push(`${X12} ${ap(s)} ${F(h)} ± ${F(s)}`);
   L.push(`<b>${X}<sub>1</sub> ${ap(x1)} ${F(x1)}</b>, &nbsp;<b>${X}<sub>2</sub> ${ap(x2)} ${F(x2)}</b>`);
 }
+function wurzelSol(a, c) {
+  const L = [`0 = ${pp(poly(a, 0, c))}${c ? ` &nbsp;| ${c > 0 ? "−" : "+"} ${F(Math.abs(c))}` : ""}`];
+  if (c) L.push(`${F(-c)} = ${pp(poly(a, 0, 0))}${near(a, 1) ? "" : ` &nbsp;| : ${P2(a)}`}`);
+  const r2 = -c / a;
+  L.push(`${X}² ${ap(r2)} ${F(r2)}`);
+  if (r2 < -1e-9) L.push(`<b>${X}² kann nicht negativ sein ⟹ keine Lösung</b>`);
+  else if (Math.abs(r2) < 1e-9) L.push(`<b>${X}<sub>1,2</sub> = 0</b> <span class="muted">(doppelte Lösung)</span>`);
+  else { const r = Math.sqrt(r2); L.push(`| ${sq(" ")} &nbsp;⟹ <b>${X}<sub>1</sub> ${ap(r)} ${F(r)}</b>, &nbsp;<b>${X}<sub>2</sub> ${ap(r)} ${F(-r)}</b> <span class="muted">(+ und − nicht vergessen!)</span>`); }
+  return `<div class="calc" style="border-color:#ca8a04;background:#fefce8"><b>Wurzelziehen</b> <span class="muted">(am schnellsten, weil kein ${X}-Glied da ist)</span><br>${L.join("<br>")}</div><div class="muted" style="font-size:.85rem">Mit der pq- oder abc-Formel kommt dasselbe heraus:</div>`;
+}
 function quadSol(a, b, c) {
   const pq = [], ab = [];
+  const wz = Math.abs(b) < 1e-12 ? wurzelSol(a, c) : "";
   pq.push(`0 = ${pp(poly(a, b, c))}`);
   let p = b, q = c;
   if (!near(a, 1)) { pq.push(`<span class="warn">⚠ Vor ${X}² muss eine 1 stehen!</span> &nbsp;| : ${P2(a)}`); p = b / a; q = c / a; pq.push(`0 = ${pp(poly(1, p, q))}`); }
@@ -439,7 +450,7 @@ function quadSol(a, b, c) {
   ab.push(`${X}<sub>1,2</sub> = ${fr("−" + P2(b) + " ± " + sq(P2(b) + "² − 4·" + P2(a) + "·" + P2(c)), "2·" + P2(a))}`);
   ab.push(`${X}<sub>1,2</sub> ${ap(Dabc)} ${fr(F(-b) + " ± " + sq(F(Dabc)), F(2 * a))}`);
   quadEnd(ab, -b / (2 * a), Dabc, true, a, b);
-  return `<div class="wayc">Lösungsweg zeigen: <button data-way="both">beide</button><button data-way="pq">nur pq</button><button data-way="abc">nur abc</button></div>
+  return wz + `<div class="wayc">Lösungsweg zeigen: <button data-way="both">beide</button><button data-way="pq">nur pq</button><button data-way="abc">nur abc</button></div>
     <div class="qs"><div class="pq"><div class="qh">pq-Formel</div>${pq.join("<br>")}</div><div class="abc"><div class="qh">abc-Formel</div>${ab.join("<br>")}</div></div>`;
 }
 </script>
@@ -960,7 +971,7 @@ function genL2a() {
   return {
     kind: "nset", point: true, pointN: "S", point1: "B", sets: L.xs.map(x => [x, L.m * x + L.n]), countLabels: PTS3, countQ: "Wie viele gemeinsame Punkte gibt es?", countMsg: "Die Anzahl stimmt noch nicht. Rechne mit der pq- oder abc-Formel nach und schau auf die Diskriminante.",
     q: `Berechne die gemeinsamen Punkte der Parabel <i>K</i>: ${fx()} = ${pp(L.fStr)} und der Geraden <i>g</i>: ${fx("g")} = ${pp(lin(L.m, L.n))}.`,
-    hint: `① ${fx()} = ${fx("g")} gleichsetzen &nbsp;② alles auf eine Seite (0 = …) &nbsp;③ pq- oder abc-Formel &nbsp;④ ${X}-Werte in <i>g</i> einsetzen.`,
+    hint: `① ${fx()} = ${fx("g")} gleichsetzen &nbsp;② alles auf eine Seite (0 = …) &nbsp;③ pq- oder abc-Formel (fehlt das <i>x</i>-Glied: Wurzelziehen) &nbsp;④ ${X}-Werte in <i>g</i> einsetzen.`,
     sol: lageSol(L)
   };
 }
@@ -1098,7 +1109,7 @@ const EX_N2 = `<div class="merke"><b>Nullstellen</b> sind die <i>x</i>-Werte, an
   <div class="box"><b>Ohne Rechnung entscheiden</b> (Scheitelform {{a(x-d)^2+c}}): Nach oben geöffnet und Scheitel <b>unterhalb</b> der <i>x</i>-Achse ⟹ 2 Nullstellen. Scheitel <b>auf</b> der <i>x</i>-Achse ⟹ 1 (Berührstelle). Nach oben geöffnet und Scheitel <b>oberhalb</b> ⟹ keine. (Nach unten geöffnet: genau umgekehrt.)</div>
   <div class="box"><b>Aus dem Unterricht</b>: {{f(x)}} = {{x^2-12x+36}} ⟹ <i>x</i><sub>1</sub> = <i>x</i><sub>2</sub> = 6. Kommt dieselbe Nullstelle zweimal vor, ist sie eine <b>Berührstelle</b>.</div>`;
 const EX_L2 = `<div class="merke"><b>Gemeinsame Punkte findest du immer durch Gleichsetzen!</b>
-  <ol class="steps"><li><b>Gleichsetzen</b>: ${fx()} = ${fx("g")}</li><li><b>Nullform</b>: alles auf eine Seite, sodass 0 = … dasteht (bei Scheitelform vorher Klammer auflösen)</li><li><b>Lösen</b> mit pq- oder abc-Formel</li><li><b>Einsetzen</b>: <i>x</i>-Werte in <i>g</i> (oder <i>f</i>) einsetzen ⟹ Punkte</li></ol></div>
+  <ol class="steps"><li><b>Gleichsetzen</b>: ${fx()} = ${fx("g")}</li><li><b>Nullform</b>: alles auf eine Seite, sodass 0 = … dasteht (bei Scheitelform vorher Klammer auflösen)</li><li><b>Lösen</b> mit pq- oder abc-Formel. Fehlt das <i>x</i>-Glied (z. B. 0 = <i>x</i>² − 4), geht Wurzelziehen schneller.</li><li><b>Einsetzen</b>: <i>x</i>-Werte in <i>g</i> (oder <i>f</i>) einsetzen ⟹ Punkte</li></ol></div>
   <div class="three"><div style="background:#f0fdf4"><b>2 Lösungen</b><br><i>D</i> &gt; 0<br><b>Sekante</b><br>2 Schnittpunkte</div><div style="background:#fff7ed"><b>1 doppelte Lösung</b><br><i>D</i> = 0<br><b>Tangente</b><br>1 Berührpunkt</div><div style="background:#fef2f2"><b>keine Lösung</b><br><i>D</i> &lt; 0<br><b>Passante</b><br>kein gemeinsamer Punkt</div></div>
   <div class="box"><b>Beispiel aus dem Unterricht</b>: {{f(x)}} = {{(x+1)^2-2}} und {{g(x)}} = {{x+1}}${lageSol({ a: 1, p: 2, q: -1, m: 1, n: 1, xs: [-2, 1], scheitel: true, fStr: "(x+1)^2-2" })}</div>`;
 const EX_D = `<div class="merke"><b>Die Diskriminante <i>D</i></b> ist der Ausdruck <b>unter der Wurzel</b>:<br>pq-Formel: <b><i>D</i> = (${fr("<i>p</i>", "2")})² − <i>q</i></b> &nbsp;·&nbsp; abc-Formel: <b><i>D</i> = <i>b</i>² − 4<i>ac</i></b><br>Das Vorzeichen von <i>D</i> verrät, wie viele Lösungen es gibt, <b>ohne</b> dass du fertig rechnen musst.</div>
